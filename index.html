@@ -1096,6 +1096,7 @@
                 try { data = await response.json(); } catch (err) { /* ответ не JSON */ }
                 if (!response.ok) {
                     if (response.status === 429) throw new Error('Слишком много запросов. Попробуйте через минуту.');
+                    if (response.status === 403 || response.status === 413) throw new Error('Достигнут лимит хранилища. Попробуйте позже.');
                     const detail = data && (data.message || data.error);
                     throw new Error(detail || `Ошибка сервера (${response.status})`);
                 }
@@ -1115,6 +1116,26 @@
 
         function apiPost(path, data) {
             return mantleFetch('POST', `${API_BASE}/${path}`, data);
+        }
+
+        async function patchAccount(id, fields) {
+            return mantleFetch('PATCH', `${API_BASE}/${accountShardPath(id)}`, {
+                accounts: { [id]: fields }
+            });
+        }
+
+        // Аккаунты лежат в 16 корзинах u/0…u/f (по первому символу SHA-256 от имени).
+        // Так мы не упираемся в лимит 100 записей namespace: одна корзина хранит много аккаунтов.
+        // PATCH рекурсивно сливает поля, поэтому новый аккаунт или рекорд не затирает соседей.
+        function accountShardPath(id) {
+            return `u/${id.slice(0, 1)}`;
+        }
+
+        async function readAccount(id) {
+            const shard = await apiGet(accountShardPath(id));
+            if (!shard || !shard.accounts || typeof shard.accounts !== 'object') return null;
+            const record = shard.accounts[id];
+            return record && typeof record === 'object' ? record : null;
         }
 
         async function ensurePublicEntry(path) {
@@ -1242,7 +1263,7 @@
                 created: cached.created || null
             });
             try {
-                const record = await apiGet(`u/${cached.id}`);
+                const record = await readAccount(cached.id);
                 if (!currentAccount || currentAccount.id !== cached.id) return;
                 if (!record) {
                     applyAccount(null);
@@ -1371,7 +1392,7 @@
                 const id = await sha256Hex(normalizeUsername(nameValue));
 
                 if (authMode === 'register') {
-                    const existing = await apiGet(`u/${id}`);
+                    const existing = await readAccount(id);
                     if (existing) {
                         setAuthMessage('Это имя уже занято. Попробуйте другое или войдите.', 'error');
                         return;
@@ -1386,11 +1407,11 @@
                         created: Date.now(),
                         bests: emptyBests()
                     };
-                    const saved = await apiPost(`u/${id}`, record);
+                    const saved = await patchAccount(id, record);
                     if (!saved || saved.success === false) throw new Error('Не удалось создать аккаунт');
                     finishLogin(id, record, `Аккаунт «${nameValue}» создан! Вы вошли.`);
                 } else {
-                    const record = await apiGet(`u/${id}`);
+                    const record = await readAccount(id);
                     if (!record || !record.salt || !record.hash) {
                         setAuthMessage('Аккаунт не найден. Проверьте имя или зарегистрируйтесь.', 'error');
                         return;
@@ -1441,7 +1462,7 @@
             if (!currentAccount) return;
             const accId = currentAccount.id;
             try {
-                const record = await apiGet(`u/${accId}`);
+                const record = await readAccount(accId);
                 if (!currentAccount || currentAccount.id !== accId) return;
                 if (!record) {
                     applyAccount(null);
@@ -1582,7 +1603,7 @@
             const improved = value > (acc.bests?.[diff] || 0);
 
             if (improved) {
-                await mantleFetch('PATCH', `${API_BASE}/u/${acc.id}`, { bests: { [diff]: value } });
+                await patchAccount(acc.id, { bests: { [diff]: value } });
                 acc.bests = { ...acc.bests, [diff]: value };
                 if (currentAccount && currentAccount.id === acc.id) {
                     saveSessionCache();
