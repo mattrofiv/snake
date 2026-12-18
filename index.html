@@ -2,10 +2,26 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Змейка с аккаунтами, рекордами и онлайн-таблицей лидеров">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐍%3C/text%3E%3C/svg%3E">
     <title>Игра Змейка — онлайн-лидерборд</title>
+    <script>
+        // Сенсорный интерфейс (джойстик) включается на телефонах и планшетах.
+        // ?touch=1 — принудительно показать джойстик на компьютере для проверки.
+        (function () {
+            try {
+                var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+                var noHover = window.matchMedia && window.matchMedia('(hover: none)').matches;
+                var touchPoints = (navigator.maxTouchPoints || 0) > 0;
+                var mobileUa = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent || '');
+                var forceTouch = /[?&]touch=1(?:&|$)/.test(location.search);
+                if (coarse || (touchPoints && noHover) || mobileUa || forceTouch) {
+                    document.documentElement.classList.add('touch-ui');
+                }
+            } catch (err) { }
+        })();
+    </script>
     <style>
         * {
             margin: 0;
@@ -746,6 +762,313 @@
             opacity: 1;
             transform: translate(-50%, 0);
         }
+
+        /* ===== Мобильная версия и виртуальный джойстик ===== */
+        .touch-only {
+            display: none;
+        }
+
+        html.touch-ui .desktop-only {
+            display: none !important;
+        }
+
+        html.touch-ui .touch-only {
+            display: inline !important;
+        }
+
+        .bottom-actions {
+            flex: 1 1 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .joystick {
+            display: none;
+            position: relative;
+            flex: 0 0 auto;
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.24));
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 5px 16px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.25);
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html.touch-ui .joystick {
+            display: block;
+        }
+
+        .joystick.active {
+            border-color: rgba(245, 197, 66, 0.85);
+            box-shadow: inset 0 5px 16px rgba(0, 0, 0, 0.32), 0 0 0 4px rgba(245, 197, 66, 0.16);
+        }
+
+        .joystick-arrow {
+            position: absolute;
+            font-size: 0.66rem;
+            line-height: 1;
+            color: rgba(255, 255, 255, 0.38);
+            pointer-events: none;
+            transition: color 0.12s ease;
+        }
+
+        .joystick-arrow.up { top: 10px; left: 50%; transform: translateX(-50%); }
+        .joystick-arrow.down { bottom: 10px; left: 50%; transform: translateX(-50%); }
+        .joystick-arrow.left { left: 11px; top: 50%; transform: translateY(-50%); }
+        .joystick-arrow.right { right: 11px; top: 50%; transform: translateY(-50%); }
+
+        .joystick.dir-up .joystick-arrow.up,
+        .joystick.dir-down .joystick-arrow.down,
+        .joystick.dir-left .joystick-arrow.left,
+        .joystick.dir-right .joystick-arrow.right {
+            color: #ffe082;
+        }
+
+        .joystick-knob {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 56px;
+            height: 56px;
+            margin: -28px 0 0 -28px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 28%, #fff3b8 0%, #f5c542 52%, #c8951d 100%);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38), inset 0 -3px 6px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+            will-change: transform;
+            transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+        }
+
+        .joystick-knob::after {
+            content: '';
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
+        }
+
+        .joystick.active .joystick-knob {
+            transition: none;
+        }
+
+        html.touch-ui,
+        html.touch-ui body {
+            overscroll-behavior: none;
+        }
+
+        html.touch-ui body {
+            padding: 8px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html.touch-ui .game-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 10px 10px 12px;
+            border-radius: 22px;
+            gap: 8px;
+        }
+
+        html.touch-ui .top-bar {
+            min-height: 40px;
+            padding: 0 2px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        html.touch-ui .score-group {
+            gap: 6px;
+        }
+
+        html.touch-ui .score-icon {
+            font-size: 1.3rem;
+        }
+
+        html.touch-ui .score-value {
+            font-size: 1.4rem;
+        }
+
+        html.touch-ui .top-right {
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        html.touch-ui .record {
+            gap: 4px;
+            font-size: 0.95rem;
+        }
+
+        html.touch-ui .record-label {
+            display: none;
+        }
+
+        html.touch-ui .pill-btn {
+            height: 36px;
+            padding: 0 9px;
+            font-size: 0.76rem;
+            max-width: 116px;
+        }
+
+        html.touch-ui #accountBtn {
+            max-width: 92px;
+        }
+
+        html.touch-ui .sound-btn {
+            width: 36px;
+            height: 36px;
+            font-size: 1.1rem;
+        }
+
+        html.touch-ui .difficulty-bar {
+            gap: 4px;
+            padding: 0 2px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        html.touch-ui .difficulty-label {
+            display: none;
+        }
+
+        html.touch-ui .diff-btn {
+            flex: 1 1 auto;
+            padding: 6px 4px;
+            font-size: 0.72rem;
+            text-align: center;
+        }
+
+        html.touch-ui .diff-btn small {
+            font-size: 0.66rem;
+        }
+
+        html.touch-ui .board-wrap {
+            width: 100%;
+            max-width: calc(100vh - 300px);
+            max-width: calc(100dvh - 300px);
+            margin: 0 auto;
+        }
+
+        html.touch-ui canvas {
+            width: 100%;
+            touch-action: none;
+        }
+
+        html.touch-ui .game-over {
+            gap: 8px;
+            padding: 14px;
+            overflow-y: auto;
+        }
+
+        html.touch-ui .game-over-actions {
+            gap: 8px;
+        }
+
+        html.touch-ui .game-over-actions .btn {
+            padding: 8px 14px;
+            font-size: 0.9rem;
+        }
+
+        html.touch-ui .bottom-bar {
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 0 2px;
+        }
+
+        html.touch-ui .bottom-actions {
+            flex: 1 1 auto;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        html.touch-ui .bottom-actions .btn {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1.05rem;
+            min-height: 46px;
+        }
+
+        html.touch-ui .hint {
+            text-align: center;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        /* Телефон в альбомной ориентации: джойстик у левого края экрана */
+        @media (orientation: landscape) and (max-height: 520px) {
+            html.touch-ui .game-card {
+                width: 100%;
+                max-width: 460px;
+                padding: 8px 10px;
+                gap: 6px;
+            }
+
+            html.touch-ui .board-wrap {
+                max-width: calc(100vh - 190px);
+                max-width: calc(100dvh - 190px);
+            }
+
+            html.touch-ui .joystick {
+                position: fixed;
+                left: max(14px, env(safe-area-inset-left));
+                bottom: max(14px, env(safe-area-inset-bottom));
+                z-index: 30;
+                width: 122px;
+                height: 122px;
+            }
+
+            html.touch-ui .joystick-knob {
+                width: 52px;
+                height: 52px;
+                margin: -26px 0 0 -26px;
+            }
+
+            html.touch-ui .bottom-bar {
+                justify-content: center;
+            }
+
+            html.touch-ui .bottom-actions {
+                flex: 0 1 auto;
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+            }
+
+            html.touch-ui .bottom-actions .btn {
+                width: auto;
+                min-height: 40px;
+                padding: 8px 18px;
+                font-size: 0.92rem;
+            }
+
+            html.touch-ui .hint {
+                display: none;
+            }
+
+            html.touch-ui .game-over {
+                padding: 10px;
+            }
+
+            html.touch-ui .game-over h2 {
+                font-size: 1.25rem;
+            }
+
+            html.touch-ui .start-hint-title {
+                font-size: 1.2rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -779,10 +1102,16 @@
             <canvas id="gameCanvas" width="1200" height="1200"></canvas>
 
             <div class="start-hint" id="startHint">
-                <div class="start-hint-title">Нажмите, чтобы начать</div>
+                <div class="start-hint-title">Управляйте змейкой</div>
                 <div class="start-hint-text">
-                    <b>WASD</b> или <b>стрелки</b> — движение и поворот<br>
-                    <b>Space</b> — пауза · <b>R</b> — заново
+                    <span class="desktop-only">
+                        <b>WASD</b> или <b>стрелки</b> — движение и поворот<br>
+                        <b>Space</b> — пауза · <b>R</b> — заново
+                    </span>
+                    <span class="touch-only">
+                        Тяните <b>джойстик</b> или проведите пальцем по полю<br>
+                        Тап по полю — старт
+                    </span>
                 </div>
             </div>
 
@@ -800,10 +1129,25 @@
         </div>
 
         <div class="bottom-bar">
-            <button class="btn" onclick="handleStartClick()" id="startBtn">⏸️ Пауза</button>
-            <div class="hint">
-                <b>WASD</b> / стрелки — движение<br>
-                <b>Space</b> — пауза · <b>R</b> — заново
+            <div class="joystick" id="joystick" role="application" aria-label="Джойстик управления змейкой">
+                <span class="joystick-arrow up" aria-hidden="true">▲</span>
+                <span class="joystick-arrow down" aria-hidden="true">▼</span>
+                <span class="joystick-arrow left" aria-hidden="true">◀</span>
+                <span class="joystick-arrow right" aria-hidden="true">▶</span>
+                <div class="joystick-knob" id="joystickKnob"></div>
+            </div>
+            <div class="bottom-actions">
+                <button class="btn" onclick="handleStartClick()" id="startBtn">⏸️ Пауза</button>
+                <div class="hint">
+                    <span class="desktop-only">
+                        <b>WASD</b> / стрелки — движение<br>
+                        <b>Space</b> — пауза · <b>R</b> — заново
+                    </span>
+                    <span class="touch-only">
+                        Джойстик — движение<br>
+                        Свайп по полю тоже работает
+                    </span>
+                </div>
             </div>
         </div>
     </div>
@@ -904,6 +1248,9 @@
         const lbList = document.getElementById('lbList');
         const lbStatus = document.getElementById('lbStatus');
         const lbJsonLink = document.getElementById('lbJsonLink');
+        const joystick = document.getElementById('joystick');
+        const joystickKnob = document.getElementById('joystickKnob');
+        const isTouchUi = document.documentElement.classList.contains('touch-ui');
 
         // Простые звуковые эффекты (WebAudio)
         let soundOn = true;
@@ -1016,6 +1363,7 @@
         let authBusy = false;
         let lbDifficulty = 'easy';
         let lbRequestSeq = 0;
+        let resetJoystickFn = null;
         const publicEntries = new Set();
         const leaderboardCache = {};
         const textEncoder = new TextEncoder();
@@ -1080,34 +1428,63 @@
             return name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru');
         }
 
+        function friendlyHttpError(status) {
+            if (status === 429) return 'Слишком много запросов. Попробуйте через минуту.';
+            if (status === 403 || status === 413) return 'Достигнут лимит хранилища. Попробуйте позже.';
+            if (status === 401) return 'Сервер временно отклонил запрос. Обновите страницу.';
+            if (status >= 500) return 'Сервер временно недоступен. Попробуйте ещё раз.';
+            return 'Не удалось выполнить запрос. Попробуйте ещё раз.';
+        }
+
         async function mantleFetch(method, url, body) {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 12000);
-            try {
-                const headers = { 'X-Mantle-Key': MANTLE_KEY };
-                const options = { method, headers, signal: controller.signal, cache: 'no-store' };
-                if (body !== undefined) {
-                    headers['Content-Type'] = 'application/json';
-                    options.body = JSON.stringify(body);
+            // GET можно безопасно повторить один раз при сбое сети или ответе 5xx.
+            // Запросы на запись не повторяем автоматически, чтобы не задвоить данные.
+            const attempts = method === 'GET' ? 2 : 1;
+            let lastError = null;
+            for (let attempt = 0; attempt < attempts; attempt++) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 12000);
+                try {
+                    const headers = { 'X-Mantle-Key': MANTLE_KEY };
+                    const options = { method, headers, signal: controller.signal, cache: 'no-store' };
+                    if (body !== undefined) {
+                        headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(body);
+                    }
+                    const response = await fetch(url, options);
+                    if (response.status === 404) return null;
+                    let data = null;
+                    try { data = await response.json(); } catch (err) { /* ответ не JSON */ }
+                    if (!response.ok) {
+                        const error = new Error(friendlyHttpError(response.status));
+                        error.status = response.status;
+                        error.retryable = response.status >= 500;
+                        throw error;
+                    }
+                    if (data === null) {
+                        const error = new Error('Сервер вернул пустой ответ. Попробуйте ещё раз.');
+                        error.retryable = true;
+                        throw error;
+                    }
+                    return data;
+                } catch (err) {
+                    let error = err;
+                    if (err && err.name === 'AbortError') {
+                        error = new Error('Сервер не отвечает. Попробуйте ещё раз.');
+                        error.retryable = true;
+                    } else if (err instanceof TypeError) {
+                        error = new Error('Нет соединения с сервером. Проверьте интернет.');
+                        error.retryable = true;
+                    }
+                    lastError = error;
+                    const canRetry = attempt + 1 < attempts && error.retryable !== false;
+                    if (!canRetry) throw error;
+                    await new Promise(resolve => setTimeout(resolve, 450));
+                } finally {
+                    clearTimeout(timer);
                 }
-                const response = await fetch(url, options);
-                if (response.status === 404) return null;
-                let data = null;
-                try { data = await response.json(); } catch (err) { /* ответ не JSON */ }
-                if (!response.ok) {
-                    if (response.status === 429) throw new Error('Слишком много запросов. Попробуйте через минуту.');
-                    if (response.status === 403 || response.status === 413) throw new Error('Достигнут лимит хранилища. Попробуйте позже.');
-                    const detail = data && (data.message || data.error);
-                    throw new Error(detail || `Ошибка сервера (${response.status})`);
-                }
-                return data;
-            } catch (err) {
-                if (err && err.name === 'AbortError') throw new Error('Сервер не отвечает. Попробуйте ещё раз.');
-                if (err instanceof TypeError) throw new Error('Нет соединения с сервером. Проверьте интернет.');
-                throw err;
-            } finally {
-                clearTimeout(timer);
             }
+            throw lastError || new Error('Не удалось выполнить запрос. Попробуйте ещё раз.');
         }
 
         function apiGet(path) {
@@ -1174,6 +1551,7 @@
                 togglePause();
                 pausedByModal = true;
             }
+            if (resetJoystickFn) resetJoystickFn();
             document.querySelectorAll('.modal-backdrop').forEach(el => {
                 const isOpen = el.id === id;
                 el.classList.toggle('open', isOpen);
@@ -2413,11 +2791,147 @@
             pending2 = null;
         }
 
+        // ===================== СЕНСОРНОЕ УПРАВЛЕНИЕ: ДЖОЙСТИК И СВАЙПЫ =====================
+        function initJoystick() {
+            if (!joystick || !joystickKnob) return;
+            let pointerId = null;
+            let currentDir = null;
+
+            const setDirVisual = (dir) => {
+                joystick.classList.remove('dir-up', 'dir-down', 'dir-left', 'dir-right');
+                if (dir) joystick.classList.add('dir-' + dir.toLowerCase());
+            };
+
+            const resetJoystick = () => {
+                pointerId = null;
+                currentDir = null;
+                joystick.classList.remove('active');
+                setDirVisual(null);
+                joystickKnob.style.transform = 'translate3d(0px, 0px, 0)';
+            };
+            resetJoystickFn = resetJoystick;
+
+            const updateJoystick = (clientX, clientY) => {
+                const rect = joystick.getBoundingClientRect();
+                if (!rect.width) return;
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                let dx = clientX - cx;
+                let dy = clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                const maxOffset = Math.max(16, rect.width / 2 - joystickKnob.offsetWidth / 2 - 2);
+                if (dist > maxOffset) {
+                    dx *= maxOffset / dist;
+                    dy *= maxOffset / dist;
+                }
+                joystickKnob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+
+                const deadzone = Math.max(10, rect.width * 0.13);
+                if (dist < deadzone) {
+                    if (currentDir) {
+                        currentDir = null;
+                        setDirVisual(null);
+                    }
+                    return;
+                }
+                const dir = Math.abs(dx) >= Math.abs(dy)
+                    ? (dx > 0 ? 'RIGHT' : 'LEFT')
+                    : (dy > 0 ? 'DOWN' : 'UP');
+                if (dir !== currentDir) {
+                    currentDir = dir;
+                    setDirVisual(dir);
+                    handleDirectionInput(dir);
+                }
+            };
+
+            joystick.addEventListener('pointerdown', (event) => {
+                if (pointerId !== null) return;
+                if (event.pointerType === 'mouse' && event.button !== 0) return;
+                event.preventDefault();
+                pointerId = event.pointerId;
+                joystick.classList.add('active');
+                try { joystick.setPointerCapture(pointerId); } catch (err) { }
+                updateJoystick(event.clientX, event.clientY);
+            });
+
+            window.addEventListener('pointermove', (event) => {
+                if (pointerId === null || event.pointerId !== pointerId) return;
+                if (event.cancelable) event.preventDefault();
+                updateJoystick(event.clientX, event.clientY);
+            }, { passive: false });
+
+            const endPointer = (event) => {
+                if (pointerId === null || event.pointerId !== pointerId) return;
+                resetJoystick();
+            };
+            window.addEventListener('pointerup', endPointer);
+            window.addEventListener('pointercancel', endPointer);
+            joystick.addEventListener('lostpointercapture', endPointer);
+            window.addEventListener('blur', resetJoystick);
+        }
+
+        function initBoardSwipe() {
+            const SWIPE_STEP = 22;
+            let swipeId = null;
+            let originX = 0;
+            let originY = 0;
+            let lastDir = null;
+            let moved = false;
+
+            const finishSwipe = (event) => {
+                if (swipeId === null || event.pointerId !== swipeId) return;
+                const wasTap = !moved;
+                swipeId = null;
+                lastDir = null;
+                // Короткий тап по полю запускает движение, когда змейка ждёт старта
+                if (wasTap && isWaitingForStart && !isGameOver && !activeModal) {
+                    handleDirectionInput(direction);
+                }
+            };
+
+            canvas.addEventListener('pointerdown', (event) => {
+                if (event.pointerType === 'mouse') return;
+                if (swipeId !== null || activeModal || isGameOver) return;
+                swipeId = event.pointerId;
+                originX = event.clientX;
+                originY = event.clientY;
+                lastDir = null;
+                moved = false;
+                try { canvas.setPointerCapture(swipeId); } catch (err) { }
+            });
+
+            canvas.addEventListener('pointermove', (event) => {
+                if (swipeId === null || event.pointerId !== swipeId) return;
+                if (event.cancelable) event.preventDefault();
+                const dx = event.clientX - originX;
+                const dy = event.clientY - originY;
+                if (Math.hypot(dx, dy) < SWIPE_STEP) return;
+                const dir = Math.abs(dx) >= Math.abs(dy)
+                    ? (dx > 0 ? 'RIGHT' : 'LEFT')
+                    : (dy > 0 ? 'DOWN' : 'UP');
+                moved = true;
+                if (dir !== lastDir) {
+                    lastDir = dir;
+                    handleDirectionInput(dir);
+                }
+                // Двигаем «якорь» за пальцем, чтобы можно было менять направление одним жестом
+                originX = event.clientX;
+                originY = event.clientY;
+            }, { passive: false });
+
+            canvas.addEventListener('pointerup', finishSwipe);
+            canvas.addEventListener('pointercancel', finishSwipe);
+            canvas.addEventListener('lostpointercapture', finishSwipe);
+        }
+
         document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-            backdrop.addEventListener('mousedown', (event) => {
+            backdrop.addEventListener('pointerdown', (event) => {
                 if (event.target === backdrop) closeModals();
             });
         });
+
+        initJoystick();
+        if (isTouchUi) initBoardSwipe();
 
         updateDifficultyButtons();
         restoreSession();
