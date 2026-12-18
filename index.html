@@ -1295,7 +1295,9 @@
             if (authForm) authForm.reset();
             closeModals();
             showToast(toastMessage || `Вы вошли как ${account.name}`);
-            if (isGameOver && pendingRun) handleGameOverOnline();
+            // Если вход случился на экране «Игра окончена» — обновляем подпись
+            // (отправит набранный результат, если он ещё ждёт отправки).
+            if (isGameOver) handleGameOverOnline();
         }
 
         function logout() {
