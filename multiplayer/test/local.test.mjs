@@ -86,24 +86,33 @@ async function main() {
   assert.ok(starting.room.startAt > starting.now);
   const roundStart = await host.waitFor(isType('roundStart'), 5000, 'roundStart');
   assert.equal(roundStart.room.state, 'playing');
+  assert.equal(roundStart.room.grid, 40);
+  assert.equal(roundStart.tick.grid, 40);
   assert.equal(roundStart.tick.snakes.length, 2);
-  assert.equal(roundStart.tick.apples.length, 16);
+  assert.equal(roundStart.tick.apples.length, 32);
+  const redStart = roundStart.tick.snakes.find(s => s.team === 'red');
+  const blueStart = roundStart.tick.snakes.find(s => s.team === 'blue');
+  assert.deepEqual(redStart.cells[0], { x: 8, y: 6 });
+  assert.equal(redStart.dir, 'RIGHT');
+  assert.deepEqual(blueStart.cells[0], { x: 31, y: 6 });
+  assert.equal(blueStart.dir, 'LEFT');
   const guestRound = await guest.waitFor(isType('roundStart'), 5000, 'guest roundStart');
   assert.equal(guestRound.room.round, 1);
 
-  // Ввод направления и тики.
-  host.send({ type: 'dir', dir: 'UP' });
-  guest.send({ type: 'dir', dir: 'UP' });
-  const tick1 = await host.waitFor(m => m.type === 'tick' && m.tick >= 2, 5000, 'tick');
-  assert.ok(tick1.snakes.length >= 1);
-  assert.ok(tick1.remaining <= 60000 && tick1.remaining > 0);
-  const tickGuest = await guest.waitFor(m => m.type === 'tick' && m.tick >= 2, 5000, 'guest tick');
-  assert.ok(tickGuest.tick >= 1);
+  // Змейки едут навстречу друг другу по одной строке и свободно проходят сквозь друг друга.
+  const crossTick = await host.waitFor(m => m.type === 'tick' && m.tick >= 14 && m.tick <= 25, 5000, 'pass-through tick');
+  assert.equal(crossTick.snakes.length, 2, 'both snakes stay alive after crossing');
+  assert.ok(crossTick.remaining <= 60000 && crossTick.remaining > 0);
+  const redCross = crossTick.snakes.find(s => s.team === 'red');
+  const blueCross = crossTick.snakes.find(s => s.team === 'blue');
+  assert.ok(redCross.cells[0].x > blueCross.cells[0].x, 'snakes swapped sides');
+  assert.equal(redCross.cells[0].y, 6);
+  assert.equal(blueCross.cells[0].y, 6);
 
-  // Обе змейки едут вверх и врезаются в стену -> раунд завершается.
+  // Дальше обе змейки врезаются в стену -> раунд завершается.
   const resultMsg = await host.waitFor(isType('roundOver'), 8000, 'roundOver');
   assert.equal(resultMsg.room.state, 'roundOver');
-  assert.ok(['all_dead', 'time'].includes(resultMsg.result.reason));
+  assert.equal(resultMsg.result.reason, 'all_dead');
   assert.ok(['red', 'blue', 'draw'].includes(resultMsg.result.winner));
   assert.equal(resultMsg.room.roundWins.draw + resultMsg.room.roundWins.red + resultMsg.room.roundWins.blue, 1);
   assert.ok(resultMsg.room.nextAt > resultMsg.now);
@@ -124,6 +133,7 @@ async function main() {
   const q1 = await connect({ mode: 'quick', name: 'Игрок Один', team: 'auto' });
   const qw1 = await q1.waitFor(isType('welcome'));
   assert.equal(qw1.room.public, true);
+  assert.equal(qw1.room.grid, 40);
   assert.equal(qw1.you.team, 'red');
   const q2 = await connect({ mode: 'quick', name: 'Игрок Два', team: 'auto' });
   const qw2 = await q2.waitFor(isType('welcome'));

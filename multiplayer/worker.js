@@ -5,7 +5,7 @@
 // Запуск локально:  wrangler dev
 // Деплой:          wrangler deploy
 
-const GRID = 20;
+const GRID = 40;
 const TICK_MS = 140;
 const ROUND_MS = 60000;
 const LOBBY_COUNTDOWN_MS = 5000;
@@ -14,8 +14,9 @@ const START_DELAY_MS = 1500;
 const MAX_PLAYERS = 8;
 const MAX_TEAM = 4;
 const MAX_ROOMS = 500;
-const APPLE_COUNT = 16;
-const SPAWN_ROWS = [3, 8, 13, 17];
+const APPLE_COUNT = 32;
+const SPAWN_EDGE = Math.round(GRID * 0.2);
+const SPAWN_ROWS = [0, 1, 2, 3].map(index => Math.round(GRID * (0.15 + index * 0.225)));
 
 const DIR_VECTORS = {
   UP: [0, -1],
@@ -319,6 +320,7 @@ export class GameHub {
       roundEndsAt: room.roundEndsAt,
       durationMs: ROUND_MS,
       tickMs: TICK_MS,
+      grid: GRID,
       teamScores: teamScores(room),
       maxPlayers: MAX_PLAYERS,
       maxTeam: MAX_TEAM,
@@ -340,6 +342,7 @@ export class GameHub {
       now,
       tick: room.tick,
       tickMs: TICK_MS,
+      grid: GRID,
       remaining: room.roundEndsAt ? Math.max(0, room.roundEndsAt - now) : 0,
       teamScores: teamScores(room),
       roundWins: { ...room.roundWins },
@@ -520,9 +523,11 @@ export class GameHub {
     for (const team of ['red', 'blue']) {
       teamPlayers[team].slice(0, MAX_TEAM).forEach((player, index) => {
         const row = SPAWN_ROWS[index % SPAWN_ROWS.length];
+        const redHead = SPAWN_EDGE;
+        const blueHead = GRID - 1 - SPAWN_EDGE;
         const cells = team === 'red'
-          ? [{ x: 4, y: row }, { x: 3, y: row }, { x: 2, y: row }]
-          : [{ x: 15, y: row }, { x: 16, y: row }, { x: 17, y: row }];
+          ? [{ x: redHead, y: row }, { x: redHead - 1, y: row }, { x: redHead - 2, y: row }]
+          : [{ x: blueHead, y: row }, { x: blueHead + 1, y: row }, { x: blueHead + 2, y: row }];
         room.snakes.set(player.id, {
           playerId: player.id,
           team,
@@ -571,22 +576,16 @@ export class GameHub {
       eating.set(snake, appleKeys.has(keyOf(heads.get(snake))));
     }
 
-    // Клетки, занятые после одновременного хода. Хвост без роста освобождается.
-    const occupied = new Map();
+    // Своё тело: хвост освобождается, если змейка не растёт на этом ходу.
+    const ownBodies = new Map();
     for (const snake of aliveSnakes) {
       const limit = eating.get(snake) ? snake.cells.length : snake.cells.length - 1;
-      for (let i = 0; i < limit; i++) {
-        occupied.set(keyOf(snake.cells[i]), snake);
-      }
+      const body = new Set();
+      for (let i = 0; i < limit; i++) body.add(keyOf(snake.cells[i]));
+      ownBodies.set(snake, body);
     }
 
-    // Лобовое столкновение: две змейки в одной клетке — обе погибают.
-    const headCounts = new Map();
-    for (const snake of aliveSnakes) {
-      const k = keyOf(heads.get(snake));
-      headCounts.set(k, (headCounts.get(k) || 0) + 1);
-    }
-
+    // Змейки проходят сквозь друг друга: опасны только стены и собственное тело.
     const dead = new Set();
     for (const snake of aliveSnakes) {
       const head = heads.get(snake);
@@ -594,8 +593,7 @@ export class GameHub {
         dead.add(snake);
         continue;
       }
-      const k = keyOf(head);
-      if (occupied.has(k) || (headCounts.get(k) || 0) > 1) dead.add(snake);
+      if (ownBodies.get(snake).has(keyOf(head))) dead.add(snake);
     }
 
     for (const snake of aliveSnakes) {

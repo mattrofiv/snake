@@ -89,6 +89,7 @@ interface MpRoom {
     roundEndsAt: number | null;
     durationMs: number;
     tickMs: number;
+    grid: number;
     teamScores: { red: number; blue: number };
     maxPlayers: number;
     maxTeam: number;
@@ -114,6 +115,7 @@ interface MpPlayerTick {
 interface MpTick {
     tick: number;
     tickMs: number;
+    grid: number;
     remaining: number;
     teamScores: { red: number; blue: number };
     roundWins: { red: number; blue: number; draw: number };
@@ -256,6 +258,8 @@ function toggleSound() {
 
 const gridSize: number = 60;
 const tileCount: number = canvas.width / gridSize;
+// Размер клетки для текущего режима отрисовки (в командном режиме поле больше).
+let renderCell: number = gridSize;
 
 let score: number = 0;
 let gameLoop: number | null = null;
@@ -351,6 +355,7 @@ let mpTeamChoice: 'auto' | TeamKey = 'auto';
 let mpClockOffset = 0;
 let mpPrevSnakes = new Map<string, MpPrevSnake>();
 let mpTickMs = 140;
+let mpGrid = 40;
 let mpLastTickAt = 0;
 let mpRoomSignature = '';
 
@@ -1461,6 +1466,12 @@ function connectMp(mode: 'quick' | 'create' | 'join', roomCode = ''): void {
 
 function handleMpMessage(msg: any): void {
     if (typeof msg.now === 'number') mpClockOffset = msg.now - Date.now();
+    const gridValue = typeof msg.grid === 'number'
+        ? msg.grid
+        : (msg.room && typeof msg.room.grid === 'number' ? msg.room.grid : null);
+    if (gridValue && isFinite(gridValue) && gridValue >= 8 && gridValue <= 200) {
+        mpGrid = Math.round(gridValue);
+    }
 
     if (msg.type === 'welcome') {
         mpConnecting = false;
@@ -1589,6 +1600,7 @@ function resetMpState(): void {
     mpRoomSignature = '';
     mpConnecting = false;
     mpClockOffset = 0;
+    mpGrid = 40;
     difficultyBar.hidden = false;
     mpHud.hidden = true;
     mpOverlay.hidden = true;
@@ -1838,16 +1850,17 @@ function renderMpRoomView(): void {
 
     const hostPlayer = room.players.find(player => player.id === room.hostId);
     let hint = me ? `Вы в команде ${teamDisplay(me.team)}. ` : '';
-    hint += 'Управление: WASD / стрелки, свайпы или джойстик. Если вы выбыли — ждите следующий раунд.';
+    hint += 'Управление: WASD / стрелки, свайпы или джойстик. Змейки проходят сквозь друг друга — опасны только стены и собственное тело. Если вы выбыли — ждите следующий раунд.';
     if (!isHost && room.state !== 'playing' && hostPlayer) hint += ` Создатель комнаты: ${hostPlayer.name}.`;
     setMpText(mpRoomHint, hint);
 }
 
 function drawSnakeLabel(name: string, head: Cell, team: TeamKey, isMe: boolean): void {
-    const x = head.x * gridSize + gridSize / 2;
-    const y = Math.max(15, head.y * gridSize + gridSize / 2 - gridSize * 0.68);
+    const x = head.x * renderCell + renderCell / 2;
+    const y = Math.max(15, head.y * renderCell + renderCell / 2 - renderCell * 0.68);
+    const fontSize = Math.max(11, Math.round(renderCell * (isMe ? 0.5 : 0.44)));
     ctx.save();
-    ctx.font = `700 ${isMe ? 15 : 13}px 'Segoe UI', Arial, sans-serif`;
+    ctx.font = `700 ${fontSize}px 'Segoe UI', Arial, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.lineWidth = 4;
@@ -1859,6 +1872,7 @@ function drawSnakeLabel(name: string, head: Cell, team: TeamKey, isMe: boolean):
 }
 
 function drawMultiplayerScene(): void {
+    renderCell = canvas.width / Math.max(1, mpGrid);
     clearCanvas();
     drawGrid();
     if (!mpRoom || mpRoom.state !== 'playing' || !mpState) return;
@@ -1907,11 +1921,16 @@ let scalePattern: CanvasPattern | null = null;
 let mouthStartTime: number = -Infinity;
 const MOUTH_DURATION: number = 340;
 
-// Заранее отрисованная сетка (для производительности)
-const gridCanvas = document.createElement('canvas');
-gridCanvas.width = canvas.width;
-gridCanvas.height = canvas.height;
-(function buildGrid() {
+// Заранее отрисованная сетка (для производительности), кэш по числу клеток поля
+const gridCanvases = new Map<number, HTMLCanvasElement>();
+function getGridCanvas(count: number): HTMLCanvasElement {
+    const cached = gridCanvases.get(count);
+    if (cached) return cached;
+
+    const cell = canvas.width / count;
+    const gridCanvas = document.createElement('canvas');
+    gridCanvas.width = canvas.width;
+    gridCanvas.height = canvas.height;
     const g = gridCanvas.getContext('2d') as CanvasRenderingContext2D;
 
     // Шахматное зелёное поле, как на референсе
@@ -1919,10 +1938,10 @@ gridCanvas.height = canvas.height;
     g.fillRect(0, 0, canvas.width, canvas.height);
 
     g.fillStyle = '#9ccf4b';
-    for (let y = 0; y < tileCount; y++) {
-        for (let x = 0; x < tileCount; x++) {
+    for (let y = 0; y < count; y++) {
+        for (let x = 0; x < count; x++) {
             if ((x + y) % 2 === 1) {
-                g.fillRect(x * gridSize, y * gridSize, gridSize, gridSize);
+                g.fillRect(x * cell, y * cell, cell + 0.5, cell + 0.5);
             }
         }
     }
@@ -1930,26 +1949,29 @@ gridCanvas.height = canvas.height;
     // Едва заметные линии сетки
     g.strokeStyle = 'rgba(255, 255, 255, 0.05)';
     g.lineWidth = 1;
-    for (let x = 0; x <= canvas.width; x += gridSize) {
+    for (let i = 0; i <= count; i++) {
+        const pos = Math.round(i * cell) + 0.5;
         g.beginPath();
-        g.moveTo(x, 0);
-        g.lineTo(x, canvas.height);
+        g.moveTo(pos, 0);
+        g.lineTo(pos, canvas.height);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(0, pos);
+        g.lineTo(canvas.width, pos);
         g.stroke();
     }
-    for (let y = 0; y <= canvas.height; y += gridSize) {
-        g.beginPath();
-        g.moveTo(0, y);
-        g.lineTo(canvas.width, y);
-        g.stroke();
-    }
-})();
+
+    gridCanvases.set(count, gridCanvas);
+    return gridCanvas;
+}
 
 function clearCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
 function drawGrid() {
-    ctx.drawImage(gridCanvas, 0, 0);
+    const count = Math.max(1, Math.round(canvas.width / renderCell));
+    ctx.drawImage(getGridCanvas(count), 0, 0);
 }
 
 // Текстура чешуи для тела змейки
@@ -1988,9 +2010,9 @@ function getScalePattern() {
 
 // Реалистичное яблоко
 function drawAppleAt(apple) {
-    const cx = apple.x * gridSize + gridSize / 2;
-    const cy = apple.y * gridSize + gridSize / 2;
-    const r = gridSize * 0.34;
+    const cx = apple.x * renderCell + renderCell / 2;
+    const cy = apple.y * renderCell + renderCell / 2;
+    const r = renderCell * 0.34;
 
     const applePath = () => {
         ctx.beginPath();
@@ -2276,19 +2298,19 @@ function drawSnakeBody(
 ): void {
     if (!segments.length) return;
     const pts = segments.map(s => ({
-        x: s.x * gridSize + gridSize / 2,
-        y: s.y * gridSize + gridSize / 2
+        x: s.x * renderCell + renderCell / 2,
+        y: s.y * renderCell + renderCell / 2
     }));
 
-    const thickness = gridSize * 0.72;
+    const thickness = renderCell * 0.72;
 
     // Мягкая тень под змейкой
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.shadowColor = 'rgba(20, 45, 15, 0.45)';
-    ctx.shadowBlur = gridSize * 0.18;
-    ctx.shadowOffsetY = gridSize * 0.08;
+    ctx.shadowBlur = renderCell * 0.18;
+    ctx.shadowOffsetY = renderCell * 0.08;
     ctx.strokeStyle = 'rgba(20, 45, 15, 0.28)';
     ctx.lineWidth = thickness;
     traceBodyPath(pts);
@@ -2311,7 +2333,7 @@ function drawSnakeBody(
 
     // Тёмный контур
     ctx.strokeStyle = palette.outline;
-    ctx.lineWidth = thickness + gridSize * 0.05;
+    ctx.lineWidth = thickness + renderCell * 0.05;
     traceBodyPath(pts);
     ctx.stroke();
 
@@ -2354,9 +2376,9 @@ function drawSnakeMouth(head: Cell, dir: Direction, openness: number, outline = 
     const [dx, dy] = dirs[dir] || [1, 0];
     const angle = Math.atan2(dy, dx);
 
-    const mx = head.x + dx * gridSize * 0.05;
-    const my = head.y + dy * gridSize * 0.05;
-    const radius = gridSize * (0.27 + 0.09 * openness);
+    const mx = head.x + dx * renderCell * 0.05;
+    const my = head.y + dy * renderCell * 0.05;
+    const radius = renderCell * (0.27 + 0.09 * openness);
     const halfAngle = 0.16 + 0.4 * openness;
 
     ctx.save();
@@ -2372,7 +2394,7 @@ function drawSnakeMouth(head: Cell, dir: Direction, openness: number, outline = 
     mouthGrad.addColorStop(1, '#120103');
     ctx.fillStyle = mouthGrad;
     ctx.fill();
-    ctx.lineWidth = gridSize * 0.035;
+    ctx.lineWidth = renderCell * 0.035;
     ctx.strokeStyle = outline;
     ctx.stroke();
 
@@ -2383,7 +2405,7 @@ function drawSnakeMouth(head: Cell, dir: Direction, openness: number, outline = 
     ctx.ellipse(tongueX, tongueY, radius * 0.32, radius * 0.15, angle, 0, Math.PI * 2);
     ctx.fillStyle = '#f472b6';
     ctx.fill();
-    ctx.lineWidth = gridSize * 0.018;
+    ctx.lineWidth = renderCell * 0.018;
     ctx.strokeStyle = 'rgba(157, 23, 77, 0.8)';
     ctx.stroke();
 
@@ -2418,10 +2440,10 @@ function drawSnakeEyes(head: Cell, lookDirection: Direction = pending1 || direct
     const [dx, dy] = dirs[lookDirection] || [1, 0];
     const px = -dy, py = dx;
 
-    const forward = gridSize * 0.13;
-    const side = gridSize * 0.2;
-    const eyeR = gridSize * 0.17;
-    const pupilR = gridSize * 0.085;
+    const forward = renderCell * 0.13;
+    const side = renderCell * 0.2;
+    const eyeR = renderCell * 0.17;
+    const pupilR = renderCell * 0.085;
 
     for (const s of [-1, 1]) {
         const ex = head.x + dx * forward + px * side * s;
@@ -2432,7 +2454,7 @@ function drawSnakeEyes(head: Cell, lookDirection: Direction = pending1 || direct
         ctx.arc(ex, ey, eyeR, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
-        ctx.lineWidth = gridSize * 0.03;
+        ctx.lineWidth = renderCell * 0.03;
         ctx.strokeStyle = outline;
         ctx.stroke();
 
@@ -2457,6 +2479,7 @@ function drawGame(alpha: number = 1): void {
         drawMultiplayerScene();
         return;
     }
+    renderCell = gridSize;
     clearCanvas();
     drawGrid();
     drawApples();
