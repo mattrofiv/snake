@@ -1,0 +1,14 @@
+name = "snake-multiplayer"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# Один Durable Object на все комнаты: хранит лобби, матчи и WebSocket-подключения
+# в памяти. Для бесплатного тарифа Cloudflare используется SQLite-хранилище.
+[[durable_objects.bindings]]
+name = "GAME_HUB"
+class_name = "GameHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameHub"]

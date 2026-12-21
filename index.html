@@ -1102,6 +1102,389 @@
                 font-size: 1.2rem;
             }
         }
+
+        /* ===== Командный онлайн-режим ===== */
+        .mp-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 14px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.22);
+            font-weight: 800;
+        }
+
+        .mp-team {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .mp-team.red { color: #ffb3ad; }
+        .mp-team.blue { color: #a8d4ff; }
+
+        .mp-team b {
+            font-size: 1.3rem;
+            font-variant-numeric: tabular-nums;
+            color: #fff;
+        }
+
+        .mp-timer-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.1;
+        }
+
+        .mp-timer {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffe082;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mp-round {
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .mp-overlay {
+            display: flex;
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 22px;
+            text-align: center;
+            line-height: 1.35;
+            background: rgba(24, 52, 20, 0.8);
+            backdrop-filter: blur(3px);
+        }
+
+        .mp-overlay-title {
+            font-size: clamp(1.35rem, 4vmin, 2.1rem);
+            font-weight: 800;
+            color: #ffe082;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .mp-overlay-score {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: clamp(1.5rem, 4.8vmin, 2.3rem);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mp-overlay-score .red { color: #ffb3ad; }
+        .mp-overlay-score .blue { color: #a8d4ff; }
+
+        .mp-overlay-text {
+            max-width: 460px;
+            font-size: clamp(0.86rem, 2.5vmin, 1.05rem);
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+            white-space: pre-line;
+        }
+
+        .mp-mode-only { display: none; }
+        html.mp-active .mp-mode-only { display: inline; }
+        html.mp-active .bottom-actions .hint .desktop-only,
+        html.mp-active .bottom-actions .hint .touch-only { display: none !important; }
+        html.mp-active .start-hint { display: none !important; }
+
+        .mp-overlay-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .mp-intro {
+            margin: -4px 0 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .mp-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .mp-team-pick {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .mp-team-choice {
+            flex: 1;
+            padding: 10px 6px;
+            border: 2px solid transparent;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.18);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .mp-team-choice:hover { background: rgba(255, 255, 255, 0.14); }
+
+        .mp-team-choice.active {
+            border-color: #f5c542;
+            background: rgba(245, 197, 66, 0.2);
+            color: #ffe082;
+        }
+
+        .mp-or {
+            margin: 12px 0 8px;
+            text-align: center;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.55);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .mp-join-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .mp-join-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 13px;
+            border-radius: 11px;
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            background: rgba(0, 0, 0, 0.22);
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            outline: none;
+        }
+
+        .mp-join-row input::placeholder {
+            letter-spacing: normal;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.42);
+        }
+
+        .mp-join-row input:focus { border-color: #f5c542; }
+        .mp-join-row .btn { flex: 0 0 auto; padding: 10px 16px; }
+
+        .mp-room-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 9px 12px;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.2);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .mp-room-code {
+            font-size: 1.12rem;
+            letter-spacing: 1.5px;
+            color: #ffe082;
+        }
+
+        .mp-copy-btn {
+            margin-left: 5px;
+            padding: 3px 7px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mp-copy-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+        .mp-room-state {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.82);
+            text-align: right;
+        }
+
+        .mp-scoreboard {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            gap: 8px;
+            align-items: stretch;
+            margin-bottom: 12px;
+        }
+
+        .mp-board-team {
+            min-width: 0;
+            padding: 9px 10px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.18);
+            border: 1.5px solid transparent;
+        }
+
+        .mp-board-team.red { border-color: rgba(255, 120, 110, 0.35); }
+        .mp-board-team.blue { border-color: rgba(120, 180, 255, 0.35); }
+
+        .mp-board-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 7px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+
+        .mp-board-team.red .mp-board-title { color: #ffb3ad; }
+        .mp-board-team.blue .mp-board-title { color: #a8d4ff; }
+
+        .mp-wins {
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffe082;
+            font-size: 0.72rem;
+            white-space: nowrap;
+        }
+
+        .mp-players {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .mp-player {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+            padding: 5px 7px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.16);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .mp-player.me {
+            background: rgba(245, 197, 66, 0.2);
+            outline: 1px solid rgba(245, 197, 66, 0.55);
+        }
+
+        .mp-player.dead { opacity: 0.55; }
+
+        .mp-player-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mp-player-name em {
+            font-style: normal;
+            font-size: 0.68rem;
+            opacity: 0.8;
+        }
+
+        .mp-player-meta {
+            flex: 0 0 auto;
+            color: #ffe082;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .mp-empty-team {
+            padding: 6px 4px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+
+        .mp-board-mid {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .mp-room-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mp-room-actions .btn {
+            flex: 1 1 130px;
+            padding: 10px 12px;
+            font-size: 0.86rem;
+        }
+
+        .mp-hint {
+            margin-top: 10px;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        html.touch-ui .mp-hud {
+            padding: 5px 10px;
+        }
+
+        html.touch-ui .mp-team {
+            font-size: 0.82rem;
+            gap: 5px;
+        }
+
+        html.touch-ui .mp-team b { font-size: 1.1rem; }
+
+        html.touch-ui .mp-scoreboard {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        html.touch-ui .mp-board-mid { display: none; }
+
+        html.touch-ui .mp-board-team { padding: 7px 8px; }
+
+        @media (max-width: 430px) {
+            html.touch-ui #multiplayerBtn { padding: 0 11px; }
+            html.touch-ui #multiplayerBtn .pill-label { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -1118,6 +1501,7 @@
                     <span id="highScore">0</span>
                 </div>
                 <button class="pill-btn" id="leaderboardBtn" onclick="openLeaderboard()" title="Онлайн-таблица лидеров">🥇 <span class="pill-label">Лидеры</span></button>
+                <button class="pill-btn" id="multiplayerBtn" onclick="openMultiplayer()" title="Командный онлайн-режим">👥 <span class="pill-label">Команда</span></button>
                 <button class="pill-btn" id="accountBtn" onclick="onAccountClick()" title="Вход и регистрация">👤 <span class="pill-label">Войти</span></button>
                 <button class="sound-btn" id="soundBtn" onclick="toggleSound()" title="Звук">🔊</button>
             </div>
@@ -1129,6 +1513,15 @@
             <button class="diff-btn" data-diff="medium" onclick="setDifficulty('medium')">Нормальный <small>×2</small></button>
             <button class="diff-btn" data-diff="hard" onclick="setDifficulty('hard')">Сложный <small>×5</small></button>
             <button class="diff-btn" data-diff="extreme" onclick="setDifficulty('extreme')">Экстрим <small>×10</small></button>
+        </div>
+
+        <div class="mp-hud" id="mpHud" hidden>
+            <span class="mp-team red">🔴 <span>Красные</span> <b id="mpRedScore">0</b></span>
+            <span class="mp-timer-wrap">
+                <span class="mp-timer" id="mpTimer">—</span>
+                <span class="mp-round" id="mpRoundLabel">Лобби</span>
+            </span>
+            <span class="mp-team blue"><b id="mpBlueScore">0</b> <span>Синие</span> 🔵</span>
         </div>
 
         <div class="board-wrap">
@@ -1166,6 +1559,18 @@
                     <button class="btn btn-ghost" id="gameOverRetryBtn" onclick="submitPendingRun(true)" hidden>↻ Повторить отправку</button>
                 </div>
             </div>
+
+            <div class="mp-overlay" id="mpOverlay" hidden>
+                <div class="mp-overlay-title" id="mpOverlayTitle">Комната</div>
+                <div class="mp-overlay-score" id="mpOverlayScore" hidden>
+                    <span class="red" id="mpOverlayRed">0</span><span>:</span><span class="blue" id="mpOverlayBlue">0</span>
+                </div>
+                <div class="mp-overlay-text" id="mpOverlayText"></div>
+                <div class="mp-overlay-actions">
+                    <button type="button" class="btn btn-small" onclick="openMultiplayer()">👥 Открыть комнату</button>
+                    <button type="button" class="btn btn-small btn-ghost" onclick="leaveMultiplayer()">🚪 Выйти</button>
+                </div>
+            </div>
         </div>
 
         <div class="bottom-bar">
@@ -1179,6 +1584,10 @@
             <div class="bottom-actions">
                 <button class="btn" onclick="handleStartClick()" id="startBtn">⏸️ Пауза</button>
                 <div class="hint">
+                    <span class="mp-mode-only">
+                        <b>WASD</b> / стрелки / джойстик — движение<br>
+                        Побеждает команда с большим счётом
+                    </span>
                     <span class="desktop-only">
                         <b>WASD</b> / стрелки — движение<br>
                         <b>Space</b> — пауза · <b>R</b> — заново
@@ -1293,6 +1702,64 @@
                     <a class="lb-json" id="lbJsonLink" href="#" target="_blank" rel="noopener" title="Открыть данные таблицы в формате JSON">JSON</a>
                     <button type="button" class="btn btn-small" onclick="refreshLeaderboard()">↻ Обновить</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="multiplayerModal" aria-hidden="true">
+        <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
+            <button type="button" class="modal-close" onclick="closeModals()" title="Закрыть" aria-label="Закрыть">✕</button>
+            <div class="modal-title" id="mpTitle">👥 Команда на команду</div>
+
+            <div id="mpEntryView">
+                <div class="mp-intro">
+                    Онлайн-режим: 🔴 Красные против 🔵 Синих. Управляйте своей змейкой на общем поле,
+                    ешьте яблоки и приносите очки команде. Раунд длится 60 секунд, побеждает команда
+                    с большим суммарным счётом.
+                </div>
+                <span class="mp-label">Ваша команда</span>
+                <div class="mp-team-pick" id="mpTeamPick">
+                    <button type="button" class="mp-team-choice active" data-team="auto" onclick="selectMpTeam('auto')">🎲 Авто</button>
+                    <button type="button" class="mp-team-choice" data-team="red" onclick="selectMpTeam('red')">🔴 Красные</button>
+                    <button type="button" class="mp-team-choice" data-team="blue" onclick="selectMpTeam('blue')">🔵 Синие</button>
+                </div>
+                <button type="button" class="btn modal-submit" id="mpQuickBtn" onclick="quickMatch()">⚡ Быстрая игра</button>
+                <div class="mp-or">или приватная комната</div>
+                <div class="mp-join-row">
+                    <input id="mpRoomCode" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="Код комнаты" onkeydown="if(event.key==='Enter'){event.preventDefault();joinMpRoom();}">
+                    <button type="button" class="btn btn-ghost" id="mpJoinBtn" onclick="joinMpRoom()">Войти</button>
+                </div>
+                <button type="button" class="btn btn-ghost modal-submit" id="mpCreateBtn" onclick="createMpRoom()">➕ Создать комнату</button>
+                <div class="auth-message" id="mpMessage" role="alert"></div>
+                <div class="modal-footnote">
+                    До 8 игроков (по 4 в команде). После гибели змейки вы наблюдаете за раундом и возвращаетесь
+                    в следующем. Для игры нужен вход в аккаунт; рекорды командного режима не попадают в личную таблицу лидеров.
+                </div>
+            </div>
+
+            <div id="mpRoomView" hidden>
+                <div class="mp-room-head">
+                    <div>Комната <span class="mp-room-code" id="mpRoomCodeLabel">—</span><button type="button" class="mp-copy-btn" onclick="copyMpCode()" title="Скопировать код">📋</button></div>
+                    <div class="mp-room-state" id="mpRoomState"></div>
+                </div>
+                <div class="mp-scoreboard">
+                    <div class="mp-board-team red">
+                        <div class="mp-board-title"><span>🔴 Красные</span><span class="mp-wins" id="mpRedWins">🏆 0</span></div>
+                        <div class="mp-players" id="mpRedPlayers"></div>
+                    </div>
+                    <div class="mp-board-mid">VS</div>
+                    <div class="mp-board-team blue">
+                        <div class="mp-board-title"><span>🔵 Синие</span><span class="mp-wins" id="mpBlueWins">🏆 0</span></div>
+                        <div class="mp-players" id="mpBluePlayers"></div>
+                    </div>
+                </div>
+                <div class="mp-room-actions">
+                    <button type="button" class="btn" id="mpStartBtn" onclick="startMpRound()" hidden>▶️ Начать матч</button>
+                    <button type="button" class="btn btn-ghost" id="mpSwitchBtn" onclick="switchMpTeam()">🔁 Сменить команду</button>
+                    <button type="button" class="btn btn-ghost" id="mpLeaveBtn" onclick="leaveMultiplayer()">🚪 Выйти из комнаты</button>
+                </div>
+                <div class="auth-message" id="mpRoomMessage" role="alert"></div>
+                <div class="mp-hint" id="mpRoomHint"></div>
             </div>
         </div>
     </div>

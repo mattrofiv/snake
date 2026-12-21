@@ -55,6 +55,37 @@ const lbStatus = document.getElementById('lbStatus');
 const lbJsonLink = document.getElementById('lbJsonLink');
 const joystick = document.getElementById('joystick');
 const joystickKnob = document.getElementById('joystickKnob');
+const difficultyBar = document.getElementById('difficultyBar');
+const multiplayerBtn = document.getElementById('multiplayerBtn');
+const mpHud = document.getElementById('mpHud');
+const mpRedScore = document.getElementById('mpRedScore');
+const mpBlueScore = document.getElementById('mpBlueScore');
+const mpTimer = document.getElementById('mpTimer');
+const mpRoundLabel = document.getElementById('mpRoundLabel');
+const mpOverlay = document.getElementById('mpOverlay');
+const mpOverlayTitle = document.getElementById('mpOverlayTitle');
+const mpOverlayScore = document.getElementById('mpOverlayScore');
+const mpOverlayRed = document.getElementById('mpOverlayRed');
+const mpOverlayBlue = document.getElementById('mpOverlayBlue');
+const mpOverlayText = document.getElementById('mpOverlayText');
+const mpEntryView = document.getElementById('mpEntryView');
+const mpRoomView = document.getElementById('mpRoomView');
+const mpTeamPick = document.getElementById('mpTeamPick');
+const mpMessage = document.getElementById('mpMessage');
+const mpRoomMessage = document.getElementById('mpRoomMessage');
+const mpRoomCode = document.getElementById('mpRoomCode');
+const mpQuickBtn = document.getElementById('mpQuickBtn');
+const mpJoinBtn = document.getElementById('mpJoinBtn');
+const mpCreateBtn = document.getElementById('mpCreateBtn');
+const mpRoomCodeLabel = document.getElementById('mpRoomCodeLabel');
+const mpRoomState = document.getElementById('mpRoomState');
+const mpRedWins = document.getElementById('mpRedWins');
+const mpBlueWins = document.getElementById('mpBlueWins');
+const mpRedPlayers = document.getElementById('mpRedPlayers');
+const mpBluePlayers = document.getElementById('mpBluePlayers');
+const mpStartBtn = document.getElementById('mpStartBtn');
+const mpSwitchBtn = document.getElementById('mpSwitchBtn');
+const mpRoomHint = document.getElementById('mpRoomHint');
 const isTouchUi = document.documentElement.classList.contains('touch-ui');
 // Простые звуковые эффекты (WebAudio)
 let soundOn = true;
@@ -167,6 +198,19 @@ let resetJoystickFn = null;
 const publicEntries = new Set();
 const leaderboardCache = {};
 const textEncoder = new TextEncoder();
+// ===================== КОМАНДНЫЙ ОНЛАЙН-РЕЖИМ =====================
+const MP_WS_URL = 'wss://snake-multiplayer.mattrofivsnake.workers.dev/ws';
+let mpSocket = null;
+let mpConnecting = false;
+let mpRoom = null;
+let mpState = null;
+let mpYouId = '';
+let mpTeamChoice = 'auto';
+let mpClockOffset = 0;
+let mpPrevSnakes = new Map();
+let mpTickMs = 140;
+let mpLastTickAt = 0;
+let mpRoomSignature = '';
 function escapeHtml(value) {
     const map = {
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1137,6 +1181,600 @@ async function submitPendingRun(force = false) {
     }
 }
 refreshRecordDisplay();
+// ===================== КОМАНДНЫЙ ОНЛАЙН-РЕЖИМ: КЛИЕНТ =====================
+const SNAKE_PALETTE_BLUE = {
+    top: '#60a5fa', mid: '#3b82f6', bottom: '#2563eb', outline: '#1e40af', highlight: '#bfdbfe'
+};
+const SNAKE_PALETTE_RED = {
+    top: '#fca5a5', mid: '#ef4444', bottom: '#b91c1c', outline: '#7f1d1d', highlight: '#fecaca'
+};
+const TEAM_PALETTES = {
+    red: SNAKE_PALETTE_RED,
+    blue: SNAKE_PALETTE_BLUE
+};
+function setMpText(el, value) {
+    if (el && el.textContent !== value)
+        el.textContent = value;
+}
+function setMpMessage(text, type = '') {
+    if (!mpMessage)
+        return;
+    mpMessage.textContent = text || '';
+    mpMessage.className = 'auth-message' + (type ? ' ' + type : '');
+}
+function setMpRoomMessage(text, type = '') {
+    if (!mpRoomMessage)
+        return;
+    mpRoomMessage.textContent = text || '';
+    mpRoomMessage.className = 'auth-message' + (type ? ' ' + type : '');
+}
+function teamDisplay(team) {
+    return team === 'red' ? '🔴 Красных' : '🔵 Синих';
+}
+function teamCountsInRoom(room) {
+    const counts = { red: 0, blue: 0 };
+    for (const player of room.players) {
+        if (player.team === 'blue')
+            counts.blue += 1;
+        else
+            counts.red += 1;
+    }
+    return counts;
+}
+function myMpPlayer(room = mpRoom) {
+    if (!room)
+        return null;
+    return room.players.find(player => player.id === mpYouId) || null;
+}
+function selectMpTeam(team) {
+    if (team !== 'auto' && team !== 'red' && team !== 'blue')
+        return;
+    mpTeamChoice = team;
+    document.querySelectorAll('#mpTeamPick .mp-team-choice').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.team === team);
+    });
+}
+function setMpEntryBusy(busy) {
+    if (mpQuickBtn) {
+        mpQuickBtn.disabled = busy;
+        mpQuickBtn.textContent = busy ? 'Подключение…' : '⚡ Быстрая игра';
+    }
+    if (mpCreateBtn) {
+        mpCreateBtn.disabled = busy;
+        mpCreateBtn.textContent = busy ? 'Подключение…' : '➕ Создать комнату';
+    }
+    if (mpJoinBtn)
+        mpJoinBtn.disabled = busy;
+}
+function openMultiplayer() {
+    if (!currentAccount) {
+        openAuthModal('login');
+        setAuthMessage('Войдите в аккаунт, чтобы играть в командах.', '');
+        return;
+    }
+    if (!mpRoom)
+        setMpMessage('');
+    renderMpRoomView();
+    showModal('multiplayerModal');
+}
+function quickMatch() {
+    connectMp('quick');
+}
+function createMpRoom() {
+    connectMp('create');
+}
+function joinMpRoom() {
+    connectMp('join');
+}
+function connectMp(mode, roomCode = '') {
+    if (mpSocket || mpConnecting)
+        return;
+    if (!currentAccount) {
+        openAuthModal('login');
+        setAuthMessage('Войдите в аккаунт, чтобы играть в командах.', '');
+        return;
+    }
+    let code = '';
+    if (mode === 'join') {
+        code = (mpRoomCode ? mpRoomCode.value || '' : '').trim().toUpperCase();
+        if (!/^[A-Z0-9]{4,6}$/.test(code)) {
+            setMpMessage('Введите код комнаты из 5 символов.', 'error');
+            return;
+        }
+    }
+    setMpMessage('Подключение к серверу комнат…', '');
+    setMpEntryBusy(true);
+    mpConnecting = true;
+    const params = new URLSearchParams({ mode, name: currentAccount.name, team: mpTeamChoice });
+    if (mode === 'join')
+        params.set('room', code);
+    let ws;
+    try {
+        ws = new WebSocket(`${MP_WS_URL}?${params.toString()}`);
+    }
+    catch (err) {
+        mpConnecting = false;
+        setMpEntryBusy(false);
+        setMpMessage('Не удалось подключиться к серверу комнат.', 'error');
+        return;
+    }
+    mpSocket = ws;
+    ws.addEventListener('message', (event) => {
+        if (mpSocket !== ws)
+            return;
+        let msg;
+        try {
+            msg = JSON.parse(String(event.data));
+        }
+        catch (err) {
+            return;
+        }
+        if (msg && typeof msg === 'object')
+            handleMpMessage(msg);
+    });
+    ws.addEventListener('close', (event) => {
+        if (mpSocket !== ws)
+            return;
+        mpSocket = null;
+        mpConnecting = false;
+        const wasInRoom = !!mpRoom;
+        const lastMessage = mpMessage ? mpMessage.textContent || '' : '';
+        const reason = event.reason && event.reason !== 'leave' && event.reason !== 'error' ? event.reason : '';
+        resetMpState();
+        setMpEntryBusy(false);
+        if (wasInRoom) {
+            if (activeModal === 'multiplayerModal')
+                closeModals();
+            showToast(reason || 'Соединение с комнатой потеряно');
+            startGame(true);
+        }
+        else if (activeModal === 'multiplayerModal') {
+            if (!lastMessage || lastMessage.indexOf('Подключение') === 0) {
+                setMpMessage('Не удалось подключиться к серверу комнат. Попробуйте ещё раз.', 'error');
+            }
+        }
+    });
+    ws.addEventListener('error', () => {
+        if (mpSocket !== ws)
+            return;
+        if (activeModal === 'multiplayerModal' && !mpRoom) {
+            setMpMessage('Ошибка соединения с сервером комнат. Попробуйте ещё раз.', 'error');
+        }
+    });
+}
+function handleMpMessage(msg) {
+    if (typeof msg.now === 'number')
+        mpClockOffset = msg.now - Date.now();
+    if (msg.type === 'welcome') {
+        mpConnecting = false;
+        mpYouId = msg.you && msg.you.id ? msg.you.id : '';
+        mpRoom = msg.room;
+        mpState = null;
+        mpPrevSnakes.clear();
+        mpRoomSignature = '';
+        enterMultiplayerMode();
+        setMpEntryBusy(false);
+        setMpMessage('');
+        setMpRoomMessage('');
+        updateMpUi();
+        if (activeModal === 'multiplayerModal')
+            closeModals();
+        const wasPlaying = mpRoom && mpRoom.state === 'playing';
+        showToast(wasPlaying
+            ? 'Раунд уже идёт — вы сыграете в следующем.'
+            : `Вы в команде ${teamDisplay(msg.you.team)}`);
+        return;
+    }
+    if (msg.type === 'room') {
+        if (!mpYouId)
+            return;
+        const previousState = mpRoom ? mpRoom.state : null;
+        mpRoom = msg.room;
+        if (mpRoom && mpRoom.state !== previousState)
+            setMpRoomMessage('');
+        updateMpUi();
+        return;
+    }
+    if (msg.type === 'roundStart') {
+        mpRoom = msg.room;
+        mpState = msg.tick;
+        mpPrevSnakes.clear();
+        mpTickMs = msg.tickMs || (mpRoom && mpRoom.tickMs) || 140;
+        mpLastTickAt = performance.now();
+        mpRoomSignature = '';
+        if (activeModal === 'multiplayerModal')
+            closeModals();
+        setMpRoomMessage('');
+        updateMpUi();
+        playTone(660, 0.12, 'triangle', 0.07);
+        return;
+    }
+    if (msg.type === 'tick') {
+        if (!mpRoom || mpRoom.state !== 'playing')
+            return;
+        const prev = new Map();
+        if (mpState) {
+            for (const snake of mpState.snakes)
+                prev.set(snake.id, { cells: snake.cells, dir: snake.dir });
+        }
+        mpPrevSnakes = prev;
+        mpState = msg;
+        mpTickMs = msg.tickMs || 140;
+        mpLastTickAt = performance.now();
+        if (msg.teamScores)
+            mpRoom.teamScores = msg.teamScores;
+        if (msg.roundWins)
+            mpRoom.roundWins = msg.roundWins;
+        if (Array.isArray(msg.players)) {
+            const byId = new Map();
+            for (const p of msg.players)
+                byId.set(p.id, p);
+            for (const p of mpRoom.players) {
+                const tickPlayer = byId.get(p.id);
+                if (tickPlayer) {
+                    p.score = tickPlayer.score;
+                    p.alive = tickPlayer.alive;
+                }
+            }
+        }
+        updateMpUi();
+        return;
+    }
+    if (msg.type === 'roundOver') {
+        mpRoom = msg.room;
+        mpState = null;
+        mpPrevSnakes.clear();
+        mpRoomSignature = '';
+        setMpRoomMessage('');
+        updateMpUi();
+        const result = msg.result || (mpRoom ? mpRoom.lastResult : null);
+        if (result) {
+            const me = myMpPlayer();
+            if (result.winner === 'draw')
+                playTone(440, 0.2, 'sine', 0.07);
+            else if (me && me.team === result.winner) {
+                playTone(880, 0.11, 'triangle', 0.08);
+                setTimeout(() => playTone(1100, 0.16, 'triangle', 0.08), 120);
+            }
+            else
+                playTone(220, 0.24, 'sawtooth', 0.06);
+        }
+        return;
+    }
+    if (msg.type === 'error') {
+        const text = typeof msg.message === 'string' && msg.message ? msg.message : 'Ошибка комнаты.';
+        if (mpRoom) {
+            setMpRoomMessage(text, 'error');
+            showToast(text);
+        }
+        else {
+            setMpMessage(text, 'error');
+            setMpEntryBusy(false);
+        }
+    }
+}
+function enterMultiplayerMode() {
+    if (gameLoop) {
+        clearInterval(gameLoop);
+        gameLoop = null;
+    }
+    if (resetJoystickFn)
+        resetJoystickFn();
+    isPaused = false;
+    isGameOver = false;
+    isWaitingForStart = true;
+    pendingRun = null;
+    startHint.style.display = 'none';
+    gameOverScreen.style.display = 'none';
+    difficultyBar.hidden = true;
+    mpHud.hidden = false;
+    document.documentElement.classList.add('mp-active');
+    startBtn.textContent = '👥 Комната';
+}
+function resetMpState() {
+    mpRoom = null;
+    mpState = null;
+    mpYouId = '';
+    mpPrevSnakes.clear();
+    mpRoomSignature = '';
+    mpConnecting = false;
+    mpClockOffset = 0;
+    difficultyBar.hidden = false;
+    mpHud.hidden = true;
+    mpOverlay.hidden = true;
+    mpEntryView.hidden = false;
+    mpRoomView.hidden = true;
+    document.documentElement.classList.remove('mp-active');
+    setMpMessage('');
+    setMpRoomMessage('');
+}
+function disconnectMultiplayer() {
+    const ws = mpSocket;
+    mpSocket = null;
+    if (ws) {
+        try {
+            if (ws.readyState === WebSocket.OPEN)
+                ws.send(JSON.stringify({ type: 'leave' }));
+            ws.close(1000, 'leave');
+        }
+        catch (err) { /* соединение уже закрыто */ }
+    }
+    resetMpState();
+}
+function leaveMultiplayer() {
+    const wasInRoom = !!(mpSocket || mpRoom);
+    disconnectMultiplayer();
+    if (activeModal === 'multiplayerModal')
+        closeModals();
+    if (wasInRoom) {
+        showToast('Вы вышли из комнаты');
+        startGame(true);
+    }
+}
+function startMpRound() {
+    if (!mpSocket || mpSocket.readyState !== WebSocket.OPEN)
+        return;
+    setMpRoomMessage('');
+    mpSocket.send(JSON.stringify({ type: 'start' }));
+}
+function switchMpTeam() {
+    if (!mpSocket || mpSocket.readyState !== WebSocket.OPEN || !mpRoom)
+        return;
+    const me = myMpPlayer();
+    if (!me)
+        return;
+    const target = me.team === 'red' ? 'blue' : 'red';
+    setMpRoomMessage('');
+    mpSocket.send(JSON.stringify({ type: 'team', team: target }));
+}
+function copyMpCode() {
+    if (!mpRoom)
+        return;
+    const code = mpRoom.code;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code)
+            .then(() => showToast('Код комнаты скопирован'))
+            .catch(() => showToast(`Код комнаты: ${code}`));
+    }
+    else {
+        showToast(`Код комнаты: ${code}`);
+    }
+}
+function updateMpUi() {
+    if (!mpRoom) {
+        mpHud.hidden = true;
+        mpOverlay.hidden = true;
+        return;
+    }
+    mpHud.hidden = false;
+    difficultyBar.hidden = true;
+    const scores = mpRoom.teamScores || { red: 0, blue: 0 };
+    setMpText(mpRedScore, String(scores.red || 0));
+    setMpText(mpBlueScore, String(scores.blue || 0));
+    updateMpCountdown();
+    renderMpRoomViewIfChanged();
+}
+function updateMpCountdown() {
+    if (!mpRoom)
+        return;
+    const room = mpRoom;
+    const now = Date.now() + mpClockOffset;
+    let timerText = '—';
+    let roundText = 'Лобби';
+    let roomStateText = 'Ожидание игроков';
+    if (room.state === 'playing') {
+        const remainingMs = mpState
+            ? Math.max(0, mpState.remaining - (performance.now() - mpLastTickAt))
+            : Math.max(0, (room.roundEndsAt || now) - now);
+        const sec = Math.max(0, Math.ceil(remainingMs / 1000));
+        timerText = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        roundText = `Раунд ${room.round} · 🏆 ${room.roundWins.red}:${room.roundWins.blue}`;
+        roomStateText = `Раунд ${room.round} идёт`;
+    }
+    else if (room.state === 'lobby') {
+        if (room.startAt != null) {
+            const sec = Math.max(0, Math.ceil((room.startAt - now) / 1000));
+            timerText = String(sec);
+            roundText = 'Старт';
+            roomStateText = `Старт через ${sec} с`;
+        }
+        else {
+            roundText = 'Лобби';
+            roomStateText = 'Ожидание игроков';
+        }
+    }
+    else if (room.state === 'roundOver') {
+        if (room.nextAt != null) {
+            const sec = Math.max(0, Math.ceil((room.nextAt - now) / 1000));
+            timerText = String(sec);
+            roundText = `Раунд ${room.round} завершён`;
+            roomStateText = `Следующий раунд через ${sec} с`;
+        }
+        else {
+            roundText = `Раунд ${room.round} завершён`;
+            roomStateText = 'Ожидание игроков';
+        }
+    }
+    setMpText(mpTimer, timerText);
+    setMpText(mpRoundLabel, roundText);
+    setMpText(mpRoomState, roomStateText);
+    renderMpOverlay(now);
+}
+function renderMpOverlay(now) {
+    if (!mpRoom) {
+        mpOverlay.hidden = true;
+        return;
+    }
+    const room = mpRoom;
+    const me = myMpPlayer();
+    if (room.state === 'playing') {
+        mpOverlay.hidden = true;
+        return;
+    }
+    mpOverlay.hidden = false;
+    let title = `Комната ${room.code}`;
+    let showScore = false;
+    let red = '0';
+    let blue = '0';
+    let text = '';
+    if (room.state === 'lobby') {
+        const counts = teamCountsInRoom(room);
+        const myTeamText = me ? `Вы в команде ${teamDisplay(me.team)}.` : '';
+        text = `${myTeamText}\nИгроки: 🔴 ${counts.red} / ${room.maxTeam} · 🔵 ${counts.blue} / ${room.maxTeam}`.trim();
+        if (room.startAt != null) {
+            const sec = Math.max(0, Math.ceil((room.startAt - now) / 1000));
+            text += `\nСтарт через ${sec} с…`;
+        }
+        else if (counts.red > 0 && counts.blue > 0) {
+            text += room.hostId === mpYouId
+                ? '\nНажмите «Открыть комнату» и запустите матч.'
+                : '\nЖдём, пока создатель комнаты начнёт матч.';
+        }
+        else {
+            text += '\nНужны игроки в обеих командах.';
+        }
+    }
+    else if (room.state === 'roundOver') {
+        const result = room.lastResult;
+        if (result) {
+            title = result.winner === 'draw'
+                ? '🤝 Ничья'
+                : result.winner === 'red' ? '🏆 Победа красных!' : '🏆 Победа синих!';
+            showScore = true;
+            red = String(result.red);
+            blue = String(result.blue);
+            const lines = [];
+            if (me) {
+                lines.push(result.winner === 'draw'
+                    ? 'Раунд завершён вничью.'
+                    : result.winner === me.team ? 'Ваша команда победила!' : 'Ваша команда уступила.');
+                lines.push(`Ваш счёт в раунде: ${me.score || 0}.`);
+            }
+            if (room.nextAt != null) {
+                const sec = Math.max(0, Math.ceil((room.nextAt - now) / 1000));
+                lines.push(`Следующий раунд через ${sec} с.`);
+            }
+            else {
+                lines.push('Ждём игроков в обеих командах.');
+            }
+            text = lines.join('\n');
+        }
+        else {
+            text = 'Раунд завершён.';
+        }
+    }
+    mpOverlayScore.hidden = !showScore;
+    setMpText(mpOverlayTitle, title);
+    setMpText(mpOverlayRed, red);
+    setMpText(mpOverlayBlue, blue);
+    setMpText(mpOverlayText, text);
+}
+function renderMpTeamPlayers(container, room, team) {
+    const players = room.players
+        .filter(player => player.team === team)
+        .slice()
+        .sort((a, b) => (b.score || 0) - (a.score || 0) || a.name.localeCompare(b.name, 'ru'));
+    if (!players.length) {
+        container.innerHTML = '<div class="mp-empty-team">Пока никого</div>';
+        return;
+    }
+    const showDead = room.state === 'playing' || room.state === 'roundOver';
+    container.innerHTML = players.map(player => {
+        const isMe = player.id === mpYouId;
+        const dead = showDead && !player.alive;
+        const hostTag = player.id === room.hostId ? ' 👑' : '';
+        const meTag = isMe ? ' <em>вы</em>' : '';
+        const meta = `${player.score || 0}${dead ? ' 💀' : ''}`;
+        return `<div class="mp-player${isMe ? ' me' : ''}${dead ? ' dead' : ''}">`
+            + `<span class="mp-player-name">${escapeHtml(player.name)}${hostTag}${meTag}</span>`
+            + `<span class="mp-player-meta">${meta}</span>`
+            + '</div>';
+    }).join('');
+}
+function renderMpRoomViewIfChanged() {
+    if (!mpRoom)
+        return;
+    const signature = JSON.stringify(mpRoom);
+    if (signature === mpRoomSignature)
+        return;
+    mpRoomSignature = signature;
+    renderMpRoomView();
+}
+function renderMpRoomView() {
+    if (!mpRoom) {
+        mpEntryView.hidden = false;
+        mpRoomView.hidden = true;
+        mpRoomSignature = '';
+        return;
+    }
+    const room = mpRoom;
+    mpEntryView.hidden = true;
+    mpRoomView.hidden = false;
+    mpRoomSignature = JSON.stringify(room);
+    setMpText(mpRoomCodeLabel, room.code);
+    setMpText(mpRedWins, `🏆 ${room.roundWins.red || 0}`);
+    setMpText(mpBlueWins, `🏆 ${room.roundWins.blue || 0}`);
+    renderMpTeamPlayers(mpRedPlayers, room, 'red');
+    renderMpTeamPlayers(mpBluePlayers, room, 'blue');
+    const counts = teamCountsInRoom(room);
+    const bothTeams = counts.red > 0 && counts.blue > 0;
+    const me = myMpPlayer(room);
+    const isHost = room.hostId === mpYouId;
+    mpStartBtn.hidden = !isHost || room.state === 'playing';
+    mpStartBtn.disabled = !bothTeams;
+    mpStartBtn.textContent = room.state === 'roundOver' ? '▶️ Следующий раунд' : '▶️ Начать матч';
+    const targetTeam = me && me.team === 'red' ? 'blue' : 'red';
+    mpSwitchBtn.hidden = room.state === 'playing';
+    mpSwitchBtn.disabled = counts[targetTeam] >= room.maxTeam;
+    mpSwitchBtn.textContent = `🔁 Перейти в ${targetTeam === 'red' ? '🔴 Красные' : '🔵 Синие'}`;
+    const hostPlayer = room.players.find(player => player.id === room.hostId);
+    let hint = me ? `Вы в команде ${teamDisplay(me.team)}. ` : '';
+    hint += 'Управление: WASD / стрелки, свайпы или джойстик. Если вы выбыли — ждите следующий раунд.';
+    if (!isHost && room.state !== 'playing' && hostPlayer)
+        hint += ` Создатель комнаты: ${hostPlayer.name}.`;
+    setMpText(mpRoomHint, hint);
+}
+function drawSnakeLabel(name, head, team, isMe) {
+    const x = head.x * gridSize + gridSize / 2;
+    const y = Math.max(15, head.y * gridSize + gridSize / 2 - gridSize * 0.68);
+    ctx.save();
+    ctx.font = `700 ${isMe ? 15 : 13}px 'Segoe UI', Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(15, 32, 11, 0.85)';
+    ctx.strokeText(name, x, y);
+    ctx.fillStyle = isMe ? '#ffe082' : (team === 'red' ? '#ffd0cc' : '#d6ebff');
+    ctx.fillText(name, x, y);
+    ctx.restore();
+}
+function drawMultiplayerScene() {
+    clearCanvas();
+    drawGrid();
+    if (!mpRoom || mpRoom.state !== 'playing' || !mpState)
+        return;
+    for (const apple of mpState.apples || [])
+        drawAppleAt(apple);
+    const elapsed = performance.now() - mpLastTickAt;
+    const alpha = mpTickMs > 0 ? Math.max(0, Math.min(1, elapsed / mpTickMs)) : 1;
+    for (const snake of mpState.snakes || []) {
+        const previous = mpPrevSnakes.get(snake.id);
+        let cells = snake.cells;
+        if (previous && previous.cells.length) {
+            cells = snake.cells.map((cell, index) => {
+                const prev = previous.cells[index] || previous.cells[previous.cells.length - 1] || cell;
+                return {
+                    x: prev.x + (cell.x - prev.x) * alpha,
+                    y: prev.y + (cell.y - prev.y) * alpha
+                };
+            });
+        }
+        drawSnakeBody(cells, snake.dir, TEAM_PALETTES[snake.team] || SNAKE_PALETTE_BLUE, null, snake.dir);
+        if (cells.length)
+            drawSnakeLabel(snake.name, cells[0], snake.team, snake.id === mpYouId);
+    }
+}
+window.setInterval(updateMpCountdown, 200);
 // Начальная позиция в центре
 let startX = Math.floor(tileCount / 2);
 let startY = Math.floor(tileCount / 2);
@@ -1469,8 +2107,9 @@ function traceBodyPath(pts) {
     const last = pts[pts.length - 1];
     ctx.lineTo(last.x, last.y);
 }
-function drawSnake(alpha) {
-    const segments = getInterpolatedSnake(alpha);
+function drawSnakeBody(segments, dir, palette, mouth = null, lookDir = dir) {
+    if (!segments.length)
+        return;
     const pts = segments.map(s => ({
         x: s.x * gridSize + gridSize / 2,
         y: s.y * gridSize + gridSize / 2
@@ -1491,38 +2130,45 @@ function drawSnake(alpha) {
     const xs = pts.map(p => p.x);
     const ys = pts.map(p => p.y);
     const grad = ctx.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
-    grad.addColorStop(0, '#60a5fa');
-    grad.addColorStop(0.5, '#3b82f6');
-    grad.addColorStop(1, '#2563eb');
+    grad.addColorStop(0, palette.top);
+    grad.addColorStop(0.5, palette.mid);
+    grad.addColorStop(1, palette.bottom);
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    // Тёмно-синий контур
-    ctx.strokeStyle = '#1e40af';
+    // Тёмный контур
+    ctx.strokeStyle = palette.outline;
     ctx.lineWidth = thickness + gridSize * 0.05;
     traceBodyPath(pts);
     ctx.stroke();
-    // Синее тело
+    // Тело
     ctx.strokeStyle = grad;
     ctx.lineWidth = thickness;
     traceBodyPath(pts);
     ctx.stroke();
     // Мягкий блик сверху
     ctx.globalAlpha = 0.3;
-    ctx.strokeStyle = '#bfdbfe';
+    ctx.strokeStyle = palette.highlight;
     ctx.lineWidth = thickness * 0.26;
     ctx.translate(-thickness * 0.08, -thickness * 0.12);
     traceBodyPath(pts);
     ctx.stroke();
     ctx.restore();
-    const mouthProgress = (performance.now() - mouthStartTime) / MOUTH_DURATION;
-    if (mouthProgress >= 0 && mouthProgress <= 1) {
-        drawSnakeMouth(pts[0], direction, Math.sin(Math.PI * mouthProgress));
+    if (mouth && mouth.openness > 0.01) {
+        drawSnakeMouth(pts[0], mouth.dir, mouth.openness, palette.outline);
     }
-    drawSnakeEyes(pts[0]);
+    drawSnakeEyes(pts[0], lookDir, palette.outline);
+}
+function drawSnake(alpha) {
+    const segments = getInterpolatedSnake(alpha);
+    const mouthProgress = (performance.now() - mouthStartTime) / MOUTH_DURATION;
+    const mouth = mouthProgress >= 0 && mouthProgress <= 1
+        ? { dir: direction, openness: Math.sin(Math.PI * mouthProgress) }
+        : null;
+    drawSnakeBody(segments, direction, SNAKE_PALETTE_BLUE, mouth, pending1 || direction);
 }
 // Открытый рот на момент поедания яблока
-function drawSnakeMouth(head, dir, openness) {
+function drawSnakeMouth(head, dir, openness, outline = '#1e3a8a') {
     if (openness <= 0.01)
         return;
     const dirs = { RIGHT: [1, 0], LEFT: [-1, 0], UP: [0, -1], DOWN: [0, 1] };
@@ -1545,7 +2191,7 @@ function drawSnakeMouth(head, dir, openness) {
     ctx.fillStyle = mouthGrad;
     ctx.fill();
     ctx.lineWidth = gridSize * 0.035;
-    ctx.strokeStyle = '#1e3a8a';
+    ctx.strokeStyle = outline;
     ctx.stroke();
     // Язык
     const tongueX = mx + dx * radius * 0.55;
@@ -1579,10 +2225,9 @@ function drawSnakeMouth(head, dir, openness) {
     ctx.restore();
 }
 // Белые глаза-бусинки, как на референсе
-function drawSnakeEyes(head) {
+function drawSnakeEyes(head, lookDirection = pending1 || direction, outline = '#1e3a8a') {
     const dirs = { RIGHT: [1, 0], LEFT: [-1, 0], UP: [0, -1], DOWN: [0, 1] };
     // Глаза сразу смотрят в сторону нажатой клавиши — мгновенная обратная связь
-    const lookDirection = pending1 || direction;
     const [dx, dy] = dirs[lookDirection] || [1, 0];
     const px = -dy, py = dx;
     const forward = gridSize * 0.13;
@@ -1598,7 +2243,7 @@ function drawSnakeEyes(head) {
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.lineWidth = gridSize * 0.03;
-        ctx.strokeStyle = '#1e3a8a';
+        ctx.strokeStyle = outline;
         ctx.stroke();
         // Зрачок смотрит вперёд
         const pupX = ex + dx * pupilR * 0.75;
@@ -1615,6 +2260,10 @@ function drawSnakeEyes(head) {
     }
 }
 function drawGame(alpha = 1) {
+    if (mpRoom) {
+        drawMultiplayerScene();
+        return;
+    }
     clearCanvas();
     drawGrid();
     drawApples();
@@ -1672,6 +2321,8 @@ function startWithDirection(dir) {
     playTone(520, 0.06, 'sine', 0.05);
 }
 function startGame(force = false) {
+    if (mpSocket || mpRoom)
+        disconnectMultiplayer();
     if (!currentAccount && !force) {
         requireAccount();
         return;
@@ -1710,6 +2361,8 @@ function updateDifficultyButtons() {
     });
 }
 function setDifficulty(key) {
+    if (mpRoom)
+        return;
     if (!(key in DIFFICULTIES) || key === difficulty)
         return;
     if (!requireAccount())
@@ -1724,6 +2377,8 @@ function setDifficulty(key) {
     startGame();
 }
 function togglePause() {
+    if (mpRoom)
+        return;
     if (isGameOver)
         return;
     if (!requireAccount())
@@ -1750,6 +2405,10 @@ function togglePause() {
     }
 }
 function handleStartClick() {
+    if (mpRoom) {
+        openMultiplayer();
+        return;
+    }
     if (!requireAccount())
         return;
     if (isGameOver) {
@@ -1786,12 +2445,41 @@ document.addEventListener('keydown', (e) => {
     // В полях ввода и открытых окнах клавиши игры не перехватываем
     if (isEditable || activeModal)
         return;
+    const key = (e.key || '').toLowerCase();
+    // В командном режиме клавиши только отправляют направление на сервер
+    if (mpRoom) {
+        const mpCodeMap = {
+            ArrowUp: 'UP',
+            ArrowDown: 'DOWN',
+            ArrowLeft: 'LEFT',
+            ArrowRight: 'RIGHT',
+            KeyW: 'UP',
+            KeyS: 'DOWN',
+            KeyA: 'LEFT',
+            KeyD: 'RIGHT'
+        };
+        const mpKeyMap = {
+            'arrowup': 'UP',
+            'arrowdown': 'DOWN',
+            'arrowleft': 'LEFT',
+            'arrowright': 'RIGHT',
+            'w': 'UP', 'ц': 'UP',
+            's': 'DOWN', 'ы': 'DOWN',
+            'a': 'LEFT', 'ф': 'LEFT',
+            'd': 'RIGHT', 'в': 'RIGHT'
+        };
+        const mpDirection = mpCodeMap[e.code] || mpKeyMap[key];
+        if (mpDirection) {
+            e.preventDefault();
+            handleDirectionInput(mpDirection);
+        }
+        return;
+    }
     if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
         togglePause();
         return;
     }
-    const key = (e.key || '').toLowerCase();
     if (e.code === 'KeyR' || key === 'r' || key === 'к') {
         e.preventDefault();
         startGame();
@@ -1829,6 +2517,12 @@ const OPPOSITE = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' };
 // Змейка запоминает нажатие и поворачивает в ближайший шаг.
 // Храним максимум один запомненный поворот «на потом»; новое нажатие заменяет его.
 function handleDirectionInput(newDir) {
+    if (mpRoom) {
+        if (mpRoom.state === 'playing' && mpSocket && mpSocket.readyState === WebSocket.OPEN) {
+            mpSocket.send(JSON.stringify({ type: 'dir', dir: newDir }));
+        }
+        return;
+    }
     if (isGameOver)
         return;
     if (!requireAccount())
@@ -1956,7 +2650,7 @@ function initBoardSwipe() {
         swipeId = null;
         lastDir = null;
         // Короткий тап по полю запускает движение, когда змейка ждёт старта
-        if (wasTap && isWaitingForStart && !isGameOver && !activeModal) {
+        if (wasTap && !mpRoom && isWaitingForStart && !isGameOver && !activeModal) {
             handleDirectionInput(direction);
         }
     };
