@@ -60,6 +60,8 @@ const multiplayerBtn = document.getElementById('multiplayerBtn');
 const mpHud = document.getElementById('mpHud');
 const mpRedScore = document.getElementById('mpRedScore');
 const mpBlueScore = document.getElementById('mpBlueScore');
+const mpRedWinsHud = document.getElementById('mpRedWinsHud');
+const mpBlueWinsHud = document.getElementById('mpBlueWinsHud');
 const mpTimer = document.getElementById('mpTimer');
 const mpRoundLabel = document.getElementById('mpRoundLabel');
 const mpOverlay = document.getElementById('mpOverlay');
@@ -86,6 +88,8 @@ const mpBluePlayers = document.getElementById('mpBluePlayers');
 const mpStartBtn = document.getElementById('mpStartBtn');
 const mpSwitchBtn = document.getElementById('mpSwitchBtn');
 const mpRoomHint = document.getElementById('mpRoomHint');
+const mpRoomSpeedPick = document.getElementById('mpRoomSpeedPick');
+const mpRoomSpeedNote = document.getElementById('mpRoomSpeedNote');
 const skinsGrid = document.getElementById('skinsGrid');
 const skinsMessage = document.getElementById('skinsMessage');
 const skinSnakePreview = document.getElementById('skinSnakePreview');
@@ -207,9 +211,35 @@ let lbRequestSeq = 0;
 let resetJoystickFn = null;
 const publicEntries = new Set();
 const leaderboardCache = {};
+let teamLeaderboardCache = null;
+let teamLeaderboardMeCache = null;
 const textEncoder = new TextEncoder();
 // ===================== КОМАНДНЫЙ ОНЛАЙН-РЕЖИМ =====================
 const MP_WS_URL = 'wss://snake-multiplayer.mattrofivsnake.workers.dev/ws';
+const MP_API_URL = 'https://snake-multiplayer.mattrofivsnake.workers.dev';
+const MP_MATCH_WINS = 5;
+const MP_SPEEDS = {
+    slow: { key: 'slow', label: 'Медленно', tickMs: 190 },
+    normal: { key: 'normal', label: 'Обычно', tickMs: 140 },
+    fast: { key: 'fast', label: 'Быстро', tickMs: 90 }
+};
+const MP_SPEED_ORDER = ['slow', 'normal', 'fast'];
+function normalizeMpSpeed(raw) {
+    const value = String(raw || '').toLowerCase();
+    return value === 'slow' || value === 'fast' || value === 'normal' ? value : 'normal';
+}
+function mpSpeedLabel(speed, lowercase = false) {
+    const label = MP_SPEEDS[normalizeMpSpeed(speed)].label;
+    return lowercase ? label.toLowerCase() : label;
+}
+let mpSpeedChoice = (() => {
+    try {
+        return normalizeMpSpeed(localStorage.getItem('snakeMpSpeed'));
+    }
+    catch (err) {
+        return 'normal';
+    }
+})();
 let mpSocket = null;
 let mpConnecting = false;
 let mpRoom = null;
@@ -511,6 +541,8 @@ function applyAccount(account) {
     }
     if (activeModal === 'skinsModal' && !currentAccount)
         closeModals();
+    if (prevAccountId !== nextAccountId)
+        teamLeaderboardMeCache = null;
 }
 async function restoreSession() {
     let cached = null;
@@ -1023,17 +1055,29 @@ async function savePassword() {
 }
 // ---------- Таблица лидеров ----------
 function openLeaderboard(diff) {
-    const key = (typeof diff === 'string' && diff in DIFFICULTIES) ? diff : difficulty;
+    const key = diff === 'team'
+        ? 'team'
+        : ((typeof diff === 'string' && diff in DIFFICULTIES) ? diff : difficulty);
     showModal('leaderboardModal');
-    loadLeaderboard(key);
+    if (key === 'team')
+        loadTeamLeaderboard();
+    else
+        loadLeaderboard(key);
 }
 function selectLeaderboard(diff) {
+    if (diff === 'team') {
+        loadTeamLeaderboard();
+        return;
+    }
     if (!(diff in DIFFICULTIES))
         return;
     loadLeaderboard(diff);
 }
 function refreshLeaderboard() {
-    loadLeaderboard(lbDifficulty);
+    if (lbDifficulty === 'team')
+        loadTeamLeaderboard();
+    else
+        loadLeaderboard(lbDifficulty);
 }
 function updateLbTabs() {
     document.querySelectorAll('.lb-tab').forEach(tab => {
@@ -1110,6 +1154,104 @@ function renderLeaderboard(diff, scores) {
     }
     if (lbJsonLink)
         lbJsonLink.href = `${API_BASE}/lb/${diff}`;
+}
+function validTeamLeaderboardEntry(entry) {
+    if (!entry || typeof entry !== 'object')
+        return false;
+    const e = entry;
+    return typeof e.k === 'string' && e.k.length > 0
+        && typeof e.n === 'string' && e.n.length > 0
+        && typeof e.w === 'number' && Number.isFinite(e.w) && e.w > 0;
+}
+async function loadTeamLeaderboard() {
+    const seq = ++lbRequestSeq;
+    lbDifficulty = 'team';
+    updateLbTabs();
+    lbList.innerHTML = '<div class="lb-empty">Загружаем таблицу команд…</div>';
+    lbStatus.textContent = '';
+    const playerId = currentAccount ? currentAccount.id : '';
+    const url = `${MP_API_URL}/team-leaderboard?_=${Date.now()}${playerId ? `&player=${encodeURIComponent(playerId)}` : ''}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+        const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        if (!response.ok)
+            throw new Error('Сервер команд временно недоступен. Попробуйте ещё раз.');
+        const data = await response.json();
+        if (seq !== lbRequestSeq)
+            return;
+        const entries = (data && Array.isArray(data.entries) ? data.entries : [])
+            .filter(validTeamLeaderboardEntry)
+            .sort((a, b) => b.w - a.w || (a.t || 0) - (b.t || 0))
+            .slice(0, LB_MAX);
+        teamLeaderboardCache = entries;
+        const meData = data && data.me && typeof data.me === 'object' ? data.me : null;
+        teamLeaderboardMeCache = meData ? {
+            rank: typeof meData.rank === 'number' && Number.isFinite(meData.rank) && meData.rank > 0 ? Math.floor(meData.rank) : null,
+            wins: typeof meData.wins === 'number' && Number.isFinite(meData.wins) && meData.wins > 0 ? Math.floor(meData.wins) : 0,
+            name: typeof meData.name === 'string' ? meData.name : ''
+        } : null;
+        renderTeamLeaderboard(entries, teamLeaderboardMeCache);
+    }
+    catch (err) {
+        if (seq !== lbRequestSeq)
+            return;
+        if (teamLeaderboardCache) {
+            renderTeamLeaderboard(teamLeaderboardCache, teamLeaderboardMeCache);
+            lbStatus.textContent = 'Не удалось обновить — показаны последние загруженные данные';
+        }
+        else {
+            const reason = err && err.name === 'AbortError'
+                ? 'Сервер не отвечает. Попробуйте ещё раз.'
+                : (err && err.message ? err.message : 'Ошибка сети');
+            lbList.innerHTML = `<div class="lb-empty">Не удалось загрузить таблицу команд.<br><small>${escapeHtml(reason)}</small></div>`;
+            lbStatus.textContent = '';
+        }
+    }
+    finally {
+        clearTimeout(timer);
+    }
+}
+function renderTeamLeaderboard(entries, me) {
+    const clean = (Array.isArray(entries) ? entries : [])
+        .filter(validTeamLeaderboardEntry)
+        .sort((a, b) => b.w - a.w || (a.t || 0) - (b.t || 0))
+        .slice(0, LB_MAX);
+    if (!clean.length) {
+        lbList.innerHTML = '<div class="lb-empty">Пока нет командных побед.<br>Соберите команду и выиграйте матч до 5 побед! 🏆</div>';
+    }
+    else {
+        lbList.innerHTML = clean.map((entry, index) => {
+            const rank = index + 1;
+            const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : String(rank);
+            const isMe = currentAccount && entry.k === currentAccount.id;
+            const date = entry.t
+                ? new Date(entry.t).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
+                : '';
+            return `<div class="lb-row${isMe ? ' me' : ''}">
+                <span class="lb-rank">${medal}</span>
+                <span class="lb-name">${escapeHtml(entry.n)}${isMe ? ' <em>вы</em>' : ''}</span>
+                <span class="lb-score lb-score-team">${entry.w} 🏆</span>
+                <span class="lb-date">${date}</span>
+            </div>`;
+        }).join('');
+    }
+    if (currentAccount) {
+        const topIndex = clean.findIndex(entry => entry.k === currentAccount.id);
+        const myWins = me && me.wins > 0 ? me.wins : (topIndex >= 0 ? clean[topIndex].w : 0);
+        if (myWins > 0) {
+            const rank = me && me.rank ? me.rank : (topIndex >= 0 ? topIndex + 1 : null);
+            lbStatus.textContent = `${rank ? `Ваше место: ${rank} · ` : ''}ваших командных побед: ${myWins}`;
+        }
+        else {
+            lbStatus.textContent = 'У вас пока нет командных побед — выиграйте матч до 5 побед!';
+        }
+    }
+    else {
+        lbStatus.textContent = 'Войдите в аккаунт, чтобы попасть в таблицу команд';
+    }
+    if (lbJsonLink)
+        lbJsonLink.href = `${MP_API_URL}/team-leaderboard`;
 }
 // ---------- Отправка результата после игры ----------
 function setGameOverNote(text, options = {}) {
@@ -1817,6 +1959,32 @@ function selectMpTeam(team) {
         btn.classList.toggle('active', btn.dataset.team === team);
     });
 }
+function updateMpSpeedPicker() {
+    document.querySelectorAll('#mpSpeedPick .mp-speed-choice').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.speed === mpSpeedChoice);
+    });
+}
+function selectMpSpeed(speed) {
+    mpSpeedChoice = normalizeMpSpeed(speed);
+    try {
+        localStorage.setItem('snakeMpSpeed', mpSpeedChoice);
+    }
+    catch (err) { }
+    updateMpSpeedPicker();
+}
+function setMpRoomSpeed(speed) {
+    if (!mpSocket || mpSocket.readyState !== WebSocket.OPEN || !mpRoom)
+        return;
+    if (mpRoom.hostId !== mpYouId)
+        return;
+    if (mpRoom.state !== 'lobby' && mpRoom.state !== 'matchOver')
+        return;
+    const key = normalizeMpSpeed(speed);
+    if (normalizeMpSpeed(mpRoom.speed) === key)
+        return;
+    setMpRoomMessage('');
+    mpSocket.send(JSON.stringify({ type: 'speed', speed: key }));
+}
 function setMpEntryBusy(busy) {
     if (mpQuickBtn) {
         mpQuickBtn.disabled = busy;
@@ -1837,6 +2005,7 @@ function openMultiplayer() {
     }
     if (!mpRoom)
         setMpMessage('');
+    updateMpSpeedPicker();
     renderMpRoomView();
     showModal('multiplayerModal');
 }
@@ -1868,7 +2037,14 @@ function connectMp(mode, roomCode = '') {
     setMpMessage('Подключение к серверу комнат…', '');
     setMpEntryBusy(true);
     mpConnecting = true;
-    const params = new URLSearchParams({ mode, name: currentAccount.name, team: mpTeamChoice, skin: selectedSnakeSkin });
+    const params = new URLSearchParams({
+        mode,
+        name: currentAccount.name,
+        team: mpTeamChoice,
+        skin: selectedSnakeSkin,
+        speed: mpSpeedChoice,
+        account: currentAccount.id
+    });
     if (mode === 'join')
         params.set('room', code);
     let ws;
@@ -1939,6 +2115,7 @@ function handleMpMessage(msg) {
         mpYouId = msg.you && msg.you.id ? msg.you.id : '';
         mpRoom = msg.room;
         mpState = null;
+        mpTickMs = msg.tickMs || (mpRoom && mpRoom.tickMs) || 140;
         mpPrevSnakes.clear();
         mpRoomSignature = '';
         enterMultiplayerMode();
@@ -1968,7 +2145,7 @@ function handleMpMessage(msg) {
         mpRoom = msg.room;
         mpState = msg.tick;
         mpPrevSnakes.clear();
-        mpTickMs = msg.tickMs || (mpRoom && mpRoom.tickMs) || 140;
+        mpTickMs = msg.tickMs || msg.tick?.tickMs || (mpRoom && mpRoom.tickMs) || 140;
         mpLastTickAt = performance.now();
         mpRoomSignature = '';
         if (activeModal === 'multiplayerModal')
@@ -1988,12 +2165,14 @@ function handleMpMessage(msg) {
         }
         mpPrevSnakes = prev;
         mpState = msg;
-        mpTickMs = msg.tickMs || 140;
+        mpTickMs = msg.tickMs || (mpRoom && mpRoom.tickMs) || 140;
         mpLastTickAt = performance.now();
         if (msg.teamScores)
             mpRoom.teamScores = msg.teamScores;
         if (msg.roundWins)
             mpRoom.roundWins = msg.roundWins;
+        if (msg.winsToMatch)
+            mpRoom.winsToMatch = msg.winsToMatch;
         if (Array.isArray(msg.players)) {
             const byId = new Map();
             for (const p of msg.players)
@@ -2019,11 +2198,14 @@ function handleMpMessage(msg) {
         const result = msg.result || (mpRoom ? mpRoom.lastResult : null);
         if (result) {
             const me = myMpPlayer();
-            if (result.winner === 'draw')
+            const winner = result.matchOver && result.matchWinner ? result.matchWinner : result.winner;
+            if (winner === 'draw')
                 playTone(440, 0.2, 'sine', 0.07);
-            else if (me && me.team === result.winner) {
+            else if (me && me.team === winner) {
                 playTone(880, 0.11, 'triangle', 0.08);
                 setTimeout(() => playTone(1100, 0.16, 'triangle', 0.08), 120);
+                if (result.matchOver)
+                    setTimeout(() => playTone(1320, 0.24, 'triangle', 0.09), 280);
             }
             else
                 playTone(220, 0.24, 'sawtooth', 0.06);
@@ -2068,6 +2250,7 @@ function resetMpState() {
     mpRoomSignature = '';
     mpConnecting = false;
     mpClockOffset = 0;
+    mpTickMs = 140;
     mpGrid = 40;
     difficultyBar.hidden = false;
     mpHud.hidden = true;
@@ -2139,8 +2322,11 @@ function updateMpUi() {
     mpHud.hidden = false;
     difficultyBar.hidden = true;
     const scores = mpRoom.teamScores || { red: 0, blue: 0 };
+    const wins = mpRoom.roundWins || { red: 0, blue: 0, draw: 0 };
     setMpText(mpRedScore, String(scores.red || 0));
     setMpText(mpBlueScore, String(scores.blue || 0));
+    setMpText(mpRedWinsHud, String(wins.red || 0));
+    setMpText(mpBlueWinsHud, String(wins.blue || 0));
     updateMpCountdown();
     renderMpRoomViewIfChanged();
 }
@@ -2149,28 +2335,29 @@ function updateMpCountdown() {
         return;
     const room = mpRoom;
     const now = Date.now() + mpClockOffset;
+    const speedText = mpSpeedLabel(room.speed, true);
     let timerText = '—';
     let roundText = 'Лобби';
-    let roomStateText = 'Ожидание игроков';
+    let roomStateText = `Ожидание игроков · ${speedText}`;
     if (room.state === 'playing') {
         const remainingMs = mpState
             ? Math.max(0, mpState.remaining - (performance.now() - mpLastTickAt))
             : Math.max(0, (room.roundEndsAt || now) - now);
         const sec = Math.max(0, Math.ceil(remainingMs / 1000));
         timerText = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-        roundText = `Раунд ${room.round} · 🏆 ${room.roundWins.red}:${room.roundWins.blue}`;
-        roomStateText = `Раунд ${room.round} идёт`;
+        roundText = `Раунд ${room.round} · ${speedText}`;
+        roomStateText = `Раунд ${room.round} идёт · ${speedText}`;
     }
     else if (room.state === 'lobby') {
         if (room.startAt != null) {
             const sec = Math.max(0, Math.ceil((room.startAt - now) / 1000));
             timerText = String(sec);
             roundText = 'Старт';
-            roomStateText = `Старт через ${sec} с`;
+            roomStateText = `Старт через ${sec} с · ${speedText}`;
         }
         else {
             roundText = 'Лобби';
-            roomStateText = 'Ожидание игроков';
+            roomStateText = `Ожидание игроков · ${speedText}`;
         }
     }
     else if (room.state === 'roundOver') {
@@ -2182,6 +2369,17 @@ function updateMpCountdown() {
         }
         else {
             roundText = `Раунд ${room.round} завершён`;
+            roomStateText = 'Ожидание игроков';
+        }
+    }
+    else if (room.state === 'matchOver') {
+        roundText = 'Матч завершён';
+        if (room.nextAt != null) {
+            const sec = Math.max(0, Math.ceil((room.nextAt - now) / 1000));
+            timerText = String(sec);
+            roomStateText = `Новый матч через ${sec} с`;
+        }
+        else {
             roomStateText = 'Ожидание игроков';
         }
     }
@@ -2226,9 +2424,10 @@ function renderMpOverlay(now) {
     }
     else if (room.state === 'roundOver') {
         const result = room.lastResult;
+        const target = room.winsToMatch || MP_MATCH_WINS;
         if (result) {
             title = result.winner === 'draw'
-                ? '🤝 Ничья'
+                ? '🤝 Ничья в раунде'
                 : result.winner === 'red' ? '🏆 Победа красных!' : '🏆 Победа синих!';
             showScore = true;
             red = String(result.red);
@@ -2237,9 +2436,10 @@ function renderMpOverlay(now) {
             if (me) {
                 lines.push(result.winner === 'draw'
                     ? 'Раунд завершён вничью.'
-                    : result.winner === me.team ? 'Ваша команда победила!' : 'Ваша команда уступила.');
+                    : result.winner === me.team ? 'Ваша команда победила в раунде!' : 'Ваша команда уступила в раунде.');
                 lines.push(`Ваш счёт в раунде: ${me.score || 0}.`);
             }
+            lines.push(`Счёт серии: 🏆 ${room.roundWins.red || 0} : ${room.roundWins.blue || 0} (до ${target} побед).`);
             if (room.nextAt != null) {
                 const sec = Math.max(0, Math.ceil((room.nextAt - now) / 1000));
                 lines.push(`Следующий раунд через ${sec} с.`);
@@ -2252,6 +2452,36 @@ function renderMpOverlay(now) {
         else {
             text = 'Раунд завершён.';
         }
+    }
+    else if (room.state === 'matchOver') {
+        const winner = room.matchWinner || (room.lastResult && room.lastResult.matchWinner) || null;
+        const target = room.winsToMatch || MP_MATCH_WINS;
+        const seriesRed = room.roundWins ? room.roundWins.red || 0 : 0;
+        const seriesBlue = room.roundWins ? room.roundWins.blue || 0 : 0;
+        title = winner === 'red'
+            ? '🏆 Красные выиграли матч!'
+            : winner === 'blue' ? '🏆 Синие выиграли матч!' : '🏆 Матч завершён!';
+        showScore = true;
+        red = String(seriesRed);
+        blue = String(seriesBlue);
+        const lines = [];
+        if (me) {
+            if (winner) {
+                lines.push(winner === me.team ? 'Ваша команда победила в матче!' : 'Ваша команда уступила в матче.');
+                if (winner === me.team)
+                    lines.push('Победа засчитана в таблицу команд 🏆.');
+            }
+            lines.push(`Ваш счёт в последнем раунде: ${me.score || 0}.`);
+        }
+        lines.push(`Счёт серии: ${seriesRed} : ${seriesBlue} (до ${target} побед).`);
+        if (room.nextAt != null) {
+            const sec = Math.max(0, Math.ceil((room.nextAt - now) / 1000));
+            lines.push(`Новый матч через ${sec} с.`);
+        }
+        else {
+            lines.push('Ждём игроков в обеих командах.');
+        }
+        text = lines.join('\n');
     }
     mpOverlayScore.hidden = !showScore;
     setMpText(mpOverlayTitle, title);
@@ -2301,24 +2531,37 @@ function renderMpRoomView() {
     mpEntryView.hidden = true;
     mpRoomView.hidden = false;
     mpRoomSignature = JSON.stringify(room);
+    const target = room.winsToMatch || MP_MATCH_WINS;
+    const speedKey = normalizeMpSpeed(room.speed);
     setMpText(mpRoomCodeLabel, room.code);
-    setMpText(mpRedWins, `🏆 ${room.roundWins.red || 0}`);
-    setMpText(mpBlueWins, `🏆 ${room.roundWins.blue || 0}`);
+    setMpText(mpRedWins, `🏆 ${room.roundWins.red || 0} / ${target}`);
+    setMpText(mpBlueWins, `🏆 ${room.roundWins.blue || 0} / ${target}`);
     renderMpTeamPlayers(mpRedPlayers, room, 'red');
     renderMpTeamPlayers(mpBluePlayers, room, 'blue');
     const counts = teamCountsInRoom(room);
     const bothTeams = counts.red > 0 && counts.blue > 0;
     const me = myMpPlayer(room);
     const isHost = room.hostId === mpYouId;
+    const canChangeSpeed = isHost && (room.state === 'lobby' || room.state === 'matchOver');
+    document.querySelectorAll('#mpRoomSpeedPick .mp-speed-choice').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.speed === speedKey);
+        btn.disabled = !canChangeSpeed;
+    });
+    setMpText(mpRoomSpeedNote, canChangeSpeed
+        ? 'Скорость можно менять в лобби и перед новым матчем.'
+        : (isHost ? 'Скорость изменится после завершения матча.' : 'Скорость выбирает создатель комнаты.'));
     mpStartBtn.hidden = !isHost || room.state === 'playing';
     mpStartBtn.disabled = !bothTeams;
-    mpStartBtn.textContent = room.state === 'roundOver' ? '▶️ Следующий раунд' : '▶️ Начать матч';
+    mpStartBtn.textContent = room.state === 'roundOver'
+        ? '▶️ Следующий раунд'
+        : room.state === 'matchOver' ? '🔄 Новый матч' : '▶️ Начать матч';
     const targetTeam = me && me.team === 'red' ? 'blue' : 'red';
     mpSwitchBtn.hidden = room.state === 'playing';
     mpSwitchBtn.disabled = counts[targetTeam] >= room.maxTeam;
     mpSwitchBtn.textContent = `🔁 Перейти в ${targetTeam === 'red' ? '🔴 Красные' : '🔵 Синие'}`;
     const hostPlayer = room.players.find(player => player.id === room.hostId);
     let hint = me ? `Вы в команде ${teamDisplay(me.team)}. ` : '';
+    hint += `Матч идёт до ${target} побед в раундах. Скорость: ${mpSpeedLabel(speedKey, true)}. `;
     hint += 'Управление: WASD / стрелки, свайпы или джойстик. Змейки проходят сквозь друг друга — опасны только стены и собственное тело. Если вы выбыли — ждите следующий раунд.';
     if (!isHost && room.state !== 'playing' && hostPlayer)
         hint += ` Создатель комнаты: ${hostPlayer.name}.`;

@@ -642,6 +642,10 @@
             text-align: right;
         }
 
+        .lb-score-team {
+            white-space: nowrap;
+        }
+
         .lb-date {
             font-size: 0.72rem;
             font-weight: 600;
@@ -1105,37 +1109,96 @@
 
         /* ===== Командный онлайн-режим ===== */
         .mp-hud {
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
             align-items: center;
-            justify-content: space-between;
             gap: 10px;
-            padding: 7px 14px;
-            border-radius: 12px;
-            background: rgba(0, 0, 0, 0.22);
+            padding: 8px 14px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.24);
             font-weight: 800;
         }
 
-        .mp-team {
+        .mp-hud-side {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
+            min-width: 0;
             font-size: 0.95rem;
             white-space: nowrap;
         }
 
-        .mp-team.red { color: #ffb3ad; }
-        .mp-team.blue { color: #a8d4ff; }
+        .mp-hud-side.red { color: #ffb3ad; justify-content: flex-start; }
+        .mp-hud-side.blue { color: #a8d4ff; justify-content: flex-end; }
 
-        .mp-team b {
-            font-size: 1.3rem;
+        .mp-hud-team {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mp-hud-score {
+            flex: 0 0 auto;
+            font-size: 1.45rem;
             font-variant-numeric: tabular-nums;
             color: #fff;
+        }
+
+        .mp-hud-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            line-height: 1.05;
+        }
+
+        .mp-win-counter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 4px 18px 5px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.34);
+            border: 1.5px solid rgba(255, 224, 130, 0.42);
+            box-shadow: 0 0 18px rgba(255, 224, 130, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mp-win-num {
+            font-size: clamp(2rem, 5.2vmin, 2.8rem);
+            font-weight: 900;
+            line-height: 1;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .mp-win-num.red { color: #ffb3ad; }
+        .mp-win-num.blue { color: #a8d4ff; }
+
+        .mp-win-sep {
+            font-size: clamp(1.6rem, 4.2vmin, 2.2rem);
+            font-weight: 900;
+            color: #ffe082;
+            text-shadow: 0 0 12px rgba(255, 224, 130, 0.5);
+        }
+
+        .mp-win-caption {
+            font-size: 0.64rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #ffe082;
+            white-space: nowrap;
         }
 
         .mp-timer-wrap {
             display: flex;
             flex-direction: column;
             align-items: center;
+            margin-top: 2px;
             line-height: 1.1;
         }
 
@@ -1259,6 +1322,57 @@
             color: #ffe082;
         }
 
+        .mp-speed-choice {
+            font-size: 0.8rem;
+            padding: 9px 6px;
+        }
+
+        .mp-speed-choice.active {
+            border-color: #86efac;
+            background: rgba(134, 239, 172, 0.18);
+            color: #d7ffe2;
+        }
+
+        .mp-speed-choice:disabled {
+            opacity: 0.5;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .mp-speed-row {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: 6px 10px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.16);
+        }
+
+        .mp-speed-row .mp-label {
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+
+        .mp-speed-row .mp-team-pick {
+            margin-bottom: 0;
+            gap: 6px;
+        }
+
+        .mp-speed-row .mp-speed-choice {
+            padding: 7px 5px;
+            font-size: 0.76rem;
+        }
+
+        .mp-speed-note {
+            grid-column: 1 / -1;
+            font-size: 0.7rem;
+            line-height: 1.35;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.62);
+        }
+
         .mp-or {
             margin: 12px 0 8px;
             text-align: center;
@@ -1373,11 +1487,13 @@
         .mp-board-team.blue .mp-board-title { color: #a8d4ff; }
 
         .mp-wins {
-            padding: 2px 7px;
+            padding: 3px 9px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 224, 130, 0.14);
             color: #ffe082;
-            font-size: 0.72rem;
+            font-size: 0.86rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
 
@@ -1463,15 +1579,29 @@
         }
 
         html.touch-ui .mp-hud {
-            padding: 5px 10px;
+            padding: 5px 8px;
+            gap: 6px;
         }
 
-        html.touch-ui .mp-team {
-            font-size: 0.82rem;
-            gap: 5px;
+        html.touch-ui .mp-hud-side {
+            font-size: 0.76rem;
+            gap: 4px;
         }
 
-        html.touch-ui .mp-team b { font-size: 1.1rem; }
+        html.touch-ui .mp-hud-team-name { display: none; }
+
+        html.touch-ui .mp-hud-score { font-size: 1.05rem; }
+
+        html.touch-ui .mp-win-counter {
+            padding: 3px 12px 4px;
+            gap: 8px;
+        }
+
+        html.touch-ui .mp-win-num { font-size: 1.8rem; }
+        html.touch-ui .mp-win-sep { font-size: 1.4rem; }
+        html.touch-ui .mp-win-caption { font-size: 0.56rem; }
+        html.touch-ui .mp-timer { font-size: 1rem; }
+        html.touch-ui .mp-round { font-size: 0.58rem; }
 
         html.touch-ui .mp-scoreboard {
             grid-template-columns: 1fr 1fr;
@@ -1831,12 +1961,26 @@
         </div>
 
         <div class="mp-hud" id="mpHud" hidden>
-            <span class="mp-team red">🔴 <span>Красные</span> <b id="mpRedScore">0</b></span>
-            <span class="mp-timer-wrap">
-                <span class="mp-timer" id="mpTimer">—</span>
-                <span class="mp-round" id="mpRoundLabel">Лобби</span>
-            </span>
-            <span class="mp-team blue"><b id="mpBlueScore">0</b> <span>Синие</span> 🔵</span>
+            <div class="mp-hud-side red">
+                <span class="mp-hud-team">🔴 <span class="mp-hud-team-name">Красные</span></span>
+                <b class="mp-hud-score" id="mpRedScore">0</b>
+            </div>
+            <div class="mp-hud-center">
+                <div class="mp-win-counter" id="mpWinCounter" title="Победы в раундах — матч до 5 побед">
+                    <span class="mp-win-num red" id="mpRedWinsHud">0</span>
+                    <span class="mp-win-sep">:</span>
+                    <span class="mp-win-num blue" id="mpBlueWinsHud">0</span>
+                </div>
+                <div class="mp-win-caption">🏆 Победы в матче · до 5</div>
+                <span class="mp-timer-wrap">
+                    <span class="mp-timer" id="mpTimer">—</span>
+                    <span class="mp-round" id="mpRoundLabel">Лобби</span>
+                </span>
+            </div>
+            <div class="mp-hud-side blue">
+                <b class="mp-hud-score" id="mpBlueScore">0</b>
+                <span class="mp-hud-team"><span class="mp-hud-team-name">Синие</span> 🔵</span>
+            </div>
         </div>
 
         <div class="board-wrap">
@@ -1901,7 +2045,7 @@
                 <div class="hint">
                     <span class="mp-mode-only">
                         <b>WASD</b> / стрелки / джойстик — движение<br>
-                        Побеждает команда с большим счётом
+                        Раунд — больше очков · матч — до 5 побед
                     </span>
                     <span class="desktop-only">
                         <b>WASD</b> / стрелки — движение<br>
@@ -2009,6 +2153,7 @@
                 <button type="button" class="lb-tab" data-diff="medium" onclick="selectLeaderboard('medium')">Нормальный</button>
                 <button type="button" class="lb-tab" data-diff="hard" onclick="selectLeaderboard('hard')">Сложный</button>
                 <button type="button" class="lb-tab" data-diff="extreme" onclick="selectLeaderboard('extreme')">Экстрим</button>
+                <button type="button" class="lb-tab" data-diff="team" onclick="selectLeaderboard('team')">👥 Команда</button>
             </div>
             <div class="lb-list" id="lbList"></div>
             <div class="lb-foot">
@@ -2030,14 +2175,20 @@
                 <div class="mp-intro">
                     Онлайн-режим: 🔴 Красные против 🔵 Синих на большом поле 40×40. Змейки свободно
                     проходят сквозь друг друга — опасны только стены и собственное тело. Собирайте
-                    яблоки и приносите очки команде: раунд длится 60 секунд, побеждает команда
-                    с большим суммарным счётом.
+                    яблоки и приносите очки команде: раунд длится 60 секунд, а матч идёт до 5 побед
+                    в раундах.
                 </div>
                 <span class="mp-label">Ваша команда</span>
                 <div class="mp-team-pick" id="mpTeamPick">
                     <button type="button" class="mp-team-choice active" data-team="auto" onclick="selectMpTeam('auto')">🎲 Авто</button>
                     <button type="button" class="mp-team-choice" data-team="red" onclick="selectMpTeam('red')">🔴 Красные</button>
                     <button type="button" class="mp-team-choice" data-team="blue" onclick="selectMpTeam('blue')">🔵 Синие</button>
+                </div>
+                <span class="mp-label">Скорость змейки</span>
+                <div class="mp-team-pick" id="mpSpeedPick">
+                    <button type="button" class="mp-team-choice mp-speed-choice" data-speed="slow" onclick="selectMpSpeed('slow')">🐢 Медленно</button>
+                    <button type="button" class="mp-team-choice mp-speed-choice active" data-speed="normal" onclick="selectMpSpeed('normal')">🚶 Обычно</button>
+                    <button type="button" class="mp-team-choice mp-speed-choice" data-speed="fast" onclick="selectMpSpeed('fast')">⚡ Быстро</button>
                 </div>
                 <button type="button" class="btn modal-submit" id="mpQuickBtn" onclick="quickMatch()">⚡ Быстрая игра</button>
                 <div class="mp-or">или приватная комната</div>
@@ -2046,10 +2197,12 @@
                     <button type="button" class="btn btn-ghost" id="mpJoinBtn" onclick="joinMpRoom()">Войти</button>
                 </div>
                 <button type="button" class="btn btn-ghost modal-submit" id="mpCreateBtn" onclick="createMpRoom()">➕ Создать комнату</button>
+                <button type="button" class="btn btn-ghost modal-submit" style="margin-top: 8px" onclick="openLeaderboard('team')">🏆 Таблица команд</button>
                 <div class="auth-message" id="mpMessage" role="alert"></div>
                 <div class="modal-footnote">
                     До 8 игроков (по 4 в команде). После гибели змейки вы наблюдаете за раундом и возвращаетесь
-                    в следующем. Для игры нужен вход в аккаунт; рекорды командного режима не попадают в личную таблицу лидеров.
+                    в следующем. Для игры нужен вход в аккаунт; победы в матчах (до 5 побед) записываются
+                    в отдельную таблицу команд и не попадают в личную таблицу лидеров.
                 </div>
             </div>
 
@@ -2060,14 +2213,23 @@
                 </div>
                 <div class="mp-scoreboard">
                     <div class="mp-board-team red">
-                        <div class="mp-board-title"><span>🔴 Красные</span><span class="mp-wins" id="mpRedWins">🏆 0</span></div>
+                        <div class="mp-board-title"><span>🔴 Красные</span><span class="mp-wins" id="mpRedWins">🏆 0 / 5</span></div>
                         <div class="mp-players" id="mpRedPlayers"></div>
                     </div>
                     <div class="mp-board-mid">VS</div>
                     <div class="mp-board-team blue">
-                        <div class="mp-board-title"><span>🔵 Синие</span><span class="mp-wins" id="mpBlueWins">🏆 0</span></div>
+                        <div class="mp-board-title"><span>🔵 Синие</span><span class="mp-wins" id="mpBlueWins">🏆 0 / 5</span></div>
                         <div class="mp-players" id="mpBluePlayers"></div>
                     </div>
+                </div>
+                <div class="mp-speed-row">
+                    <span class="mp-label">Скорость</span>
+                    <div class="mp-team-pick" id="mpRoomSpeedPick">
+                        <button type="button" class="mp-team-choice mp-speed-choice" data-speed="slow" onclick="setMpRoomSpeed('slow')">🐢 Медленно</button>
+                        <button type="button" class="mp-team-choice mp-speed-choice" data-speed="normal" onclick="setMpRoomSpeed('normal')">🚶 Обычно</button>
+                        <button type="button" class="mp-team-choice mp-speed-choice" data-speed="fast" onclick="setMpRoomSpeed('fast')">⚡ Быстро</button>
+                    </div>
+                    <span class="mp-speed-note" id="mpRoomSpeedNote"></span>
                 </div>
                 <div class="mp-room-actions">
                     <button type="button" class="btn" id="mpStartBtn" onclick="startMpRound()" hidden>▶️ Начать матч</button>

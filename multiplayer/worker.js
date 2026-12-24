@@ -6,15 +6,24 @@
 // Деплой:          wrangler deploy
 
 const GRID = 40;
-const TICK_MS = 140;
+const SPEEDS = {
+  slow: 190,
+  normal: 140,
+  fast: 90
+};
+const DEFAULT_SPEED = 'normal';
+const MATCH_WINS = 5;
 const ROUND_MS = 60000;
 const LOBBY_COUNTDOWN_MS = 5000;
 const ROUND_OVER_MS = 6000;
+const MATCH_OVER_MS = 8000;
 const START_DELAY_MS = 1500;
 const MAX_PLAYERS = 8;
 const MAX_TEAM = 4;
 const MAX_ROOMS = 500;
 const APPLE_COUNT = 32;
+const TEAM_LB_MAX = 50;
+const STORAGE_WIN_PREFIX = 'tw:';
 const SPAWN_EDGE = Math.round(GRID * 0.2);
 const SPAWN_ROWS = [0, 1, 2, 3].map(index => Math.round(GRID * (0.15 + index * 0.225)));
 
@@ -55,6 +64,29 @@ function parseTeam(raw) {
 function sanitizeSkin(raw) {
   const value = String(raw || '').trim();
   return /^snake-(0[1-9]|[1-4][0-9]|50)$/.test(value) ? value : 'snake-01';
+}
+
+function sanitizeSpeed(raw) {
+  const value = String(raw || '').toLowerCase();
+  return Object.prototype.hasOwnProperty.call(SPEEDS, value) ? value : DEFAULT_SPEED;
+}
+
+function sanitizeAccountId(raw) {
+  const value = String(raw || '').trim().toLowerCase();
+  return /^[0-9a-f]{64}$/.test(value) ? value : '';
+}
+
+function corsHeaders(request) {
+  const origin = request.headers.get('Origin');
+  const headers = {
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Cache-Control': 'no-store',
+    Vary: 'Origin'
+  };
+  if (!origin) headers['Access-Control-Allow-Origin'] = '*';
+  else if (isAllowedOrigin(origin)) headers['Access-Control-Allow-Origin'] = origin;
+  return headers;
 }
 
 function keyOf(cell) {
@@ -156,12 +188,33 @@ export class GameHub {
     this.state = state;
     this.env = env;
     this.rooms = new Map();
+    this.teamWins = new Map();
     this.timer = null;
     this.inTimer = false;
+    this.state.blockConcurrencyWhile(async () => {
+      try {
+        const stored = await this.state.storage.list({ prefix: STORAGE_WIN_PREFIX });
+        for (const [key, value] of stored) {
+          if (!value || typeof value !== 'object') continue;
+          const id = key.slice(STORAGE_WIN_PREFIX.length);
+          if (!/^[0-9a-f]{64}$/.test(id)) continue;
+          const wins = Math.floor(Number(value.w));
+          if (!Number.isFinite(wins) || wins <= 0) continue;
+          const name = sanitizeName(value.n) || 'Игрок';
+          const time = Number(value.t);
+          this.teamWins.set(id, { n: name, w: wins, t: Number.isFinite(time) ? time : 0 });
+        }
+      } catch (err) {
+        this.teamWins = new Map();
+      }
+    });
   }
 
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === '/team-leaderboard') {
+      return this.handleTeamLeaderboard(request, url);
+    }
     if (url.pathname !== '/ws') {
       return new Response('Not found', { status: 404 });
     }
@@ -193,6 +246,8 @@ export class GameHub {
     }
     const requestedTeam = parseTeam(url.searchParams.get('team'));
     const requestedSkin = sanitizeSkin(url.searchParams.get('skin'));
+    const requestedSpeed = sanitizeSpeed(url.searchParams.get('speed'));
+    const accountId = sanitizeAccountId(url.searchParams.get('account'));
     const requestedRoom = String(url.searchParams.get('room') || '').trim().toUpperCase();
 
     const now = Date.now();
@@ -223,7 +278,7 @@ export class GameHub {
       if (this.rooms.size >= MAX_ROOMS) {
         return fail('Сервер комнат перегружен. Попробуйте чуть позже.');
       }
-      room = this.createRoom(mode === 'quick');
+      room = this.createRoom(mode === 'quick', requestedSpeed);
     }
 
     const team = pickTeam(room, requestedTeam);
@@ -242,6 +297,7 @@ export class GameHub {
       name,
       team,
       skin: requestedSkin,
+      accountId,
       ws: server,
       joinedAt: now,
       score: 0,
@@ -249,6 +305,7 @@ export class GameHub {
     };
     room.players.set(id, player);
     if (!room.hostId) room.hostId = id;
+    this.refreshTeamWinName(accountId, name);
 
     let windowStart = now;
     let windowCount = 0;
@@ -282,15 +339,81 @@ export class GameHub {
       now: Date.now(),
       you: { id, name, team, skin: requestedSkin, isHost: room.hostId === id },
       room: this.snapshotRoom(room),
-      tickMs: TICK_MS
+      tickMs: room.tickMs
     });
     this.broadcastRoom(room);
     this.scheduleTimer();
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  createRoom(isPublic) {
+  handleTeamLeaderboard(request, url) {
+    const origin = request.headers.get('Origin');
+    if (origin && !isAllowedOrigin(origin)) {
+      return new Response('Forbidden', { status: 403 });
+    }
+    const headers = corsHeaders(request);
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers });
+    }
+    if (request.method !== 'GET') {
+      return Response.json({ error: 'method_not_allowed' }, { status: 405, headers });
+    }
+
+    const playerId = sanitizeAccountId(url.searchParams.get('player'));
+    const all = Array.from(this.teamWins.entries())
+      .map(([k, value]) => ({ k, n: value.n, w: value.w, t: value.t || 0 }))
+      .filter(entry => entry.w > 0 && entry.n)
+      .sort((a, b) => b.w - a.w || a.t - b.t || a.n.localeCompare(b.n, 'ru'));
+    const entries = all.slice(0, TEAM_LB_MAX);
+    let me = null;
+    if (playerId) {
+      const index = all.findIndex(entry => entry.k === playerId);
+      me = index >= 0
+        ? { rank: index + 1, wins: all[index].w, name: all[index].n }
+        : { rank: null, wins: 0, name: '' };
+    }
+
+    return Response.json({
+      winsToMatch: MATCH_WINS,
+      updatedAt: Date.now(),
+      entries,
+      me
+    }, { headers });
+  }
+
+  refreshTeamWinName(accountId, name) {
+    if (!accountId) return;
+    const entry = this.teamWins.get(accountId);
+    if (!entry || entry.n === name) return;
+    entry.n = name;
+    this.persistTeamWin(accountId, entry);
+  }
+
+  persistTeamWin(accountId, entry) {
+    try {
+      const pending = this.state.storage.put(STORAGE_WIN_PREFIX + accountId, entry);
+      if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+    } catch (err) { /* хранилище временно недоступно */ }
+  }
+
+  recordMatchWin(room, winnerTeam) {
+    const now = Date.now();
+    const credited = new Set();
+    for (const player of room.players.values()) {
+      if (player.team !== winnerTeam) continue;
+      const accountId = player.accountId;
+      if (!accountId || credited.has(accountId)) continue;
+      credited.add(accountId);
+      const previous = this.teamWins.get(accountId);
+      const entry = { n: player.name, w: (previous ? previous.w : 0) + 1, t: now };
+      this.teamWins.set(accountId, entry);
+      this.persistTeamWin(accountId, entry);
+    }
+  }
+
+  createRoom(isPublic, speedId = DEFAULT_SPEED) {
     const code = generateCode(this.rooms);
+    const speed = sanitizeSpeed(speedId);
     const room = {
       code,
       isPublic,
@@ -300,6 +423,9 @@ export class GameHub {
       players: new Map(),
       round: 0,
       roundWins: { red: 0, blue: 0, draw: 0 },
+      matchWinner: null,
+      speed,
+      tickMs: SPEEDS[speed],
       startAt: null,
       nextAt: null,
       roundEndsAt: null,
@@ -322,11 +448,14 @@ export class GameHub {
       hostId: room.hostId,
       round: room.round,
       roundWins: { ...room.roundWins },
+      winsToMatch: MATCH_WINS,
+      matchWinner: room.matchWinner || null,
+      speed: room.speed,
+      tickMs: room.tickMs,
       startAt: room.startAt,
       nextAt: room.nextAt,
       roundEndsAt: room.roundEndsAt,
       durationMs: ROUND_MS,
-      tickMs: TICK_MS,
       grid: GRID,
       teamScores: teamScores(room),
       maxPlayers: MAX_PLAYERS,
@@ -349,11 +478,13 @@ export class GameHub {
       type: 'tick',
       now,
       tick: room.tick,
-      tickMs: TICK_MS,
+      tickMs: room.tickMs,
+      speed: room.speed,
       grid: GRID,
       remaining: room.roundEndsAt ? Math.max(0, room.roundEndsAt - now) : 0,
       teamScores: teamScores(room),
       roundWins: { ...room.roundWins },
+      winsToMatch: MATCH_WINS,
       snakes: Array.from(room.snakes.values())
         .filter(snake => snake.alive)
         .map(snake => ({
@@ -405,6 +536,9 @@ export class GameHub {
     } else if (room.state === 'roundOver') {
       if (!both) room.nextAt = null;
       else if (room.nextAt == null) room.nextAt = now + ROUND_OVER_MS;
+    } else if (room.state === 'matchOver') {
+      if (!both) room.nextAt = null;
+      else if (room.nextAt == null) room.nextAt = now + MATCH_OVER_MS;
     }
   }
 
@@ -444,11 +578,31 @@ export class GameHub {
       }
       if (room.state === 'roundOver') {
         this.startRound(room);
+      } else if (room.state === 'matchOver') {
+        this.startNewMatch(room);
       } else {
         room.startAt = Date.now() + START_DELAY_MS;
         this.broadcastRoom(room);
         this.scheduleTimer();
       }
+      return;
+    }
+
+    if (msg.type === 'speed') {
+      if (player.id !== room.hostId) {
+        this.send(player.ws, { type: 'error', message: 'Менять скорость может только создатель комнаты.' });
+        return;
+      }
+      if (room.state !== 'lobby' && room.state !== 'matchOver') {
+        this.send(player.ws, { type: 'error', message: 'Скорость можно менять только до старта матча.' });
+        return;
+      }
+      const nextSpeed = String(msg.speed || '').toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(SPEEDS, nextSpeed)) return;
+      if (room.speed === nextSpeed) return;
+      room.speed = nextSpeed;
+      room.tickMs = SPEEDS[nextSpeed];
+      this.broadcastRoom(room);
       return;
     }
 
@@ -505,6 +659,26 @@ export class GameHub {
     this.scheduleTimer();
   }
 
+  resetSeries(room) {
+    room.round = 0;
+    room.roundWins = { red: 0, blue: 0, draw: 0 };
+    room.matchWinner = null;
+    room.lastResult = null;
+    room.startAt = null;
+    room.nextAt = null;
+  }
+
+  startNewMatch(room) {
+    if (!hasBothTeams(room)) {
+      room.startAt = null;
+      room.nextAt = null;
+      this.broadcastRoom(room);
+      return;
+    }
+    this.resetSeries(room);
+    this.startRound(room);
+  }
+
   startRound(room) {
     if (!hasBothTeams(room)) {
       room.startAt = null;
@@ -517,6 +691,7 @@ export class GameHub {
     room.round += 1;
     room.startAt = null;
     room.nextAt = null;
+    room.matchWinner = null;
     room.lastResult = null;
     room.roundEndsAt = now + ROUND_MS;
     room.nextTickAt = now + 50;
@@ -557,7 +732,7 @@ export class GameHub {
 
     const snapshot = this.snapshotRoom(room);
     const tick = this.buildTick(room, now);
-    this.broadcast(room, { type: 'roundStart', now, room: snapshot, tick });
+    this.broadcast(room, { type: 'roundStart', now, tickMs: room.tickMs, room: snapshot, tick });
     this.scheduleTimer();
   }
 
@@ -642,7 +817,6 @@ export class GameHub {
   finishRound(room, reason) {
     if (room.state !== 'playing') return;
     const now = Date.now();
-    room.state = 'roundOver';
     room.startAt = null;
     room.roundEndsAt = null;
     room.nextTickAt = null;
@@ -652,6 +826,10 @@ export class GameHub {
     const winner = scores.red > scores.blue ? 'red' : scores.blue > scores.red ? 'blue' : 'draw';
     if (winner === 'red' || winner === 'blue') room.roundWins[winner] += 1;
     else room.roundWins.draw += 1;
+
+    const matchOver = winner !== 'draw' && room.roundWins[winner] >= MATCH_WINS;
+    room.state = matchOver ? 'matchOver' : 'roundOver';
+    room.matchWinner = matchOver ? winner : null;
 
     const playersResult = Array.from(room.players.values())
       .map(player => ({
@@ -669,9 +847,13 @@ export class GameHub {
       red: scores.red,
       blue: scores.blue,
       reason,
-      players: playersResult
+      players: playersResult,
+      matchOver,
+      matchWinner: matchOver ? winner : null,
+      series: { ...room.roundWins }
     };
-    room.nextAt = hasBothTeams(room) ? now + ROUND_OVER_MS : null;
+    if (matchOver) this.recordMatchWin(room, winner);
+    room.nextAt = hasBothTeams(room) ? now + (matchOver ? MATCH_OVER_MS : ROUND_OVER_MS) : null;
 
     this.broadcast(room, {
       type: 'roundOver',
@@ -688,7 +870,7 @@ export class GameHub {
     for (const room of this.rooms.values()) {
       if (room.state === 'lobby' && room.startAt != null) {
         next = Math.min(next, room.startAt);
-      } else if (room.state === 'roundOver' && room.nextAt != null) {
+      } else if ((room.state === 'roundOver' || room.state === 'matchOver') && room.nextAt != null) {
         next = Math.min(next, room.nextAt);
       } else if (room.state === 'playing') {
         next = Math.min(next, room.nextTickAt, room.roundEndsAt);
@@ -712,11 +894,15 @@ export class GameHub {
     const now = Date.now();
     for (const room of Array.from(this.rooms.values())) {
       if (room.state === 'lobby' && room.startAt != null && now >= room.startAt) {
-        this.startRound(room);
+        this.startNewMatch(room);
         continue;
       }
       if (room.state === 'roundOver' && room.nextAt != null && now >= room.nextAt) {
         this.startRound(room);
+        continue;
+      }
+      if (room.state === 'matchOver' && room.nextAt != null && now >= room.nextAt) {
+        this.startNewMatch(room);
         continue;
       }
       if (room.state !== 'playing') continue;
@@ -727,7 +913,7 @@ export class GameHub {
       }
       let steps = 0;
       while (room.state === 'playing' && room.nextTickAt <= now && steps < 4) {
-        room.nextTickAt += TICK_MS;
+        room.nextTickAt += room.tickMs;
         this.stepRound(room);
         steps += 1;
       }
@@ -735,8 +921,8 @@ export class GameHub {
         this.finishRound(room, 'time');
         continue;
       }
-      if (room.state === 'playing' && room.nextTickAt < now - TICK_MS * 2) {
-        room.nextTickAt = now + TICK_MS;
+      if (room.state === 'playing' && room.nextTickAt < now - room.tickMs * 2) {
+        room.nextTickAt = now + room.tickMs;
       }
     }
   }
@@ -746,10 +932,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/health') {
-      return Response.json({ ok: true, service: 'snake-multiplayer' });
+      return Response.json({ ok: true, service: 'snake-multiplayer', winsToMatch: MATCH_WINS, speeds: Object.keys(SPEEDS) });
     }
-    if (url.pathname === '/ws') {
-      if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') {
+    if (url.pathname === '/ws' || url.pathname === '/team-leaderboard') {
+      if (url.pathname === '/ws' && (request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') {
         return new Response('Upgrade Required', { status: 426 });
       }
       if (!isAllowedOrigin(request.headers.get('Origin'))) {
