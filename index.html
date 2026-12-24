@@ -1789,9 +1789,15 @@
             }
         }
 
-        @media (max-width: 430px) {
-            html.touch-ui #multiplayerBtn { padding: 0 11px; }
-            html.touch-ui #multiplayerBtn .pill-label { display: none; }
+        @media (max-width: 480px) {
+            html.touch-ui .top-right { gap: 4px; }
+            html.touch-ui #leaderboardBtn,
+            html.touch-ui #multiplayerBtn,
+            html.touch-ui #skinsBtn { padding: 0 9px; }
+            html.touch-ui #leaderboardBtn .pill-label,
+            html.touch-ui #multiplayerBtn .pill-label,
+            html.touch-ui #skinsBtn .pill-label { display: none; }
+            html.touch-ui #accountBtn { padding: 0 8px; }
         }
     </style>
 </head>
@@ -1810,6 +1816,7 @@
                 </div>
                 <button class="pill-btn" id="leaderboardBtn" onclick="openLeaderboard()" title="Онлайн-таблица лидеров">🥇 <span class="pill-label">Лидеры</span></button>
                 <button class="pill-btn" id="multiplayerBtn" onclick="openMultiplayer()" title="Командный онлайн-режим">👥 <span class="pill-label">Команда</span></button>
+                <button class="pill-btn" id="skinsBtn" onclick="openSkins()" title="Гардероб скинов">🎨 <span class="pill-label">Скины</span></button>
                 <button class="pill-btn" id="accountBtn" onclick="onAccountClick()" title="Вход и регистрация">👤 <span class="pill-label">Войти</span></button>
                 <button class="sound-btn" id="soundBtn" onclick="toggleSound()" title="Звук">🔊</button>
             </div>
@@ -1945,7 +1952,6 @@
             <div class="profile-sub" id="profileJoined"></div>
             <div class="profile-stats" id="profileStats"></div>
             <div class="profile-actions">
-                <button class="btn" onclick="openSkins()">🎨 Скины</button>
                 <button class="btn" onclick="openLeaderboard()">🥇 Таблица лидеров</button>
                 <button class="btn btn-ghost" onclick="openSettings()">⚙️ Настройки</button>
                 <button class="btn btn-ghost" onclick="logout()">Выйти из аккаунта</button>

@@ -1231,7 +1231,7 @@ const SNAKE_SKINS = [
     // ---------- Обычные (20) ----------
     { id: 'snake-01', name: 'Сапфир', rarity: 'common', pattern: 'classic', accent: '#bfdbfe',
         palette: { top: '#60a5fa', mid: '#3b82f6', bottom: '#2563eb', outline: '#1e40af', highlight: '#bfdbfe' } },
-    { id: 'snake-02', name: 'Изумруд', rarity: 'common', pattern: 'scales', accent: '#a7f3d0', accent2: '#065f46',
+    { id: 'snake-02', name: 'Изумруд', rarity: 'common', pattern: 'classic', accent: '#a7f3d0',
         palette: { top: '#6ee7b7', mid: '#10b981', bottom: '#047857', outline: '#064e3b', highlight: '#d1fae5' } },
     { id: 'snake-03', name: 'Апельсин', rarity: 'common', pattern: 'bands', accent: '#ffe4c4',
         palette: { top: '#fdba74', mid: '#f97316', bottom: '#c2410c', outline: '#7c2d12', highlight: '#ffedd5' } },
@@ -1241,7 +1241,7 @@ const SNAKE_SKINS = [
         palette: { top: '#fb7185', mid: '#e11d48', bottom: '#9f1239', outline: '#4c0519', highlight: '#ffe4e6' } },
     { id: 'snake-06', name: 'Лаванда', rarity: 'common', pattern: 'classic', accent: '#e9d5ff',
         palette: { top: '#d8b4fe', mid: '#a855f7', bottom: '#7e22ce', outline: '#3b0764', highlight: '#f3e8ff' } },
-    { id: 'snake-07', name: 'Бирюза', rarity: 'common', pattern: 'diamonds', accent: '#a5f3fc',
+    { id: 'snake-07', name: 'Бирюза', rarity: 'common', pattern: 'dots', accent: '#a5f3fc',
         palette: { top: '#67e8f9', mid: '#06b6d4', bottom: '#0e7490', outline: '#164e63', highlight: '#cffafe' } },
     { id: 'snake-08', name: 'Коралл', rarity: 'common', pattern: 'stripes', accent: '#fff1f2',
         palette: { top: '#fda4af', mid: '#fb7185', bottom: '#be123c', outline: '#881337', highlight: '#ffe4e6' } },
@@ -1249,17 +1249,17 @@ const SNAKE_SKINS = [
         palette: { top: '#a7f3d0', mid: '#34d399', bottom: '#059669', outline: '#064e3b', highlight: '#ecfdf5' } },
     { id: 'snake-10', name: 'Шоколад', rarity: 'common', pattern: 'bands', accent: '#ddb892',
         palette: { top: '#b08968', mid: '#7f5539', bottom: '#4a2c1a', outline: '#2b160c', highlight: '#e6ccb2' } },
-    { id: 'snake-11', name: 'Графит', rarity: 'common', pattern: 'scales', accent: '#d1d5db', accent2: '#111827',
+    { id: 'snake-11', name: 'Графит', rarity: 'common', pattern: 'classic', accent: '#d1d5db',
         palette: { top: '#9ca3af', mid: '#4b5563', bottom: '#1f2937', outline: '#030712', highlight: '#e5e7eb' } },
     { id: 'snake-12', name: 'Роза', rarity: 'common', pattern: 'dots', accent: '#ffe4f1',
         palette: { top: '#fbcfe8', mid: '#ec4899', bottom: '#be185d', outline: '#831843', highlight: '#fdf2f8' } },
-    { id: 'snake-13', name: 'Олива', rarity: 'common', pattern: 'bands', accent: '#d9f99d',
+    { id: 'snake-13', name: 'Олива', rarity: 'common', pattern: 'stripes', accent: '#d9f99d',
         palette: { top: '#bef264', mid: '#84a92c', bottom: '#4d7c0f', outline: '#293c0a', highlight: '#ecfccb' } },
-    { id: 'snake-14', name: 'Индиго', rarity: 'common', pattern: 'diamonds', accent: '#c7d2fe',
+    { id: 'snake-14', name: 'Индиго', rarity: 'common', pattern: 'classic', accent: '#c7d2fe',
         palette: { top: '#a5b4fc', mid: '#6366f1', bottom: '#3730a3', outline: '#1e1b4b', highlight: '#e0e7ff' } },
     { id: 'snake-15', name: 'Небо', rarity: 'common', pattern: 'classic', accent: '#e0f2fe',
         palette: { top: '#bae6fd', mid: '#38bdf8', bottom: '#0284c7', outline: '#0c4a6e', highlight: '#f0f9ff' } },
-    { id: 'snake-16', name: 'Песок', rarity: 'common', pattern: 'scales', accent: '#f5deb3', accent2: '#92400e',
+    { id: 'snake-16', name: 'Песок', rarity: 'common', pattern: 'bands', accent: '#f5deb3',
         palette: { top: '#fde68a', mid: '#d9a55b', bottom: '#a16207', outline: '#5c3a0a', highlight: '#fef3c7' } },
     { id: 'snake-17', name: 'Слива', rarity: 'common', pattern: 'stripes', accent: '#f5d0fe',
         palette: { top: '#e9a6f5', mid: '#c026d3', bottom: '#86198f', outline: '#4a044e', highlight: '#fae8ff' } },
@@ -1267,7 +1267,7 @@ const SNAKE_SKINS = [
         palette: { top: '#d9f99d', mid: '#a3e635', bottom: '#65a30d', outline: '#365314', highlight: '#f7fee7' } },
     { id: 'snake-19', name: 'Сталь', rarity: 'common', pattern: 'bands', accent: '#94a3b8',
         palette: { top: '#cbd5e1', mid: '#64748b', bottom: '#334155', outline: '#0f172a', highlight: '#f1f5f9' } },
-    { id: 'snake-20', name: 'Терракота', rarity: 'common', pattern: 'diamonds', accent: '#ffedd5',
+    { id: 'snake-20', name: 'Терракота', rarity: 'common', pattern: 'classic', accent: '#ffedd5',
         palette: { top: '#fdba74', mid: '#c2683f', bottom: '#8a3b22', outline: '#431407', highlight: '#fed7aa' } },
     // ---------- Необычные (15) ----------
     { id: 'snake-21', name: 'Неоновая мята', rarity: 'uncommon', pattern: 'neon', accent: '#a7ffeb', accent2: '#34d399', glow: '#2dd4bf',
@@ -1301,36 +1301,36 @@ const SNAKE_SKINS = [
     { id: 'snake-35', name: 'Мороз', rarity: 'uncommon', pattern: 'crystal', accent: '#ffffff', accent2: '#bae6fd', glow: '#bae6fd', eye: '#e0f2fe',
         palette: { top: '#e0f2fe', mid: '#7dd3fc', bottom: '#3b82f6', outline: '#1e3a8a', highlight: '#ffffff' } },
     // ---------- Редкие (10) ----------
-    { id: 'snake-36', name: 'Млечный путь', rarity: 'rare', pattern: 'sparkles', accent: '#fef08a', accent2: '#f0abfc', glow: '#8b5cf6', eye: '#fef9c3',
+    { id: 'snake-36', name: 'Млечный путь', rarity: 'rare', pattern: 'galaxy', accent: '#fef08a', accent2: '#f0abfc', glow: '#8b5cf6', eye: '#fef9c3', animated: true,
         palette: { top: '#c4b5fd', mid: '#6d28d9', bottom: '#1e1b4b', outline: '#0b0820', highlight: '#ede9fe' } },
-    { id: 'snake-37', name: 'Пламя', rarity: 'rare', pattern: 'flames', accent: '#fef08a', accent2: '#fb923c', glow: '#f97316',
+    { id: 'snake-37', name: 'Пламя', rarity: 'rare', pattern: 'flames', accent: '#fef08a', accent2: '#fb923c', glow: '#f97316', animated: true,
         palette: { top: '#fde047', mid: '#f97316', bottom: '#b91c1c', outline: '#450a0a', highlight: '#fff7ed' } },
     { id: 'snake-38', name: 'Радуга', rarity: 'rare', pattern: 'rainbow', accent: '#ffffff', accent2: '#fde047', glow: '#e879f9', animated: true,
         palette: { top: '#fca5a5', mid: '#a78bfa', bottom: '#38bdf8', outline: '#312e81', highlight: '#ffffff' } },
-    { id: 'snake-39', name: 'Самоцвет', rarity: 'rare', pattern: 'crystal', accent: '#fde047', accent2: '#f0abfc', glow: '#34d399',
+    { id: 'snake-39', name: 'Самоцвет', rarity: 'rare', pattern: 'crystal', accent: '#fde047', accent2: '#f0abfc', glow: '#34d399', animated: true,
         palette: { top: '#6ee7b7', mid: '#059669', bottom: '#065f46', outline: '#022c22', highlight: '#d1fae5' } },
-    { id: 'snake-40', name: 'Неон-панк', rarity: 'rare', pattern: 'neon', accent: '#22d3ee', accent2: '#f472b6', glow: '#e879f9', eye: '#f0abfc',
+    { id: 'snake-40', name: 'Неон-панк', rarity: 'rare', pattern: 'neon', accent: '#22d3ee', accent2: '#f472b6', glow: '#e879f9', eye: '#f0abfc', animated: true,
         palette: { top: '#67e8f9', mid: '#ec4899', bottom: '#7e22ce', outline: '#1a0626', highlight: '#f0abfc' } },
-    { id: 'snake-41', name: 'Золотой дракон', rarity: 'rare', pattern: 'scales', accent: '#fffbeb', accent2: '#b45309', glow: '#facc15', eye: '#fef3c7',
+    { id: 'snake-41', name: 'Золотой дракон', rarity: 'rare', pattern: 'scales', accent: '#fffbeb', accent2: '#b45309', glow: '#facc15', eye: '#fef3c7', animated: true,
         palette: { top: '#fef08a', mid: '#eab308', bottom: '#a16207', outline: '#422006', highlight: '#fffde7' } },
-    { id: 'snake-42', name: 'Вулкан', rarity: 'rare', pattern: 'lava', accent: '#fb923c', accent2: '#fef08a', glow: '#f97316',
+    { id: 'snake-42', name: 'Вулкан', rarity: 'rare', pattern: 'lava', accent: '#fb923c', accent2: '#fef08a', glow: '#f97316', animated: true,
         palette: { top: '#9ca3af', mid: '#4b5563', bottom: '#1f2937', outline: '#0a0a0a', highlight: '#fdba74' } },
-    { id: 'snake-43', name: 'Ледяной кристалл', rarity: 'rare', pattern: 'crystal', accent: '#e0f2fe', accent2: '#7dd3fc', glow: '#a5f3fc', eye: '#e0f2fe',
+    { id: 'snake-43', name: 'Ледяной кристалл', rarity: 'rare', pattern: 'ice', accent: '#e0f2fe', accent2: '#7dd3fc', glow: '#a5f3fc', eye: '#e0f2fe', animated: true,
         palette: { top: '#ffffff', mid: '#a5f3fc', bottom: '#0ea5e9', outline: '#0c4a6e', highlight: '#ffffff' } },
-    { id: 'snake-44', name: 'Гроза', rarity: 'rare', pattern: 'lava', accent: '#fef08a', accent2: '#ffffff', glow: '#a78bfa',
+    { id: 'snake-44', name: 'Гроза', rarity: 'rare', pattern: 'storm', accent: '#fef08a', accent2: '#ffffff', glow: '#a78bfa', animated: true,
         palette: { top: '#c4b5fd', mid: '#4c1d95', bottom: '#1e1b4b', outline: '#090614', highlight: '#ede9fe' } },
-    { id: 'snake-45', name: 'Феникс', rarity: 'rare', pattern: 'flames', accent: '#fde047', accent2: '#fb7185', glow: '#f43f5e',
+    { id: 'snake-45', name: 'Феникс', rarity: 'rare', pattern: 'flames', accent: '#fde047', accent2: '#fb7185', glow: '#f43f5e', animated: true,
         palette: { top: '#fda4af', mid: '#e11d48', bottom: '#7f1d1d', outline: '#3b0404', highlight: '#fde68a' } },
     // ---------- Легендарные (5) ----------
     { id: 'snake-46', name: 'Галактический змей', rarity: 'legendary', pattern: 'void', accent: '#fef08a', accent2: '#f0abfc', glow: '#a855f7', eye: '#fef9c3', animated: true,
         palette: { top: '#a5b4fc', mid: '#7c3aed', bottom: '#1e1b4b', outline: '#08061a', highlight: '#f5f3ff' } },
-    { id: 'snake-47', name: 'Золотой Мидас', rarity: 'legendary', pattern: 'scales', accent: '#fffde7', accent2: '#f59e0b', glow: '#fde047', eye: '#fffbeb', animated: true,
+    { id: 'snake-47', name: 'Золотой Мидас', rarity: 'legendary', pattern: 'midas', accent: '#fffde7', accent2: '#f59e0b', glow: '#fde047', eye: '#fffbeb', animated: true,
         palette: { top: '#fff7c2', mid: '#facc15', bottom: '#a16207', outline: '#3b2604', highlight: '#ffffff' } },
-    { id: 'snake-48', name: 'Полярное сияние', rarity: 'legendary', pattern: 'rainbow', accent: '#a7f3d0', accent2: '#f0abfc', glow: '#5eead4', eye: '#ecfeff', animated: true,
+    { id: 'snake-48', name: 'Полярное сияние', rarity: 'legendary', pattern: 'aurora', accent: '#a7f3d0', accent2: '#f0abfc', glow: '#5eead4', eye: '#ecfeff', animated: true,
         palette: { top: '#86efac', mid: '#22d3ee', bottom: '#6366f1', outline: '#1e1b4b', highlight: '#ffffff' } },
-    { id: 'snake-49', name: 'Тёмная материя', rarity: 'legendary', pattern: 'void', accent: '#f472b6', accent2: '#a78bfa', glow: '#d946ef', eye: '#f0abfc', animated: true,
+    { id: 'snake-49', name: 'Тёмная материя', rarity: 'legendary', pattern: 'dark', accent: '#f472b6', accent2: '#a78bfa', glow: '#d946ef', eye: '#f0abfc', animated: true,
         palette: { top: '#6b21a8', mid: '#1f1035', bottom: '#05020c', outline: '#000000', highlight: '#e879f9' } },
-    { id: 'snake-50', name: 'Небесный дракон', rarity: 'legendary', pattern: 'scales', accent: '#fde68a', accent2: '#93c5fd', glow: '#e0f2fe', eye: '#fffbeb', animated: true,
+    { id: 'snake-50', name: 'Небесный дракон', rarity: 'legendary', pattern: 'dragon', accent: '#fde68a', accent2: '#93c5fd', glow: '#e0f2fe', eye: '#fffbeb', animated: true,
         palette: { top: '#ffffff', mid: '#bae6fd', bottom: '#6366f1', outline: '#1e3a8a', highlight: '#ffffff' } }
 ];
 const APPLE_SKINS = [
@@ -1350,13 +1350,13 @@ const APPLE_SKINS = [
     { id: 'apple-05', name: 'Розовое', rarity: 'common', pattern: 'dots', accent: '#ffffff', accent2: '#fdf2f8',
         light: '#fce7f3', main: '#f472b6', dark: '#be185d', deep: '#831843', outline: '#500724',
         stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
-    { id: 'apple-06', name: 'Сливовое', rarity: 'common', pattern: 'rings', accent: '#f3e8ff', accent2: '#c084fc',
+    { id: 'apple-06', name: 'Сливовое', rarity: 'common', pattern: 'classic', accent: '#f3e8ff', accent2: '#c084fc',
         light: '#e9d5ff', main: '#9333ea', dark: '#581c87', deep: '#2e1065', outline: '#1e0b3c',
         stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
     { id: 'apple-07', name: 'Вишнёвое', rarity: 'common', pattern: 'dots', accent: '#ffe4e6', accent2: '#fda4af',
         light: '#fecdd3', main: '#be123c', dark: '#7f1d1d', deep: '#3b0404', outline: '#240202',
         stem: '#4a2c1a', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
-    { id: 'apple-08', name: 'Персиковое', rarity: 'common', pattern: 'candy', accent: '#fff7ed', accent2: '#fdba74',
+    { id: 'apple-08', name: 'Персиковое', rarity: 'common', pattern: 'classic', accent: '#fff7ed', accent2: '#fdba74',
         light: '#ffe4d6', main: '#fb923c', dark: '#ea580c', deep: '#7c2d12', outline: '#431407',
         stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
     { id: 'apple-09', name: 'Карамельное', rarity: 'common', pattern: 'stripes', accent: '#fef3c7', accent2: '#fbbf24',
@@ -1368,16 +1368,16 @@ const APPLE_SKINS = [
     { id: 'apple-11', name: 'Коричное', rarity: 'common', pattern: 'rings', accent: '#fde68a', accent2: '#f59e0b',
         light: '#f5cba7', main: '#b45309', dark: '#78350f', deep: '#3b1a05', outline: '#230f02',
         stem: '#4a2c1a', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
-    { id: 'apple-12', name: 'Медовое', rarity: 'common', pattern: 'honey', accent: '#fffbeb', accent2: '#d97706',
+    { id: 'apple-12', name: 'Медовое', rarity: 'common', pattern: 'classic', accent: '#fffbeb', accent2: '#d97706',
         light: '#fef9c3', main: '#eab308', dark: '#a16207', deep: '#422006', outline: '#2a1403',
         stem: '#5a3418', leafA: '#ca8a04', leafB: '#fde047', leafC: '#a16207', leafOutline: '#713f12', leafVein: '#fef9c3' },
-    { id: 'apple-13', name: 'Ледяное', rarity: 'common', pattern: 'frost', accent: '#ffffff', accent2: '#bae6fd',
+    { id: 'apple-13', name: 'Ледяное', rarity: 'common', pattern: 'classic', accent: '#ffffff', accent2: '#bae6fd',
         light: '#f0f9ff', main: '#7dd3fc', dark: '#0284c7', deep: '#0c4a6e', outline: '#082f49',
         stem: '#64748b', leafA: '#38bdf8', leafB: '#bae6fd', leafC: '#0369a1', leafOutline: '#0c4a6e', leafVein: '#f0f9ff' },
-    { id: 'apple-14', name: 'Снежное', rarity: 'common', pattern: 'frost', accent: '#ffffff', accent2: '#e2e8f0',
+    { id: 'apple-14', name: 'Снежное', rarity: 'common', pattern: 'classic', accent: '#ffffff', accent2: '#e2e8f0',
         light: '#ffffff', main: '#e2e8f0', dark: '#94a3b8', deep: '#475569', outline: '#1e293b',
         stem: '#64748b', leafA: '#94a3b8', leafB: '#e2e8f0', leafC: '#475569', leafOutline: '#334155', leafVein: '#ffffff' },
-    { id: 'apple-15', name: 'Мятное', rarity: 'common', pattern: 'swirl', accent: '#ecfdf5', accent2: '#6ee7b7',
+    { id: 'apple-15', name: 'Мятное', rarity: 'common', pattern: 'classic', accent: '#ecfdf5', accent2: '#6ee7b7',
         light: '#d1fae5', main: '#6ee7b7', dark: '#059669', deep: '#064e3b', outline: '#022c22',
         stem: '#065f46', leafA: '#059669', leafB: '#6ee7b7', leafC: '#047857', leafOutline: '#064e3b', leafVein: '#ecfdf5' },
     { id: 'apple-16', name: 'Лаймовое', rarity: 'common', pattern: 'stripes', accent: '#f7fee7', accent2: '#d9f99d',
@@ -1386,7 +1386,7 @@ const APPLE_SKINS = [
     { id: 'apple-17', name: 'Арбузное', rarity: 'common', pattern: 'stripes', accent: '#14532d', accent2: '#4ade80',
         light: '#bbf7d0', main: '#22c55e', dark: '#15803d', deep: '#052e16', outline: '#052e16',
         stem: '#14532d', leafA: '#15803d', leafB: '#4ade80', leafC: '#166534', leafOutline: '#052e16', leafVein: '#dcfce7' },
-    { id: 'apple-18', name: 'Дынное', rarity: 'common', pattern: 'plaid', accent: '#fb923c', accent2: '#fef9c3',
+    { id: 'apple-18', name: 'Дынное', rarity: 'common', pattern: 'classic', accent: '#fb923c', accent2: '#fef9c3',
         light: '#fef9c3', main: '#fde047', dark: '#eab308', deep: '#854d0e', outline: '#422006',
         stem: '#a16207', leafA: '#65a30d', leafB: '#bef264', leafC: '#3f6212', leafOutline: '#1a2e05', leafVein: '#ecfccb' },
     { id: 'apple-19', name: 'Кокосовое', rarity: 'common', pattern: 'dots', accent: '#ffffff', accent2: '#b08968',
@@ -1442,31 +1442,31 @@ const APPLE_SKINS = [
         light: '#fecaca', main: '#f472b6', dark: '#8b5cf6', deep: '#1e1b4b', outline: '#1e1b4b',
         stem: '#5b21b6', leafA: '#22d3ee', leafB: '#a7f3d0', leafC: '#818cf8', leafOutline: '#1e1b4b', leafVein: '#fdf4ff' },
     // ---------- Редкие (10) ----------
-    { id: 'apple-36', name: 'Звёздное', rarity: 'rare', pattern: 'stars', accent: '#fef9c3', accent2: '#ffffff', glow: '#fbbf24', sparkle: true,
+    { id: 'apple-36', name: 'Звёздное', rarity: 'rare', pattern: 'stars', accent: '#fef9c3', accent2: '#ffffff', glow: '#fbbf24', sparkle: true, animated: true,
         light: '#fef08a', main: '#f59e0b', dark: '#7c3aed', deep: '#1e1b4b', outline: '#0b0820',
         stem: '#713f12', leafA: '#f59e0b', leafB: '#fde68a', leafC: '#7c3aed', leafOutline: '#1e1b4b', leafVein: '#fffbeb' },
-    { id: 'apple-37', name: 'Лунное', rarity: 'rare', pattern: 'moon', accent: '#fef9c3', accent2: '#e0e7ff', glow: '#a5b4fc', sparkle: true,
+    { id: 'apple-37', name: 'Лунное', rarity: 'rare', pattern: 'moon', accent: '#fef9c3', accent2: '#e0e7ff', glow: '#a5b4fc', sparkle: true, animated: true,
         light: '#e0e7ff', main: '#818cf8', dark: '#3730a3', deep: '#1e1b4b', outline: '#0b1026',
         stem: '#312e81', leafA: '#6366f1', leafB: '#c7d2fe', leafC: '#4338ca', leafOutline: '#1e1b4b', leafVein: '#f5f3ff' },
-    { id: 'apple-38', name: 'Сердечное', rarity: 'rare', pattern: 'hearts', accent: '#ffe4e6', accent2: '#fb7185', glow: '#fb7185', sparkle: true,
+    { id: 'apple-38', name: 'Сердечное', rarity: 'rare', pattern: 'hearts', accent: '#ffe4e6', accent2: '#fb7185', glow: '#fb7185', sparkle: true, animated: true,
         light: '#fbcfe8', main: '#f43f5e', dark: '#be123c', deep: '#4c0519', outline: '#2b020d',
         stem: '#881337', leafA: '#e11d48', leafB: '#fda4af', leafC: '#be123c', leafOutline: '#4c0519', leafVein: '#ffe4e6' },
-    { id: 'apple-39', name: 'Грозовое', rarity: 'rare', pattern: 'lightning', accent: '#fde047', accent2: '#a78bfa', glow: '#818cf8', sparkle: true,
+    { id: 'apple-39', name: 'Грозовое', rarity: 'rare', pattern: 'lightning', accent: '#fde047', accent2: '#a78bfa', glow: '#818cf8', sparkle: true, animated: true,
         light: '#c4b5fd', main: '#4f46e5', dark: '#1e1b4b', deep: '#050214', outline: '#02010a',
         stem: '#312e81', leafA: '#6366f1', leafB: '#c4b5fd', leafC: '#4338ca', leafOutline: '#050214', leafVein: '#fef9c3' },
-    { id: 'apple-40', name: 'Вихревое', rarity: 'rare', pattern: 'swirl', accent: '#ffffff', accent2: '#67e8f9', glow: '#22d3ee', sparkle: true,
+    { id: 'apple-40', name: 'Вихревое', rarity: 'rare', pattern: 'swirl', accent: '#ffffff', accent2: '#67e8f9', glow: '#22d3ee', sparkle: true, animated: true,
         light: '#a5f3fc', main: '#06b6d4', dark: '#0e7490', deep: '#083344', outline: '#04222c',
         stem: '#155e75', leafA: '#06b6d4', leafB: '#a5f3fc', leafC: '#0891b2', leafOutline: '#083344', leafVein: '#ecfeff' },
-    { id: 'apple-41', name: 'Инфернальное', rarity: 'rare', pattern: 'flame', accent: '#fde047', accent2: '#fb923c', glow: '#f97316', sparkle: true,
+    { id: 'apple-41', name: 'Инфернальное', rarity: 'rare', pattern: 'flame', accent: '#fde047', accent2: '#fb923c', glow: '#f97316', sparkle: true, animated: true,
         light: '#fef08a', main: '#f97316', dark: '#b91c1c', deep: '#450a0a', outline: '#1f0303',
         stem: '#7c2d12', leafA: '#f59e0b', leafB: '#fde047', leafC: '#dc2626', leafOutline: '#7c2d12', leafVein: '#fff7ed' },
-    { id: 'apple-42', name: 'Морозная звезда', rarity: 'rare', pattern: 'crystal', accent: '#e0f2fe', accent2: '#ffffff', glow: '#bae6fd', sparkle: true,
+    { id: 'apple-42', name: 'Морозная звезда', rarity: 'rare', pattern: 'crystal', accent: '#e0f2fe', accent2: '#ffffff', glow: '#bae6fd', sparkle: true, animated: true,
         light: '#ffffff', main: '#93c5fd', dark: '#2563eb', deep: '#0c4a6e', outline: '#082f49',
         stem: '#1e3a8a', leafA: '#60a5fa', leafB: '#e0f2fe', leafC: '#3b82f6', leafOutline: '#0c4a6e', leafVein: '#ffffff' },
-    { id: 'apple-43', name: 'Чешуйчатое', rarity: 'rare', pattern: 'scales', accent: '#fef3c7', accent2: '#b45309', glow: '#fbbf24', sparkle: true,
+    { id: 'apple-43', name: 'Чешуйчатое', rarity: 'rare', pattern: 'scales', accent: '#fef3c7', accent2: '#b45309', glow: '#fbbf24', sparkle: true, animated: true,
         light: '#fde68a', main: '#eab308', dark: '#92400e', deep: '#3b1a05', outline: '#1c0c02',
         stem: '#78350f', leafA: '#d97706', leafB: '#fde68a', leafC: '#b45309', leafOutline: '#78350f', leafVein: '#fffbeb' },
-    { id: 'apple-44', name: 'Вулканическое', rarity: 'rare', pattern: 'volcano', accent: '#fde047', accent2: '#fb923c', glow: '#f97316', sparkle: true,
+    { id: 'apple-44', name: 'Вулканическое', rarity: 'rare', pattern: 'volcano', accent: '#fde047', accent2: '#fb923c', glow: '#f97316', sparkle: true, animated: true,
         light: '#fdba74', main: '#dc2626', dark: '#7f1d1d', deep: '#1c0a0a', outline: '#0a0303',
         stem: '#431407', leafA: '#f97316', leafB: '#fde047', leafC: '#b91c1c', leafOutline: '#431407', leafVein: '#fff7ed' },
     { id: 'apple-45', name: 'Голографическое', rarity: 'rare', pattern: 'holo', accent: '#f0abfc', accent2: '#67e8f9', glow: '#c084fc', sparkle: true, animated: true,
@@ -1601,9 +1601,11 @@ function refreshSkinsUi() {
     }
 }
 let skinPreviewRaf = null;
+let skinCardsLastDraw = 0;
 function skinPreviewTick() {
     if (activeModal !== 'skinsModal') {
         skinPreviewRaf = null;
+        skinCardsLastDraw = 0;
         return;
     }
     const now = performance.now();
@@ -1611,6 +1613,27 @@ function skinPreviewTick() {
         drawSnakePreview(skinSnakePreview, getSnakeSkin(), now);
     if (skinApplePreview)
         drawApplePreview(skinApplePreview, getAppleSkin(), now);
+    // Редкие и легендарные карточки тоже анимированы (обновляем ~20 раз в секунду).
+    if (skinsGrid && now - skinCardsLastDraw >= 50) {
+        skinCardsLastDraw = now;
+        const cards = skinsGrid.querySelectorAll('.skin-card.rarity-rare, .skin-card.rarity-legendary');
+        cards.forEach(card => {
+            const id = card.dataset.skinId;
+            const canvas = card.querySelector('canvas');
+            if (!id || !canvas)
+                return;
+            if (skinsTab === 'snake') {
+                const skin = SNAKE_SKIN_BY_ID.get(id);
+                if (skin)
+                    drawSnakePreview(canvas, skin, now);
+            }
+            else {
+                const skin = APPLE_SKIN_BY_ID.get(id);
+                if (skin)
+                    drawApplePreview(canvas, skin, now);
+            }
+        });
+    }
     skinPreviewRaf = requestAnimationFrame(skinPreviewTick);
 }
 function ensureSkinPreviewLoop() {
@@ -2465,11 +2488,11 @@ function skinNoise(seed) {
     const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
     return x - Math.floor(x);
 }
-function traceStar4Path(x, y, outer, inner) {
+function traceStar4Path(x, y, outer, inner, rotation = -Math.PI / 2) {
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
         const radius = i % 2 === 0 ? outer : inner;
-        const angle = -Math.PI / 2 + i * Math.PI / 4;
+        const angle = rotation + i * Math.PI / 4;
         const px = x + Math.cos(angle) * radius;
         const py = y + Math.sin(angle) * radius;
         if (i === 0)
@@ -2500,8 +2523,10 @@ function traceHeartPath(x, y, size) {
     ctx.bezierCurveTo(x + size * 0.8, y - size * 1.2, x + size * 1.5, y - size * 0.05, x, y + size * 0.95);
     ctx.closePath();
 }
-function drawSnowflake(x, y, size, color, alpha) {
+function drawSnowflake(x, y, size, color, alpha, rotation = 0) {
     ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
     ctx.strokeStyle = hexToRgba(color, alpha);
     ctx.lineWidth = Math.max(1, size * 0.16);
     ctx.lineCap = 'round';
@@ -2510,11 +2535,29 @@ function drawSnowflake(x, y, size, color, alpha) {
         const dx = Math.cos(angle) * size;
         const dy = Math.sin(angle) * size;
         ctx.beginPath();
-        ctx.moveTo(x - dx, y - dy);
-        ctx.lineTo(x + dx, y + dy);
+        ctx.moveTo(-dx, -dy);
+        ctx.lineTo(dx, dy);
         ctx.stroke();
     }
+    for (let i = 0; i < 6; i++) {
+        const angle = i * Math.PI / 3;
+        const bx = Math.cos(angle) * size * 0.62;
+        const by = Math.sin(angle) * size * 0.62;
+        const branch = size * 0.32;
+        for (const turn of [-0.7, 0.7]) {
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(angle + turn) * branch, by + Math.sin(angle + turn) * branch);
+            ctx.stroke();
+        }
+    }
     ctx.restore();
+}
+function isRareOrLegendary(skin) {
+    return skin.rarity === 'rare' || skin.rarity === 'legendary';
+}
+function isLegendary(skin) {
+    return skin.rarity === 'legendary';
 }
 function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
     const pattern = skin.pattern;
@@ -2527,6 +2570,9 @@ function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    // Обычные скины выглядят проще: узор мягче и без дополнительных эффектов.
+    if (skin.rarity === 'common')
+        ctx.globalAlpha = 0.62;
     switch (pattern) {
         case 'stripes': {
             ctx.save();
@@ -2602,6 +2648,52 @@ function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
             break;
         }
         case 'rings': {
+            if (isLegendary(skin)) {
+                // Золотое яблоко: вращающиеся лучи, кольца и солнечная печать.
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(t * 0.55);
+                ctx.lineCap = 'round';
+                for (let i = 0; i < 12; i++) {
+                    const a = i * Math.PI / 6;
+                    const r0 = r * 0.58;
+                    const r1 = r * (i % 2 === 0 ? 1.04 : 0.87);
+                    const pulse = 0.6 + 0.4 * Math.sin(t * 3 + i * 0.9);
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+                    ctx.lineTo(Math.cos(a) * r1 * (0.9 + 0.1 * pulse), Math.sin(a) * r1 * (0.9 + 0.1 * pulse));
+                    ctx.strokeStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.38 + 0.34 * pulse);
+                    ctx.lineWidth = r * 0.06;
+                    ctx.stroke();
+                }
+                ctx.restore();
+                for (let ring = 3; ring >= 1; ring--) {
+                    const radius = r * 0.25 * ring;
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(t * (ring % 2 === 0 ? -0.65 : 0.85) / ring);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                    ctx.setLineDash([r * 0.42, r * 0.22]);
+                    ctx.lineDashOffset = t * r * 0.85 * (ring % 2 === 0 ? 1 : -1);
+                    ctx.strokeStyle = hexToRgba(ring % 2 === 0 ? accent2 : accent, ring === 2 ? 0.82 : 0.72);
+                    ctx.lineWidth = r * (ring === 2 ? 0.1 : 0.075);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 0.25, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(skin.deep, 0.55);
+                ctx.fill();
+                ctx.strokeStyle = hexToRgba(accent, 0.95);
+                ctx.lineWidth = r * 0.065;
+                ctx.stroke();
+                const spin = t * 0.9;
+                traceStar4Path(cx, cy, r * 0.2 * (0.9 + 0.1 * Math.sin(t * 3.5)), r * 0.072, spin);
+                ctx.fillStyle = hexToRgba(accent, 0.95);
+                ctx.fill();
+                break;
+            }
             for (let i = 4; i >= 1; i--) {
                 ctx.beginPath();
                 ctx.arc(cx, cy, r * 0.24 * i, 0, Math.PI * 2);
@@ -2630,60 +2722,166 @@ function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
             break;
         }
         case 'scales': {
-            ctx.lineWidth = r * 0.045;
+            const animated = !!skin.animated;
             for (let row = 0; row < 7; row++) {
                 for (let col = -4; col <= 4; col++) {
                     const x = cx + col * r * 0.34 + (row % 2 === 0 ? 0 : r * 0.17);
                     const y = cy - r * 1.05 + row * r * 0.3;
+                    const wave = animated ? 0.5 + 0.5 * Math.sin(t * 3.2 + row * 0.85 + col * 0.6) : 0.5;
                     ctx.beginPath();
                     ctx.arc(x, y, r * 0.2, 0, Math.PI);
-                    ctx.strokeStyle = hexToRgba(row % 2 === 0 ? accent : accent2, 0.55);
+                    if (animated) {
+                        ctx.fillStyle = hexToRgba(row % 2 === 0 ? accent : accent2, 0.1 + 0.26 * wave);
+                        ctx.fill();
+                    }
+                    ctx.strokeStyle = hexToRgba(row % 2 === 0 ? accent : accent2, animated ? 0.38 + 0.52 * wave : 0.55);
+                    ctx.lineWidth = r * (animated ? 0.035 + 0.025 * wave : 0.045);
                     ctx.stroke();
+                    if (animated && (row + col) % 3 === 0) {
+                        ctx.beginPath();
+                        ctx.arc(x, y - r * 0.03, r * 0.045 * (0.6 + 0.8 * wave), 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${0.35 + 0.55 * wave})`;
+                        ctx.fill();
+                    }
                 }
+            }
+            if (animated) {
+                // Пробегающая волна золотого блеска.
+                const sweepX = cx - r * 1.1 + ((t * 0.45) % 1) * r * 2.2;
+                const sweep = ctx.createLinearGradient(sweepX - r * 0.28, 0, sweepX + r * 0.28, 0);
+                sweep.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                sweep.addColorStop(0.5, 'rgba(255, 255, 255, 0.34)');
+                sweep.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = sweep;
+                ctx.fillRect(sweepX - r * 0.28, top, r * 0.56, size);
             }
             break;
         }
         case 'swirl': {
-            ctx.beginPath();
-            for (let i = 0; i <= 90; i++) {
-                const angle = i * 0.24 + t * 0.5;
-                const radius = r * 0.03 + i * r * 0.011;
-                const x = cx + Math.cos(angle) * radius;
-                const y = cy + Math.sin(angle) * radius;
-                if (i === 0)
-                    ctx.moveTo(x, y);
-                else
-                    ctx.lineTo(x, y);
+            const drawSwirlArm = (color, alpha, width, dir, phase, turns, ox, oy, step, speed) => {
+                ctx.beginPath();
+                for (let i = 0; i <= turns; i++) {
+                    const angle = dir * i * 0.24 + dir * t * speed + phase;
+                    const radius = r * 0.03 + i * r * step;
+                    const x = cx + ox + Math.cos(angle) * radius;
+                    const y = cy + oy + Math.sin(angle) * radius;
+                    if (i === 0)
+                        ctx.moveTo(x, y);
+                    else
+                        ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = hexToRgba(color, alpha);
+                ctx.lineWidth = r * width;
+                ctx.stroke();
+            };
+            const spin = skin.animated ? 0.85 : 0.5;
+            drawSwirlArm(accent, 0.72, 0.085, 1, 0, 90, 0, 0, 0.011, spin);
+            drawSwirlArm(accent2, 0.6, 0.055, -1, 1.5, 70, r * 0.1, r * 0.1, 0.012, spin);
+            if (skin.animated) {
+                drawSwirlArm('#ffffff', 0.42, 0.04, 1, Math.PI, 68, -r * 0.06, r * 0.05, 0.012, -spin * 0.8);
+                drawSwirlArm(accent2, 0.45, 0.045, -1, 0.5, 64, r * 0.04, -r * 0.08, 0.013, spin * 1.15);
+                // Пульсирующий центр вихря.
+                const corePulse = 0.7 + 0.3 * Math.sin(t * 4);
+                const core = ctx.createRadialGradient(cx + r * 0.04, cy + r * 0.04, r * 0.01, cx + r * 0.04, cy + r * 0.04, r * 0.34);
+                core.addColorStop(0, `rgba(255, 255, 255, ${0.85 * corePulse})`);
+                core.addColorStop(0.45, hexToRgba(accent2, 0.5 * corePulse));
+                core.addColorStop(1, hexToRgba(accent2, 0));
+                ctx.fillStyle = core;
+                ctx.beginPath();
+                ctx.arc(cx + r * 0.04, cy + r * 0.04, r * 0.34, 0, Math.PI * 2);
+                ctx.fill();
+                // Капли, увлекаемые воронкой.
+                for (let i = 0; i < 7; i++) {
+                    const angle = t * 1.6 + i * Math.PI * 2 / 7;
+                    const dist = r * (0.62 + 0.08 * Math.sin(t * 2.4 + i));
+                    const x = cx + Math.cos(angle) * dist;
+                    const y = cy + Math.sin(angle) * dist;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r * (0.035 + 0.018 * Math.sin(t * 4 + i)), 0, Math.PI * 2);
+                    ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.75);
+                    ctx.fill();
+                }
             }
-            ctx.strokeStyle = hexToRgba(accent, 0.7);
-            ctx.lineWidth = r * 0.085;
-            ctx.stroke();
-            ctx.beginPath();
-            for (let i = 0; i <= 70; i++) {
-                const angle = -i * 0.24 - t * 0.5 + 1.5;
-                const radius = r * 0.03 + i * r * 0.012;
-                const x = cx + r * 0.1 + Math.cos(angle) * radius;
-                const y = cy + r * 0.1 + Math.sin(angle) * radius;
-                if (i === 0)
-                    ctx.moveTo(x, y);
-                else
-                    ctx.lineTo(x, y);
-            }
-            ctx.strokeStyle = hexToRgba(accent2, 0.55);
-            ctx.lineWidth = r * 0.055;
-            ctx.stroke();
             break;
         }
         case 'rainbow': {
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate(-0.5);
+            ctx.rotate(-0.5 + (skin.animated ? Math.sin(t * 0.9) * 0.2 : 0));
+            const hueShift = skin.animated ? t * 140 : 0;
             for (let i = -7; i <= 7; i++) {
-                const hue = (i * 34 + (skin.animated ? t * 80 : 0)) % 360;
-                ctx.fillStyle = `hsla(${(hue + 360) % 360}, 90%, 64%, 0.46)`;
-                ctx.fillRect(i * r * 0.34 - r * 0.19, -pad * 1.4, r * 0.36, pad * 2.8);
+                const hue = (((i * 34 + hueShift) % 360) + 360) % 360;
+                const sway = skin.animated ? Math.sin(t * 2.6 + i * 0.7) * r * 0.055 : 0;
+                ctx.fillStyle = `hsla(${hue}, 92%, ${skin.animated ? 67 : 64}%, ${skin.animated ? 0.52 : 0.46})`;
+                ctx.fillRect(i * r * 0.34 - r * 0.19 + sway, -pad * 1.4, r * 0.36, pad * 2.8);
+                if (skin.animated) {
+                    ctx.fillStyle = `hsla(${(hue + 40) % 360}, 100%, 88%, ${0.22 + 0.16 * Math.sin(t * 3 + i)})`;
+                    ctx.fillRect(i * r * 0.34 - r * 0.045 + sway, -pad * 1.4, r * 0.09, pad * 2.8);
+                }
             }
             ctx.restore();
+            if (skin.animated) {
+                // Призматические грани поверх радужных полос.
+                const shards = [
+                    [[-0.72, -0.62], [-0.05, -0.86], [-0.22, -0.24]],
+                    [[0.12, -0.72], [0.76, -0.34], [0.2, -0.12]],
+                    [[-0.68, 0.28], [-0.12, 0.02], [-0.32, 0.72]],
+                    [[0.18, 0.12], [0.72, 0.32], [0.26, 0.76]]
+                ];
+                shards.forEach((shard, index) => {
+                    const pulse = 0.5 + 0.5 * Math.sin(t * 2.8 + index * 1.6);
+                    ctx.beginPath();
+                    shard.forEach(([sx, sy], i) => {
+                        const x = cx + sx * r;
+                        const y = cy + sy * r;
+                        if (i === 0)
+                            ctx.moveTo(x, y);
+                        else
+                            ctx.lineTo(x, y);
+                    });
+                    ctx.closePath();
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.1 + 0.22 * pulse})`;
+                    ctx.fill();
+                    ctx.strokeStyle = `hsla(${(t * 90 + index * 80) % 360}, 100%, 86%, ${0.35 + 0.35 * pulse})`;
+                    ctx.lineWidth = r * 0.03;
+                    ctx.stroke();
+                });
+            }
+            if (isLegendary(skin)) {
+                // Призматический единорог: радужная спираль вокруг яблока и сияющий рог.
+                ctx.save();
+                ctx.translate(cx, cy);
+                for (let i = 0; i < 12; i++) {
+                    const prog = ((t * 0.5 + i / 12) % 1 + 1) % 1;
+                    const angle = i * Math.PI * 2 / 12 + t * 0.9;
+                    const orbit = r * (1.1 + 0.16 * Math.sin(t * 2.2 + i * 1.4));
+                    const x = Math.cos(angle) * orbit;
+                    const y = Math.sin(angle) * orbit * 0.92;
+                    const hue = (i * 30 + t * 180) % 360;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r * 0.085 * (0.7 + 0.3 * Math.sin(prog * Math.PI)), 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${hue}, 100%, 78%, ${0.55 + 0.4 * Math.sin(prog * Math.PI)})`;
+                    ctx.fill();
+                }
+                ctx.restore();
+                const hornBaseY = cy - r * 0.94;
+                const tipX = cx + Math.sin(t * 1.6) * r * 0.08;
+                const tipY = cy - r * 1.52 + Math.sin(t * 2.1) * r * 0.04;
+                const hornGrad = ctx.createLinearGradient(cx, hornBaseY, tipX, tipY);
+                hornGrad.addColorStop(0, hexToRgba(accent, 0.9));
+                hornGrad.addColorStop(0.5, hexToRgba('#ffffff', 0.95));
+                hornGrad.addColorStop(1, hexToRgba(accent2, 0.9));
+                ctx.beginPath();
+                ctx.moveTo(cx - r * 0.16, hornBaseY);
+                ctx.quadraticCurveTo(cx - r * 0.04, cy - r * 1.25, tipX, tipY);
+                ctx.quadraticCurveTo(cx + r * 0.1, cy - r * 1.2, cx + r * 0.16, hornBaseY);
+                ctx.closePath();
+                ctx.fillStyle = hornGrad;
+                ctx.fill();
+                traceStar4Path(tipX, tipY, r * 0.2 * (0.7 + 0.3 * Math.sin(t * 4)), r * 0.06, t);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.fill();
+            }
             break;
         }
         case 'galaxy': {
@@ -2710,18 +2908,128 @@ function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
                 ctx.fillStyle = hexToRgba(i % 4 === 0 ? accent : '#ffffff', Math.max(0.25, twinkle));
                 ctx.fill();
             }
+            if (skin.animated) {
+                // Космическая бездна: спиральные рукава, аккреционное кольцо, чёрная дыра и падающая звезда.
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(t * 0.55);
+                ctx.lineCap = 'round';
+                for (let arm = 0; arm < 3; arm++) {
+                    ctx.beginPath();
+                    for (let i = 0; i <= 26; i++) {
+                        const k = i / 26;
+                        const angle = arm * Math.PI * 2 / 3 + k * 4.6;
+                        const radius = r * (0.08 + k * 0.92);
+                        const x = Math.cos(angle) * radius;
+                        const y = Math.sin(angle) * radius * 0.94;
+                        if (i === 0)
+                            ctx.moveTo(x, y);
+                        else
+                            ctx.lineTo(x, y);
+                    }
+                    const grad = ctx.createLinearGradient(-r, -r, r, r);
+                    grad.addColorStop(0, hexToRgba(accent2, 0.9));
+                    grad.addColorStop(0.55, hexToRgba(skin.light, 0.65));
+                    grad.addColorStop(1, hexToRgba(accent, 0));
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = r * 0.1;
+                    ctx.stroke();
+                }
+                ctx.restore();
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(-0.35 + Math.sin(t * 0.7) * 0.12);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r * 0.58, r * 0.24, 0, 0, Math.PI * 2);
+                ctx.setLineDash([r * 0.55, r * 0.18]);
+                ctx.lineDashOffset = -t * r * 1.2;
+                ctx.strokeStyle = hexToRgba(accent, 0.72);
+                ctx.lineWidth = r * 0.07;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.restore();
+                const core = ctx.createRadialGradient(cx, cy, r * 0.02, cx, cy, r * 0.3);
+                core.addColorStop(0, 'rgba(0, 0, 0, 0.96)');
+                core.addColorStop(0.62, hexToRgba(skin.deep, 0.92));
+                core.addColorStop(0.82, hexToRgba(accent2, 0.85));
+                core.addColorStop(1, hexToRgba(accent2, 0));
+                ctx.fillStyle = core;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 0.3 * (1 + 0.05 * Math.sin(t * 3.2)), 0, Math.PI * 2);
+                ctx.fill();
+                const shoot = (t * 0.42) % 1;
+                const sx = cx - r * 0.9 + shoot * r * 1.8;
+                const sy = cy - r * 0.75 + shoot * r * 0.9;
+                const trail = ctx.createLinearGradient(sx - r * 0.38, sy - r * 0.19, sx, sy);
+                trail.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                trail.addColorStop(1, hexToRgba(accent, 0.95));
+                ctx.strokeStyle = trail;
+                ctx.lineWidth = r * 0.055;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(sx - r * 0.38, sy - r * 0.19);
+                ctx.lineTo(sx, sy);
+                ctx.stroke();
+                traceStar4Path(sx, sy, r * 0.12, r * 0.035);
+                ctx.fillStyle = hexToRgba('#ffffff', 0.95);
+                ctx.fill();
+            }
             break;
         }
         case 'stars': {
+            const starPts = [];
             for (let i = 0; i < 11; i++) {
                 const angle = skinNoise(i * 4.3 + 0.9) * Math.PI * 2;
                 const dist = Math.sqrt(skinNoise(i * 7.9 + 2.2)) * r * 0.95;
-                const x = cx + Math.cos(angle) * dist;
-                const y = cy + Math.sin(angle) * dist;
-                const rad = r * (0.11 + 0.13 * skinNoise(i * 1.9 + 4));
-                const color = i % 3 === 0 ? accent2 : accent;
-                traceStar5Path(x, y, rad, rad * 0.44, -Math.PI / 2 + i);
-                ctx.fillStyle = hexToRgba(color, 0.85);
+                starPts.push({
+                    x: cx + Math.cos(angle) * dist,
+                    y: cy + Math.sin(angle) * dist,
+                    rad: r * (0.11 + 0.13 * skinNoise(i * 1.9 + 4)),
+                    color: i % 3 === 0 ? accent2 : accent,
+                    phase: i * 1.7
+                });
+            }
+            if (skin.animated) {
+                // Созвездие: тонкие линии между звёздами.
+                ctx.beginPath();
+                starPts.forEach((p, i) => { if (i === 0)
+                    ctx.moveTo(p.x, p.y);
+                else
+                    ctx.lineTo(p.x, p.y); });
+                ctx.strokeStyle = hexToRgba(accent, 0.26);
+                ctx.lineWidth = r * 0.025;
+                ctx.stroke();
+            }
+            starPts.forEach((p, i) => {
+                const twinkle = skin.animated ? 0.6 + 0.4 * Math.sin(t * 3 + p.phase) : 1;
+                const sizeK = skin.animated ? 0.78 + 0.34 * Math.abs(Math.sin(t * 2.4 + p.phase)) : 1;
+                traceStar5Path(p.x, p.y, p.rad * sizeK, p.rad * 0.44 * sizeK, -Math.PI / 2 + i + (skin.animated ? t * 0.35 : 0));
+                ctx.fillStyle = hexToRgba(p.color, skin.animated ? Math.max(0.35, 0.55 + 0.45 * twinkle) : 0.85);
+                ctx.fill();
+                if (skin.animated) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.rad * 0.26, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.55 + 0.4 * Math.abs(twinkle)})`;
+                    ctx.fill();
+                }
+            });
+            if (skin.animated) {
+                // Падающая звезда, пересекающая яблоко.
+                const prog = (t * 0.38) % 1;
+                const sx = cx - r * 0.85 + prog * r * 1.7;
+                const sy = cy - r * 0.6 + prog * r * 0.55;
+                const trail = ctx.createLinearGradient(sx - r * 0.45, sy - r * 0.15, sx, sy);
+                trail.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                trail.addColorStop(1, hexToRgba(accent, 0.95));
+                ctx.strokeStyle = trail;
+                ctx.lineWidth = r * 0.05;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(sx - r * 0.45, sy - r * 0.15);
+                ctx.lineTo(sx, sy);
+                ctx.stroke();
+                traceStar4Path(sx, sy, r * 0.13, r * 0.04);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
                 ctx.fill();
             }
             break;
@@ -2731,62 +3039,143 @@ function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
                 const angle = skinNoise(i * 3.7 + 0.4) * Math.PI * 2;
                 const dist = Math.sqrt(skinNoise(i * 5.1 + 2.6)) * r * 0.95;
                 const x = cx + Math.cos(angle) * dist;
-                const y = cy + Math.sin(angle) * dist;
-                const sz = r * (0.12 + 0.07 * skinNoise(i + 3));
+                const floatY = skin.animated ? Math.sin(t * 2.2 + i * 1.2) * r * 0.08 : 0;
+                const y = cy + Math.sin(angle) * dist + floatY;
+                const sz = r * (0.12 + 0.07 * skinNoise(i + 3)) * (skin.animated ? 0.82 + 0.22 * Math.sin(t * 3.2 + i * 1.3) : 1);
                 traceHeartPath(x, y, sz);
-                ctx.fillStyle = hexToRgba(i % 3 === 0 ? accent2 : accent, 0.75);
+                ctx.fillStyle = hexToRgba(i % 3 === 0 ? accent2 : accent, 0.78);
                 ctx.fill();
+                if (skin.animated) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+                    ctx.lineWidth = r * 0.026;
+                    ctx.stroke();
+                }
+            }
+            if (skin.animated) {
+                // Всплывающие сердца.
+                for (let k = 0; k < 3; k++) {
+                    const prog = ((t * 0.28 + k / 3) % 1 + 1) % 1;
+                    const x = cx + Math.sin(prog * 6.2 + k * 2.1) * r * 0.38;
+                    const y = cy + r * 0.92 - prog * r * 1.84;
+                    const sz = r * 0.14 * (0.65 + 0.35 * Math.sin(prog * Math.PI));
+                    traceHeartPath(x, y, sz);
+                    ctx.fillStyle = hexToRgba(k % 2 === 0 ? accent : accent2, Math.sin(prog * Math.PI) * 0.62);
+                    ctx.fill();
+                }
             }
             break;
         }
         case 'moon': {
+            if (skin.animated) {
+                const haloPulse = 0.75 + 0.25 * Math.sin(t * 2.2);
+                const halo = ctx.createRadialGradient(cx + r * 0.16, cy - r * 0.1, r * 0.08, cx + r * 0.16, cy - r * 0.1, r * 0.9);
+                halo.addColorStop(0, hexToRgba(accent, 0.42 * haloPulse));
+                halo.addColorStop(0.55, hexToRgba(skin.glow || accent2, 0.2 * haloPulse));
+                halo.addColorStop(1, hexToRgba(accent, 0));
+                ctx.fillStyle = halo;
+                ctx.fillRect(left, top, size, size);
+            }
             ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(skin.animated ? Math.sin(t * 0.8) * 0.16 : 0);
+            const moonBob = skin.animated ? Math.sin(t * 1.9) * r * 0.035 : 0;
+            if (skin.animated) {
+                ctx.shadowColor = hexToRgba(accent, 0.85);
+                ctx.shadowBlur = r * 0.28;
+            }
             ctx.beginPath();
-            ctx.arc(cx + r * 0.14, cy - r * 0.08, r * 0.56, 0, Math.PI * 2);
-            ctx.arc(cx + r * 0.4, cy - r * 0.22, r * 0.5, 0, Math.PI * 2);
-            ctx.fillStyle = hexToRgba(accent, 0.88);
+            ctx.arc(r * 0.14, -r * 0.08 + moonBob, r * 0.56, 0, Math.PI * 2);
+            ctx.arc(r * 0.4, -r * 0.22 + moonBob, r * 0.5, 0, Math.PI * 2);
+            ctx.fillStyle = hexToRgba(accent, 0.9);
             ctx.fill('evenodd');
             ctx.restore();
             for (let i = 0; i < 8; i++) {
-                const angle = skinNoise(i * 5.3 + 1.2) * Math.PI * 2;
-                const dist = Math.sqrt(skinNoise(i * 2.9 + 3.1)) * r * 0.9;
-                const x = cx + Math.cos(angle) * dist;
-                const y = cy + Math.sin(angle) * dist;
-                const twinkle = 0.65 + 0.35 * Math.sin(t * 2.4 + i);
-                traceStar4Path(x, y, r * 0.075, r * 0.024);
-                ctx.fillStyle = hexToRgba(accent2, Math.max(0.3, twinkle));
+                const baseAngle = skinNoise(i * 5.3 + 1.2) * Math.PI * 2;
+                const orbit = skin.animated ? baseAngle + t * (i % 2 === 0 ? 0.42 : -0.34) : baseAngle;
+                const dist = Math.sqrt(skinNoise(i * 2.9 + 3.1)) * r * (skin.animated ? 0.84 + 0.1 * Math.sin(t * 1.7 + i) : 0.9);
+                const x = cx + Math.cos(orbit) * dist;
+                const y = cy + Math.sin(orbit) * dist;
+                const twinkle = skin.animated ? Math.abs(Math.sin(t * 2.7 + i * 1.4)) : Math.max(0.3, 0.65 + 0.35 * Math.sin(t * 2.4 + i));
+                const starSize = r * (skin.animated ? 0.065 + 0.04 * twinkle : 0.075);
+                traceStar4Path(x, y, starSize, starSize * 0.32, skin.animated ? t * 0.7 + i : -Math.PI / 2);
+                ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent2 : accent, 0.45 + 0.5 * twinkle);
                 ctx.fill();
+                if (skin.animated) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, starSize * 0.28, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.fill();
+                }
             }
             break;
         }
         case 'lightning': {
+            const flick = skin.animated ? 0.62 + 0.38 * Math.pow(Math.abs(Math.sin(t * 7.3)), 0.6) : 1;
+            const jitter = skin.animated ? Math.sin(t * 23) * r * 0.04 : 0;
             ctx.save();
-            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.9);
-            ctx.shadowBlur = r * 0.35;
+            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.95);
+            ctx.shadowBlur = r * 0.38 * flick;
             const bolt = [
                 [0.2, -1.0], [-0.12, -0.3], [0.16, -0.24], [-0.1, 0.35], [0.12, 0.38], [-0.2, 1.0]
             ];
-            const boltPath = () => {
+            const boltPath = (points, ox = 0, oy = 0) => {
                 ctx.beginPath();
-                bolt.forEach(([bx, by], index) => {
-                    const x = cx + bx * r;
-                    const y = cy + by * r;
+                points.forEach(([bx, by], index) => {
+                    const x = cx + bx * r + ox;
+                    const y = cy + by * r + oy;
                     if (index === 0)
                         ctx.moveTo(x, y);
                     else
                         ctx.lineTo(x, y);
                 });
             };
-            boltPath();
-            ctx.strokeStyle = hexToRgba(accent, 0.95);
+            boltPath(bolt, jitter, 0);
+            ctx.strokeStyle = hexToRgba(accent, 0.95 * flick);
             ctx.lineWidth = r * 0.17;
             ctx.stroke();
+            if (skin.animated) {
+                // Ветвящиеся молнии, вспыхивающие в такт грому.
+                const branches = [
+                    [[0.16, -0.24], [0.5, -0.12], [0.38, 0.12], [0.64, 0.28]],
+                    [[-0.1, 0.35], [-0.48, 0.42], [-0.34, 0.64], [-0.6, 0.8]],
+                    [[-0.12, -0.3], [-0.48, -0.42], [-0.32, -0.6]]
+                ];
+                branches.forEach((branch, idx) => {
+                    const bp = 0.3 + 0.7 * Math.pow(Math.abs(Math.sin(t * 5.6 + idx * 2.2)), 2);
+                    ctx.beginPath();
+                    branch.forEach(([bx, by], i) => {
+                        const jx = Math.sin(t * 19 + idx * 3 + i) * r * 0.025;
+                        const x = cx + bx * r + jx;
+                        const y = cy + by * r;
+                        if (i === 0)
+                            ctx.moveTo(x, y);
+                        else
+                            ctx.lineTo(x, y);
+                    });
+                    ctx.strokeStyle = hexToRgba(idx % 2 === 0 ? accent : accent2, 0.85 * bp * flick);
+                    ctx.lineWidth = r * 0.065;
+                    ctx.stroke();
+                });
+            }
             ctx.shadowBlur = 0;
-            boltPath();
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            boltPath(bolt, jitter, 0);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.72 + 0.24 * flick})`;
             ctx.lineWidth = r * 0.055;
             ctx.stroke();
             ctx.restore();
+            if (skin.animated) {
+                for (let i = 0; i < 5; i++) {
+                    const angle = i * 1.31 + t * 0.6;
+                    const dist = r * (0.66 + 0.16 * Math.sin(t * 3 + i * 2));
+                    const sx = cx + Math.cos(angle) * dist;
+                    const sy = cy + Math.sin(angle) * dist;
+                    const twinkle = 0.5 + 0.5 * Math.abs(Math.sin(t * 8 + i * 1.8));
+                    const rad = r * (0.06 + 0.055 * twinkle);
+                    traceStar4Path(sx, sy, rad, rad * 0.32);
+                    ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.5 + 0.5 * twinkle);
+                    ctx.fill();
+                }
+            }
             break;
         }
         case 'pixel': {
@@ -2811,23 +3200,50 @@ function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
                 [[0.05, 0.05], [0.75, 0.2], [0.3, 0.8]],
                 [[-0.25, -0.1], [0.2, -0.2], [0.0, 0.32]]
             ];
+            const animated = !!skin.animated;
             facets.forEach((facet, index) => {
+                const shimmer = animated ? 0.5 + 0.5 * Math.sin(t * 3.2 + index * 1.35) : 0.5;
                 ctx.beginPath();
                 facet.forEach(([fx, fy], i) => {
-                    const x = cx + fx * r;
-                    const y = cy + fy * r;
+                    const scale = animated ? 1 + 0.04 * Math.sin(t * 2.2 + index) : 1;
+                    const x = cx + fx * r * scale;
+                    const y = cy + fy * r * scale;
                     if (i === 0)
                         ctx.moveTo(x, y);
                     else
                         ctx.lineTo(x, y);
                 });
                 ctx.closePath();
-                ctx.fillStyle = hexToRgba(index % 2 === 0 ? '#ffffff' : accent, 0.22);
+                ctx.fillStyle = hexToRgba(index % 2 === 0 ? '#ffffff' : accent, 0.15 + 0.3 * shimmer);
                 ctx.fill();
-                ctx.strokeStyle = hexToRgba(accent2, 0.8);
-                ctx.lineWidth = r * 0.035;
+                ctx.strokeStyle = hexToRgba(accent2, animated ? 0.6 + 0.4 * shimmer : 0.8);
+                ctx.lineWidth = r * (animated ? 0.03 + 0.02 * shimmer : 0.035);
                 ctx.stroke();
+                if (animated) {
+                    const inner = facet[2];
+                    const gx = cx + inner[0] * r;
+                    const gy = cy + inner[1] * r;
+                    traceStar4Path(gx, gy, r * 0.07 * (0.6 + 0.7 * shimmer), r * 0.02 * (0.6 + 0.7 * shimmer));
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.35 + 0.55 * shimmer})`;
+                    ctx.fill();
+                }
             });
+            if (animated) {
+                // Парящие снежинки и морозное сияние.
+                const core = ctx.createRadialGradient(cx, cy, r * 0.02, cx, cy, r * 0.7);
+                core.addColorStop(0, `rgba(255, 255, 255, ${0.18 + 0.12 * Math.sin(t * 2.6)})`);
+                core.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = core;
+                ctx.fillRect(left, top, size, size);
+                for (let i = 0; i < 4; i++) {
+                    const angle = t * (i % 2 === 0 ? 0.6 : -0.45) + i * Math.PI / 2 + 0.4;
+                    const dist = r * (0.56 + 0.08 * Math.sin(t * 2 + i));
+                    const fx = cx + Math.cos(angle) * dist;
+                    const fy = cy + Math.sin(angle) * dist;
+                    const sizeK = r * (0.13 + 0.035 * Math.sin(t * 3 + i * 1.7));
+                    drawSnowflake(fx, fy, sizeK, i % 2 === 0 ? '#ffffff' : accent, 0.85, t * 0.9 + i);
+                }
+            }
             break;
         }
         case 'neon': {
@@ -2857,90 +3273,271 @@ function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
             break;
         }
         case 'flame': {
-            const flick = skin.animated ? t * 6 : 0;
-            for (let layer = 0; layer < 2; layer++) {
-                const color = layer === 0 ? accent2 : accent;
-                for (let i = 0; i < 3; i++) {
-                    const bx = cx + (i - 1) * r * 0.42;
+            const flick = skin.animated ? t * 6.4 : 0;
+            const legendary = isLegendary(skin);
+            const animated = !!skin.animated;
+            if (animated) {
+                const heat = ctx.createRadialGradient(cx, cy + r * 0.85, r * 0.05, cx, cy + r * 0.85, r * 0.8);
+                heat.addColorStop(0, hexToRgba(accent, 0.3));
+                heat.addColorStop(1, hexToRgba(accent, 0));
+                ctx.fillStyle = heat;
+                ctx.fillRect(left, top, size, size);
+            }
+            const flameCount = legendary ? 5 : (animated ? 4 : 3);
+            const layers = animated ? 3 : 2;
+            const layerColors = [accent2, accent, '#fff7cc'];
+            const layerAlphas = [0.44, 0.6, 0.72];
+            for (let layer = 0; layer < layers; layer++) {
+                const color = layerColors[layer];
+                const widthScale = animated ? 1 - layer * 0.27 : 1;
+                const heightScale = animated ? 1 - layer * 0.15 : 1;
+                for (let i = 0; i < flameCount; i++) {
+                    const edge = Math.abs(i - (flameCount - 1) / 2);
+                    const bx = cx + (i - (flameCount - 1) / 2) * r * (legendary ? 0.36 : 0.4);
                     const baseY = cy + r * 0.9;
-                    const h = r * (1.15 + 0.25 * Math.sin(flick + i * 2.1));
-                    const sway = Math.sin(flick * 0.8 + i * 1.7) * r * 0.16;
+                    const h = r * (1.16 + 0.26 * Math.sin(flick + i * 2.1) - edge * 0.07) * heightScale;
+                    const sway = Math.sin(flick * 0.8 + i * 1.7 + layer * 0.5) * r * (0.16 + layer * 0.02);
+                    const bw = r * 0.3 * widthScale;
                     ctx.beginPath();
-                    ctx.moveTo(bx - r * 0.3, baseY);
-                    ctx.bezierCurveTo(bx - r * 0.42, baseY - h * 0.45, bx - r * 0.1 + sway, baseY - h * 0.7, bx + sway * 0.6, baseY - h);
-                    ctx.bezierCurveTo(bx + r * 0.22 + sway, baseY - h * 0.65, bx + r * 0.42, baseY - h * 0.4, bx + r * 0.3, baseY);
+                    ctx.moveTo(bx - bw, baseY);
+                    ctx.bezierCurveTo(bx - bw * 1.4, baseY - h * 0.45, bx - bw * 0.34 + sway, baseY - h * 0.7, bx + sway * 0.6, baseY - h);
+                    ctx.bezierCurveTo(bx + bw * 0.74 + sway, baseY - h * 0.65, bx + bw * 1.4, baseY - h * 0.4, bx + bw, baseY);
                     ctx.closePath();
-                    ctx.fillStyle = hexToRgba(color, layer === 0 ? 0.45 : 0.62);
+                    ctx.fillStyle = hexToRgba(color, layerAlphas[layer] * (animated ? 1 : 1));
+                    ctx.fill();
+                }
+            }
+            if (legendary) {
+                // Огненные крылья Феникса.
+                for (const sgn of [-1, 1]) {
+                    const flap = Math.sin(flick * 0.85 + sgn) * r * 0.12;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + sgn * r * 0.55, cy + r * 0.38);
+                    ctx.quadraticCurveTo(cx + sgn * r * 1.25, cy - r * 0.05 + flap, cx + sgn * r * 1.05, cy - r * 0.85 + flap);
+                    ctx.quadraticCurveTo(cx + sgn * r * 0.8, cy - r * 0.42, cx + sgn * r * 0.5, cy + r * 0.08);
+                    ctx.closePath();
+                    ctx.fillStyle = hexToRgba(accent2, 0.42);
+                    ctx.fill();
+                    ctx.strokeStyle = hexToRgba(accent, 0.7);
+                    ctx.lineWidth = r * 0.05;
+                    ctx.stroke();
+                }
+            }
+            if (animated) {
+                // Взлетающие искры-угольки.
+                const embers = legendary ? 10 : 6;
+                for (let i = 0; i < embers; i++) {
+                    const prog = ((t * (0.5 + (i % 3) * 0.13) + i * 0.37) % 1 + 1) % 1;
+                    const ex = cx + (skinNoise(i * 3.7 + 1) - 0.5) * r * 1.5 + Math.sin(t * 3 + i * 2) * r * 0.1;
+                    const ey = cy + r * 0.86 - prog * r * 2.05;
+                    const alpha = Math.sin(prog * Math.PI) * 0.9;
+                    const sz = r * (0.05 + 0.035 * skinNoise(i + 2)) * (1 - prog * 0.35);
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, sz, 0, Math.PI * 2);
+                    ctx.fillStyle = hexToRgba(i % 3 === 0 ? '#fff7cc' : accent, alpha);
                     ctx.fill();
                 }
             }
             break;
         }
         case 'volcano': {
-            ctx.fillStyle = hexToRgba(skin.deep, 0.42);
+            const animated = !!skin.animated;
+            ctx.fillStyle = hexToRgba(skin.deep, 0.42 + (animated ? 0.08 * Math.sin(t * 2.4) : 0));
             ctx.fillRect(left, top, size, size);
             ctx.save();
-            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.9);
-            ctx.shadowBlur = r * 0.3;
+            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.92);
+            ctx.shadowBlur = r * (animated ? 0.3 + 0.12 * Math.sin(t * 4.2) : 0.3);
             for (let i = 0; i < 3; i++) {
-                ctx.beginPath();
+                const pulse = animated ? 0.62 + 0.38 * Math.sin(t * 4.2 + i * 1.9) : 1;
+                const jag = animated ? Math.sin(t * 9 + i * 3) * r * 0.035 : 0;
                 const ox = cx + (i - 1) * r * 0.46;
-                ctx.moveTo(ox, top);
-                ctx.lineTo(ox + r * 0.2, cy - r * 0.35);
-                ctx.lineTo(ox - r * 0.14, cy - r * 0.05);
-                ctx.lineTo(ox + r * 0.18, cy + r * 0.35);
-                ctx.lineTo(ox - r * 0.05, cy + pad);
-                ctx.strokeStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.9);
-                ctx.lineWidth = r * 0.085;
+                ctx.beginPath();
+                ctx.moveTo(ox + jag, top);
+                ctx.lineTo(ox + r * 0.2 - jag, cy - r * 0.35);
+                ctx.lineTo(ox - r * 0.14 + jag, cy - r * 0.05);
+                ctx.lineTo(ox + r * 0.18 - jag, cy + r * 0.35);
+                ctx.lineTo(ox - r * 0.05 + jag, cy + pad);
+                ctx.strokeStyle = hexToRgba(i % 2 === 0 ? accent : accent2, animated ? 0.5 + 0.45 * pulse : 0.9);
+                ctx.lineWidth = r * (animated ? 0.06 + 0.045 * pulse : 0.085);
                 ctx.stroke();
+                if (animated) {
+                    ctx.shadowBlur = 0;
+                    ctx.beginPath();
+                    ctx.moveTo(ox + jag, top);
+                    ctx.lineTo(ox + r * 0.2 - jag, cy - r * 0.35);
+                    ctx.lineTo(ox - r * 0.14 + jag, cy - r * 0.05);
+                    ctx.lineTo(ox + r * 0.18 - jag, cy + r * 0.35);
+                    ctx.lineTo(ox - r * 0.05 + jag, cy + pad);
+                    ctx.strokeStyle = `rgba(255, 249, 214, ${0.35 + 0.55 * pulse})`;
+                    ctx.lineWidth = r * 0.028;
+                    ctx.stroke();
+                    ctx.shadowBlur = r * (0.3 + 0.12 * Math.sin(t * 4.2));
+                }
             }
             ctx.restore();
             for (let i = 0; i < 5; i++) {
                 const x = cx + (skinNoise(i * 3.3 + 1) - 0.5) * r * 1.4;
                 const y = cy + (skinNoise(i * 4.7 + 2) - 0.5) * r * 1.2;
+                const pool = animated ? 0.7 + 0.3 * Math.sin(t * 3.6 + i * 1.3) : 1;
                 ctx.beginPath();
-                ctx.arc(x, y, r * 0.08, 0, Math.PI * 2);
-                ctx.fillStyle = hexToRgba(accent, 0.85);
+                ctx.arc(x, y, r * 0.14 * pool, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(accent2, 0.16 * pool);
                 ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x, y, r * (0.06 + 0.02 * pool), 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(accent, 0.7 + 0.25 * pool);
+                ctx.fill();
+            }
+            if (animated) {
+                // Фейерверк вулканических искр.
+                for (let k = 0; k < 8; k++) {
+                    const prog = ((t * (0.55 + (k % 3) * 0.14) + k * 0.31) % 1 + 1) % 1;
+                    const sx = cx + (skinNoise(k * 5.1 + 2) - 0.5) * r * 1.15 + Math.sin(t * 4 + k) * r * 0.1;
+                    const sy = cy + r * 0.95 - prog * r * 1.95;
+                    const alpha = Math.sin(prog * Math.PI) * 0.95;
+                    const sz = r * (0.075 + 0.02 * skinNoise(k + 5)) * (1 - prog * 0.35);
+                    if (k % 2 === 0) {
+                        traceStar4Path(sx, sy, sz, sz * 0.34, t * 2 + k);
+                        ctx.fillStyle = hexToRgba(k % 3 === 0 ? accent2 : accent, alpha);
+                        ctx.fill();
+                    }
+                    else {
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, sz * 0.55, 0, Math.PI * 2);
+                        ctx.fillStyle = hexToRgba(accent, alpha);
+                        ctx.fill();
+                    }
+                }
             }
             break;
         }
         case 'holo': {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            const animated = !!skin.animated;
+            ctx.fillStyle = animated ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.16)';
             ctx.fillRect(left, top, size, size);
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate(-0.55);
-            for (let i = -5; i <= 5; i++) {
-                const hue = (i * 46 + t * 62) % 360;
+            ctx.rotate(-0.55 + (animated ? Math.sin(t * 0.8) * 0.22 : 0));
+            for (let i = -6; i <= 6; i++) {
+                const hue = (((i * 44 + (animated ? t * 115 : t * 62)) % 360) + 360) % 360;
                 const shift = Math.sin(t * 1.8 + i * 0.9) * r * 0.14;
-                ctx.fillStyle = `hsla(${(hue + 360) % 360}, 95%, 72%, 0.32)`;
-                ctx.fillRect(i * r * 0.42 + shift, -pad * 1.4, r * 0.42, pad * 2.8);
+                const bandW = r * (animated ? 0.34 : 0.42);
+                ctx.fillStyle = `hsla(${hue}, 95%, 72%, ${animated ? 0.28 + 0.09 * Math.sin(t * 3 + i) : 0.32})`;
+                ctx.fillRect(i * r * 0.42 + shift, -pad * 1.4, bandW, pad * 2.8);
+                if (animated) {
+                    ctx.fillStyle = `hsla(${(hue + 50) % 360}, 100%, 90%, ${0.2 + 0.18 * Math.sin(t * 4 + i * 1.3)})`;
+                    ctx.fillRect(i * r * 0.42 + shift + bandW * 0.4, -pad * 1.4, r * 0.055, pad * 2.8);
+                }
             }
             ctx.restore();
+            if (animated) {
+                // Голографические грани и бегущая сканирующая полоса.
+                const shards = [
+                    [[-0.8, -0.55], [-0.2, -0.86], [-0.36, -0.2]],
+                    [[-0.1, -0.78], [0.68, -0.48], [0.14, -0.18]],
+                    [[-0.72, 0.08], [-0.14, -0.08], [-0.42, 0.62]],
+                    [[0.0, 0.04], [0.74, 0.02], [0.34, 0.72]],
+                    [[-0.4, 0.62], [0.18, 0.42], [0.0, 0.92]]
+                ];
+                shards.forEach((shard, index) => {
+                    const pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + index * 1.4);
+                    ctx.beginPath();
+                    shard.forEach(([sx, sy], i) => {
+                        const x = cx + sx * r;
+                        const y = cy + sy * r;
+                        if (i === 0)
+                            ctx.moveTo(x, y);
+                        else
+                            ctx.lineTo(x, y);
+                    });
+                    ctx.closePath();
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.08 + 0.2 * pulse})`;
+                    ctx.fill();
+                    ctx.strokeStyle = `hsla(${(t * 100 + index * 70) % 360}, 100%, 84%, ${0.35 + 0.45 * pulse})`;
+                    ctx.lineWidth = r * 0.03;
+                    ctx.stroke();
+                });
+                const scanY = top + ((t * 0.36) % 1) * size;
+                const scan = ctx.createLinearGradient(0, scanY - r * 0.12, 0, scanY + r * 0.12);
+                scan.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                scan.addColorStop(0.5, hexToRgba(accent2, 0.48));
+                scan.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = scan;
+                ctx.fillRect(left, scanY - r * 0.12, size, r * 0.24);
+                for (let i = 0; i < 6; i++) {
+                    const sx = cx + (skinNoise(i * 4.1 + 1.3) - 0.5) * r * 1.45;
+                    const sy = cy + (skinNoise(i * 6.7 + 2.2) - 0.5) * r * 1.35;
+                    const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(t * 3.5 + i * 1.7));
+                    traceStar4Path(sx, sy, r * 0.085 * (0.6 + 0.6 * twinkle), r * 0.026 * (0.6 + 0.6 * twinkle), t + i);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.35 + 0.6 * twinkle})`;
+                    ctx.fill();
+                }
+            }
             break;
         }
         case 'aurora': {
-            ctx.fillStyle = hexToRgba(skin.deep, 0.35);
+            const animated = !!skin.animated;
+            ctx.fillStyle = hexToRgba(skin.deep, animated ? 0.46 : 0.35);
             ctx.fillRect(left, top, size, size);
-            for (let band = 0; band < 3; band++) {
-                const yOffset = cy - r * 0.45 + band * r * 0.45;
+            const bands = animated ? 5 : 3;
+            const palette = [accent, accent2, skin.light, accent, accent2];
+            for (let band = 0; band < bands; band++) {
+                const yOffset = cy - r * (animated ? 0.52 : 0.45) + band * r * (animated ? 0.26 : 0.45);
                 const grad = ctx.createLinearGradient(left, top, left + size, top + size);
-                grad.addColorStop(0, hexToRgba(accent, 0.42));
-                grad.addColorStop(0.5, hexToRgba(accent2, 0.38));
+                grad.addColorStop(0, hexToRgba(palette[band % palette.length], animated ? 0.5 : 0.42));
+                grad.addColorStop(0.5, hexToRgba(palette[(band + 1) % palette.length], animated ? 0.46 : 0.38));
                 grad.addColorStop(1, hexToRgba(skin.light, 0.25));
-                ctx.beginPath();
-                for (let i = 0; i <= 20; i++) {
-                    const x = left + size * i / 20;
-                    const y = yOffset + Math.sin(i * 0.55 + t * 1.4 + band * 1.3) * r * 0.22;
-                    if (i === 0)
-                        ctx.moveTo(x, y);
-                    else
-                        ctx.lineTo(x, y);
+                const wavePath = () => {
+                    ctx.beginPath();
+                    for (let i = 0; i <= 24; i++) {
+                        const x = left + size * i / 24;
+                        const y = yOffset
+                            + Math.sin(i * 0.55 + t * (animated ? 1.8 : 1.4) + band * 1.25) * r * (animated ? 0.18 : 0.22)
+                            + (animated ? Math.sin(i * 1.1 - t * 2.3 + band * 0.7) * r * 0.07 : 0);
+                        if (i === 0)
+                            ctx.moveTo(x, y);
+                        else
+                            ctx.lineTo(x, y);
+                    }
+                };
+                ctx.save();
+                if (animated) {
+                    ctx.shadowColor = hexToRgba(skin.glow || accent, 0.85);
+                    ctx.shadowBlur = r * 0.2;
                 }
+                wavePath();
                 ctx.strokeStyle = grad;
-                ctx.lineWidth = r * 0.28;
+                ctx.lineWidth = r * (animated ? 0.17 + 0.035 * Math.sin(t * 2 + band) : 0.28);
                 ctx.stroke();
+                if (animated) {
+                    ctx.shadowBlur = 0;
+                    wavePath();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+                    ctx.lineWidth = r * 0.035;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+            if (animated) {
+                // Звёздная пыль и всплывающие снежинки-искры.
+                for (let i = 0; i < 14; i++) {
+                    const prog = ((t * (0.16 + (i % 4) * 0.035) + i * 0.173) % 1 + 1) % 1;
+                    const sx = left + skinNoise(i * 3.1 + 0.7) * size;
+                    const sy = top + size - prog * size;
+                    const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(t * 3 + i * 1.5));
+                    const rad = r * (0.04 + 0.035 * twinkle);
+                    if (i % 3 === 0) {
+                        traceStar4Path(sx, sy, rad * 1.3, rad * 0.4, t * 0.8 + i);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${0.35 + 0.55 * twinkle})`;
+                        ctx.fill();
+                    }
+                    else {
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, rad * 0.45, 0, Math.PI * 2);
+                        ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.35 + 0.55 * twinkle);
+                        ctx.fill();
+                    }
+                }
             }
             break;
         }
@@ -2948,6 +3545,101 @@ function drawApplePattern(skin, cx, cy, r, t, accent, accent2) {
             break;
     }
     ctx.restore();
+}
+// Анимированные эффекты редких и легендарных яблок
+function drawApplePrestigeAura(skin, cx, cy, r, t, accent, accent2) {
+    const legendary = isLegendary(skin);
+    const rayCount = legendary ? 8 : 4;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(t * (legendary ? 0.45 : 0.3));
+    ctx.lineCap = 'round';
+    for (let i = 0; i < rayCount; i++) {
+        const angle = i * Math.PI * 2 / rayCount;
+        const pulse = 0.72 + 0.28 * Math.sin(t * 3.1 + i * 1.4);
+        const start = r * 1.08;
+        const end = r * (legendary ? 1.5 + (i % 2) * 0.1 : 1.34) * pulse;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle) * start, Math.sin(angle) * start);
+        ctx.lineTo(Math.cos(angle) * end, Math.sin(angle) * end);
+        ctx.strokeStyle = hexToRgba(i % 2 === 0 ? accent : accent2, legendary ? 0.55 : 0.38);
+        ctx.lineWidth = r * (legendary ? (i % 2 === 0 ? 0.09 : 0.055) : 0.05);
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+function drawAppleSheen(skin, cx, cy, r, t, accent) {
+    const legendary = isLegendary(skin);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.55);
+    const bands = legendary ? 2 : 1;
+    for (let b = 0; b < bands; b++) {
+        const phase = ((t * (legendary ? 0.42 : 0.32) + b * 0.5) % 1 + 1) % 1;
+        const x = -r * 1.5 + phase * r * 3;
+        const grad = ctx.createLinearGradient(x - r * 0.34, 0, x + r * 0.34, 0);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        grad.addColorStop(0.5, hexToRgba(accent, legendary ? 0.52 : 0.4));
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x - r * 0.34, -r * 1.5, r * 0.68, r * 3);
+    }
+    ctx.restore();
+}
+function drawApplePrestigeFx(skin, cx, cy, r, t, accent, accent2) {
+    const legendary = isLegendary(skin);
+    const glow = skin.glow || accent2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Вращающиеся пунктирные кольца-ореолы
+    const rings = legendary
+        ? [[1.29, 1.0, 0.62, 0.13], [1.44, -0.7, 0.44, 0.09]]
+        : [[1.29, 0.85, 0.5, 0.11]];
+    rings.forEach(([radiusK, speed, alpha, dashK], index) => {
+        ctx.save();
+        ctx.rotate(t * speed);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * radiusK, 0, Math.PI * 2);
+        ctx.setLineDash([r * dashK * 2.5, r * dashK * 1.6]);
+        ctx.lineDashOffset = (index % 2 === 0 ? 1 : -1) * t * r * 0.9;
+        ctx.strokeStyle = hexToRgba(index === 0 ? accent : glow, alpha);
+        ctx.lineWidth = Math.max(1, r * (index === 0 ? 0.045 : 0.035));
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+    });
+    // Орбитальные искры вокруг яблока
+    const count = legendary ? 6 : 4;
+    for (let i = 0; i < count; i++) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        const angle = t * (legendary ? 0.95 : 0.8) * dir + i * Math.PI * 2 / count;
+        const orbit = r * (legendary ? (i % 2 === 0 ? 1.3 : 1.44) : 1.29);
+        const x = Math.cos(angle) * orbit;
+        const y = Math.sin(angle) * orbit * 0.94;
+        const twinkle = 0.55 + 0.45 * Math.abs(Math.sin(t * 3.1 + i * 1.9));
+        const rad = r * (legendary ? (i % 3 === 0 ? 0.115 : 0.078) : 0.068) * (0.72 + 0.42 * twinkle);
+        ctx.beginPath();
+        ctx.arc(x, y, rad * 0.42, 0, Math.PI * 2);
+        ctx.fillStyle = hexToRgba(glow, 0.3 * twinkle);
+        ctx.fill();
+        traceStar4Path(x, y, rad, rad * 0.32);
+        ctx.fillStyle = hexToRgba(i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? accent : accent2), 0.55 + 0.45 * twinkle);
+        ctx.fill();
+    }
+    ctx.restore();
+    // У легендарных над яблоком парит маленькая сияющая корона из искр
+    if (legendary) {
+        const crownY = cy - r * 1.22 + Math.sin(t * 2.2) * r * 0.05;
+        const crownAlpha = 0.6 + 0.4 * Math.sin(t * 3.4);
+        for (let i = -1; i <= 1; i++) {
+            const sx = cx + i * r * 0.22;
+            const sy = crownY - (i === 0 ? r * 0.14 : 0);
+            const rad = r * (i === 0 ? 0.1 : 0.07) * (0.8 + 0.3 * crownAlpha);
+            traceStar4Path(sx, sy, rad, rad * 0.32);
+            ctx.fillStyle = hexToRgba(i === 0 ? '#ffffff' : accent, 0.55 + 0.45 * crownAlpha);
+            ctx.fill();
+        }
+    }
 }
 // Реалистичное яблоко с поддержкой скинов
 function drawAppleAt(apple, now = performance.now(), skin = getAppleSkin()) {
@@ -2981,6 +3673,9 @@ function drawAppleAt(apple, now = performance.now(), skin = getAppleSkin()) {
         ctx.fill();
         ctx.restore();
     }
+    // Лучи и ореол редких и легендарных скинов
+    if (isRareOrLegendary(skin))
+        drawApplePrestigeAura(skin, cx, cy, r, t, accent, accent2);
     // Мягкая тень под яблоком
     ctx.save();
     ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
@@ -3019,6 +3714,9 @@ function drawAppleAt(apple, now = performance.now(), skin = getAppleSkin()) {
     ctx.fillRect(cx - r * 1.3, cy - r * 1.2, r * 2.6, r * 2.6);
     // Узор скина
     drawApplePattern(skin, cx, cy, r, t, accent, accent2);
+    // Бегущий блик по поверхности у редких и легендарных
+    if (isRareOrLegendary(skin))
+        drawAppleSheen(skin, cx, cy, r, t, accent);
     // Основной глянцевый блик
     const gloss = ctx.createRadialGradient(cx - r * 0.42, cy - r * 0.42, r * 0.02, cx - r * 0.42, cy - r * 0.42, r * 0.45);
     gloss.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
@@ -3091,6 +3789,9 @@ function drawAppleAt(apple, now = performance.now(), skin = getAppleSkin()) {
     ctx.quadraticCurveTo(leafLen * 0.5, -leafW * 0.1, leafLen * 0.88, -leafW * 0.06);
     ctx.stroke();
     ctx.restore();
+    // Анимированные кольца и орбитальные искры редких и легендарных
+    if (isRareOrLegendary(skin))
+        drawApplePrestigeFx(skin, cx, cy, r, t, accent, accent2);
     // Искры вокруг яблока
     if (skin.sparkle) {
         const sparks = [
@@ -3249,16 +3950,10 @@ function traceBodyPath(pts) {
     const last = pts[pts.length - 1];
     ctx.lineTo(last.x, last.y);
 }
-function drawSnakePattern(skin, pts, thickness, dir, t) {
-    const pattern = skin.pattern;
-    if (!pattern || pattern === 'classic' || !pts.length)
-        return;
-    const accent = skin.accent;
-    const accent2 = skin.accent2 || accent;
-    const cell = renderCell;
+function buildSnakeFrames(pts, dir) {
     const n = pts.length;
     const fallback = DIR_VECTORS[dir] || [1, 0];
-    const frames = pts.map((p, i) => {
+    return pts.map((p, i) => {
         const a = pts[Math.max(0, i - 1)];
         const b = pts[Math.min(n - 1, i + 1)];
         let tx = b.x - a.x;
@@ -3274,25 +3969,72 @@ function drawSnakePattern(skin, pts, thickness, dir, t) {
         }
         return { x: p.x, y: p.y, tx, ty, nx: -ty, ny: tx, ang: Math.atan2(ty, tx) };
     });
-    const at = (f, along, side) => ({
+}
+function snakeAt(f, along, side) {
+    return {
         x: f.x + f.tx * along + f.nx * side,
         y: f.y + f.ty * along + f.ny * side
-    });
+    };
+}
+function drawSnakePattern(skin, pts, thickness, dir, t) {
+    const pattern = skin.pattern;
+    if (!pattern || pattern === 'classic' || !pts.length)
+        return;
+    const accent = skin.accent;
+    const accent2 = skin.accent2 || accent;
+    const cell = renderCell;
+    const n = pts.length;
+    const frames = buildSnakeFrames(pts, dir);
+    const at = snakeAt;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    // Обычные скины выглядят проще: узор полупрозрачный и без свечения.
+    if (skin.rarity === 'common')
+        ctx.globalAlpha = 0.62;
     switch (pattern) {
         case 'scales': {
-            ctx.lineWidth = Math.max(1, cell * 0.035);
+            const animated = !!skin.animated;
+            ctx.lineWidth = Math.max(1, cell * (animated ? 0.032 : 0.035));
             for (let i = 0; i < n; i++) {
                 const f = frames[i];
                 for (const sgn of [-1, 1]) {
+                    const shimmer = animated ? 0.5 + 0.5 * Math.sin(t * 3.4 + i * 1.15 + sgn * 0.9) : 0.5;
                     const p = at(f, (i % 2 === 0 ? -0.08 : 0.08) * cell, sgn * cell * 0.13);
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, cell * 0.155, f.ang + 0.1, f.ang + Math.PI - 0.1);
-                    ctx.strokeStyle = hexToRgba(sgn > 0 && skin.accent2 ? accent2 : accent, 0.6);
+                    ctx.arc(p.x, p.y, cell * (animated ? 0.15 + 0.02 * shimmer : 0.155), f.ang + 0.1, f.ang + Math.PI - 0.1);
+                    if (animated) {
+                        ctx.fillStyle = hexToRgba(sgn > 0 && skin.accent2 ? accent2 : accent, 0.08 + 0.26 * shimmer);
+                        ctx.fill();
+                    }
+                    ctx.strokeStyle = hexToRgba(sgn > 0 && skin.accent2 ? accent2 : accent, animated ? 0.38 + 0.52 * shimmer : 0.6);
                     ctx.stroke();
+                    if (animated && (i + (sgn > 0 ? 1 : 0)) % 3 === 0) {
+                        const gx = p.x + f.nx * sgn * cell * 0.06;
+                        const gy = p.y + f.ny * sgn * cell * 0.06;
+                        traceStar4Path(gx, gy, cell * 0.065 * (0.5 + 0.8 * shimmer), cell * 0.02 * (0.5 + 0.8 * shimmer), t * 0.6 + i);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${0.35 + 0.6 * shimmer})`;
+                        ctx.fill();
+                    }
                 }
+            }
+            if (animated) {
+                // Бегущий золотой блик вдоль тела.
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < n - 1; i++) {
+                    const mx = (pts[i].x + pts[i + 1].x) / 2;
+                    const my = (pts[i].y + pts[i + 1].y) / 2;
+                    ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+                }
+                ctx.lineTo(pts[n - 1].x, pts[n - 1].y);
+                ctx.setLineDash([cell * 0.55, cell * 2.2]);
+                ctx.lineDashOffset = -t * cell * 2.4;
+                ctx.strokeStyle = hexToRgba('#fffde7', 0.72);
+                ctx.lineWidth = thickness * 0.08;
+                ctx.stroke();
+                ctx.restore();
             }
             break;
         }
@@ -3495,42 +4237,63 @@ function drawSnakePattern(skin, pts, thickness, dir, t) {
             break;
         }
         case 'crystal': {
+            const animated = !!skin.animated;
             for (let i = 0; i < n; i++) {
                 const f = frames[i];
-                const p0 = at(f, cell * 0.3, 0);
-                const p1 = at(f, cell * 0.02, -cell * 0.22);
-                const p2 = at(f, -cell * 0.28, 0);
-                const p3 = at(f, cell * 0.02, cell * 0.22);
+                const shimmer = animated ? 0.5 + 0.5 * Math.sin(t * 3.4 + i * 1.25) : 0.5;
+                const grow = animated ? 1 + 0.07 * Math.sin(t * 2.5 + i * 0.9) : 1;
+                const p0 = at(f, cell * 0.3 * grow, 0);
+                const p1 = at(f, cell * 0.02, -cell * 0.22 * grow);
+                const p2 = at(f, -cell * 0.28 * grow, 0);
+                const p3 = at(f, cell * 0.02, cell * 0.22 * grow);
                 ctx.beginPath();
                 ctx.moveTo(p0.x, p0.y);
                 ctx.lineTo(p1.x, p1.y);
                 ctx.lineTo(p2.x, p2.y);
                 ctx.lineTo(p3.x, p3.y);
                 ctx.closePath();
-                ctx.fillStyle = hexToRgba(accent, 0.3);
+                ctx.fillStyle = hexToRgba(accent, animated ? 0.18 + 0.3 * shimmer : 0.3);
                 ctx.fill();
-                ctx.strokeStyle = hexToRgba(accent2, 0.8);
-                ctx.lineWidth = cell * 0.03;
+                ctx.strokeStyle = hexToRgba(accent2, animated ? 0.55 + 0.4 * shimmer : 0.8);
+                ctx.lineWidth = cell * (animated ? 0.024 + 0.014 * shimmer : 0.03);
                 ctx.stroke();
                 ctx.beginPath();
                 ctx.moveTo(p1.x, p1.y);
                 ctx.lineTo(p3.x, p3.y);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                ctx.strokeStyle = `rgba(255, 255, 255, ${animated ? 0.25 + 0.5 * shimmer : 0.4})`;
                 ctx.lineWidth = cell * 0.02;
                 ctx.stroke();
+                if (animated && i % 2 === 0) {
+                    const g = at(f, cell * 0.02, 0);
+                    const rad = cell * 0.11 * (0.5 + 0.9 * shimmer);
+                    traceStar4Path(g.x, g.y, rad, rad * 0.3, t * 0.8 + i);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.3 + 0.65 * shimmer})`;
+                    ctx.fill();
+                }
+            }
+            if (animated) {
+                // Морозные кристаллики-искры, скользящие вдоль тела.
+                for (let i = 0; i < n; i += 3) {
+                    const f = frames[i];
+                    const prog = ((t * 0.35 + i * 0.21) % 1 + 1) % 1;
+                    const side = (i % 2 === 0 ? 1 : -1) * thickness * (0.46 + 0.08 * Math.sin(t * 2 + i));
+                    const p = at(f, (prog - 0.5) * cell * 0.8, side);
+                    drawSnowflake(p.x, p.y, cell * 0.09 * (0.7 + 0.3 * Math.sin(prog * Math.PI)), i % 2 === 0 ? '#ffffff' : accent2, Math.sin(prog * Math.PI) * 0.9, t + i);
+                }
             }
             break;
         }
         case 'flames': {
-            const flick = skin.animated ? t * 8 : 0;
+            const flick = skin.animated ? t * 8.5 : 0;
             for (let i = 0; i < n; i++) {
                 const f = frames[i];
                 for (const sgn of [-1, 1]) {
-                    const wobble = Math.sin(flick + i * 1.7 + sgn) * cell * 0.06;
+                    const wobble = Math.sin(flick + i * 1.7 + sgn) * cell * 0.07;
+                    const stretch = 1 + 0.18 * Math.sin(flick * 0.6 + i * 2.3 + sgn);
                     const baseA = at(f, -cell * 0.18, sgn * thickness * 0.2);
                     const baseB = at(f, cell * 0.16, sgn * thickness * 0.2);
-                    const side = at(f, 0, sgn * thickness * 0.52);
-                    const tip = at(f, cell * 0.26, sgn * thickness * 0.4);
+                    const side = at(f, 0, sgn * thickness * 0.52 * stretch);
+                    const tip = at(f, cell * 0.26, sgn * thickness * 0.4 * stretch);
                     tip.x += f.nx * wobble;
                     tip.y += f.ny * wobble;
                     ctx.beginPath();
@@ -3538,51 +4301,115 @@ function drawSnakePattern(skin, pts, thickness, dir, t) {
                     ctx.quadraticCurveTo(side.x, side.y, tip.x, tip.y);
                     ctx.quadraticCurveTo(side.x, side.y, baseB.x, baseB.y);
                     ctx.closePath();
-                    ctx.fillStyle = hexToRgba(accent2, 0.82);
+                    ctx.fillStyle = hexToRgba(accent2, 0.76 + 0.14 * Math.sin(flick + i));
                     ctx.fill();
-                    const innerTip = at(f, cell * 0.14, sgn * thickness * 0.4);
+                    const innerTip = at(f, cell * 0.14, sgn * thickness * 0.4 * stretch);
                     ctx.beginPath();
                     ctx.moveTo(baseA.x, baseA.y);
                     ctx.lineTo(innerTip.x, innerTip.y);
                     ctx.lineTo(baseB.x, baseB.y);
                     ctx.closePath();
-                    ctx.fillStyle = hexToRgba(accent, 0.85);
+                    ctx.fillStyle = hexToRgba(accent, 0.82 + 0.13 * Math.sin(flick + i + 1.2));
+                    ctx.fill();
+                }
+                if (skin.animated) {
+                    // Тлеющий уголь по центру каждого сегмента.
+                    const glow = 0.5 + 0.5 * Math.sin(flick * 0.45 + i * 0.9);
+                    const core = at(f, cell * 0.04, (i % 2 === 0 ? 1 : -1) * cell * 0.06);
+                    ctx.beginPath();
+                    ctx.arc(core.x, core.y, cell * 0.1 * (0.6 + 0.5 * glow), 0, Math.PI * 2);
+                    ctx.fillStyle = hexToRgba('#fff7ed', 0.35 + 0.45 * glow);
+                    ctx.fill();
+                }
+            }
+            if (skin.animated) {
+                // Взлетающие искры вокруг тела.
+                for (let k = 0; k < Math.max(4, Math.floor(n / 2)); k++) {
+                    const idx = (k * 3) % n;
+                    const prog = ((t * (0.6 + (k % 3) * 0.16) + k * 0.37) % 1 + 1) % 1;
+                    const f = frames[idx];
+                    const side = (k % 2 === 0 ? 1 : -1) * thickness * (0.55 + prog * 0.35);
+                    const p = at(f, Math.sin(t * 3 + k) * cell * 0.3, side);
+                    const rad = cell * (0.07 + 0.03 * skinNoise(k + 1)) * (1 - prog * 0.4);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y - prog * cell * 0.7, rad, 0, Math.PI * 2);
+                    ctx.fillStyle = hexToRgba(k % 3 === 0 ? '#fff7ed' : accent, Math.sin(prog * Math.PI) * 0.9);
                     ctx.fill();
                 }
             }
             break;
         }
         case 'rainbow': {
+            const animated = !!skin.animated;
             for (let i = 0; i < n; i++) {
                 const f = frames[i];
-                const hue = ((i * 30 + (skin.animated ? t * 90 : 0)) % 360 + 360) % 360;
-                const a = at(f, 0, -thickness * 0.33);
-                const b = at(f, 0, thickness * 0.33);
+                const hue = (((i * 30 + (animated ? t * 140 : 0)) % 360) + 360) % 360;
+                const wave = animated ? thickness * 0.36 * (0.86 + 0.14 * Math.sin(t * 4 + i * 0.7)) : thickness * 0.33;
+                const a = at(f, 0, -wave);
+                const b = at(f, 0, wave);
                 ctx.beginPath();
                 ctx.moveTo(a.x, a.y);
                 ctx.lineTo(b.x, b.y);
-                ctx.strokeStyle = `hsla(${hue}, 92%, 64%, 0.85)`;
+                ctx.strokeStyle = `hsla(${hue}, 92%, ${animated ? 66 : 64}%, 0.85)`;
                 ctx.lineWidth = thickness * 0.2;
                 ctx.stroke();
+                if (animated) {
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.strokeStyle = `hsla(${(hue + 45) % 360}, 100%, 86%, ${0.35 + 0.3 * Math.sin(t * 5 + i)})`;
+                    ctx.lineWidth = thickness * 0.06;
+                    ctx.stroke();
+                    // Искры-звёздочки по краям.
+                    if (i % 2 === 0) {
+                        const tw = 0.5 + 0.5 * Math.abs(Math.sin(t * 4 + i * 1.3));
+                        const sp = at(f, cell * 0.1, (i % 4 === 0 ? 1 : -1) * thickness * 0.5);
+                        traceStar4Path(sp.x, sp.y, cell * 0.1 * (0.5 + 0.7 * tw), cell * 0.03 * (0.5 + 0.7 * tw), t + i);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${0.4 + 0.55 * tw})`;
+                        ctx.fill();
+                    }
+                }
+            }
+            if (animated) {
+                // Бегущая радужная волна-лента поверх сегментов.
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    const p = at(frames[i], 0, Math.sin(i * 0.8 + t * 3) * thickness * 0.16);
+                    if (i === 0)
+                        ctx.moveTo(p.x, p.y);
+                    else
+                        ctx.lineTo(p.x, p.y);
+                }
+                ctx.setLineDash([cell * 0.42, cell * 0.34]);
+                ctx.lineDashOffset = -t * cell * 2;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineWidth = thickness * 0.07;
+                ctx.stroke();
+                ctx.setLineDash([]);
             }
             break;
         }
         case 'lava': {
+            const animated = !!skin.animated;
             const pulse = 0.75 + 0.25 * Math.sin(t * 3.2);
             ctx.save();
             ctx.shadowColor = hexToRgba(accent2, 0.9);
-            ctx.shadowBlur = cell * 0.32;
-            ctx.beginPath();
-            for (let i = 0; i < n; i++) {
-                const p = at(frames[i], 0, (i % 2 === 0 ? 1 : -1) * thickness * 0.13);
-                if (i === 0)
-                    ctx.moveTo(p.x, p.y);
-                else
-                    ctx.lineTo(p.x, p.y);
+            ctx.shadowBlur = cell * (animated ? 0.34 + 0.14 * pulse : 0.32);
+            // Раскалённые трещины, бегущие по телу.
+            for (let pass = 0; pass < (animated ? 2 : 1); pass++) {
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    const shift = Math.sin(i * 1.7 + t * (animated ? 2.6 : 0)) * (animated ? cell * 0.08 : 0);
+                    const p = at(frames[i], shift, (i % 2 === 0 ? 1 : -1) * thickness * (0.13 + pass * 0.12));
+                    if (i === 0)
+                        ctx.moveTo(p.x, p.y);
+                    else
+                        ctx.lineTo(p.x, p.y);
+                }
+                ctx.strokeStyle = hexToRgba(pass === 0 ? accent : accent2, (pass === 0 ? 0.85 : 0.6) * pulse);
+                ctx.lineWidth = thickness * (pass === 0 ? 0.11 : 0.055);
+                ctx.stroke();
             }
-            ctx.strokeStyle = hexToRgba(accent, 0.85 * pulse);
-            ctx.lineWidth = thickness * 0.11;
-            ctx.stroke();
             ctx.shadowBlur = 0;
             ctx.beginPath();
             for (let i = 1; i < n - 1; i++) {
@@ -3592,13 +4419,37 @@ function drawSnakePattern(skin, pts, thickness, dir, t) {
                 else
                     ctx.lineTo(p.x, p.y);
             }
-            ctx.strokeStyle = hexToRgba(accent2, 0.55 * pulse);
-            ctx.lineWidth = thickness * 0.045;
+            ctx.strokeStyle = hexToRgba('#fff7ed', 0.55 * pulse);
+            ctx.lineWidth = thickness * 0.04;
             ctx.stroke();
             ctx.restore();
+            if (animated) {
+                // Огненные пузыри и искры, всплывающие с тела.
+                const bubbles = Math.max(6, Math.floor(n / 1.5));
+                for (let k = 0; k < bubbles; k++) {
+                    const idx = (k * 5) % n;
+                    const prog = ((t * (0.45 + (k % 4) * 0.11) + k * 0.23) % 1 + 1) % 1;
+                    const f = frames[idx];
+                    const p = at(f, (skinNoise(k * 2.7) - 0.5) * cell * 0.5, (k % 2 === 0 ? 1 : -1) * thickness * (0.35 + 0.15 * prog));
+                    const rad = cell * (0.055 + 0.035 * skinNoise(k + 3)) * (1 - prog * 0.3);
+                    ctx.beginPath();
+                    ctx.arc(p.x + Math.sin(t * 4 + k) * cell * 0.06, p.y - prog * cell * 0.9, rad, 0, Math.PI * 2);
+                    ctx.fillStyle = hexToRgba(k % 3 === 0 ? '#fff7ed' : (k % 3 === 1 ? accent : accent2), Math.sin(prog * Math.PI) * 0.9);
+                    ctx.fill();
+                }
+                for (let i = 0; i < n; i += 2) {
+                    const tw = 0.5 + 0.5 * Math.sin(t * 4.6 + i * 1.8);
+                    const p = at(frames[i], 0, (i % 4 === 0 ? 1 : -1) * thickness * 0.18);
+                    traceStar4Path(p.x, p.y, cell * 0.08 * (0.5 + 0.8 * tw), cell * 0.025 * (0.5 + 0.8 * tw), t * 0.7 + i);
+                    ctx.fillStyle = `rgba(255, 247, 237, ${0.3 + 0.65 * tw})`;
+                    ctx.fill();
+                }
+            }
             break;
         }
         case 'void': {
+            const animated = !!skin.animated;
+            // Тёмная бездна с вращающимися звёздными вихрями.
             for (let i = 0; i < n; i++) {
                 const f = frames[i];
                 const side = (skinNoise(i * 2.3 + 0.7) - 0.5) * thickness * 0.6;
@@ -3612,18 +4463,57 @@ function drawSnakePattern(skin, pts, thickness, dir, t) {
                 ctx.fill();
                 if (i % 2 === 0) {
                     const starRad = cell * (0.075 + 0.045 * twinkle);
-                    traceStar4Path(p.x, p.y, starRad, starRad * 0.32);
+                    traceStar4Path(p.x, p.y, starRad, starRad * 0.32, animated ? t * 0.8 + i : -Math.PI / 2);
                     ctx.fillStyle = hexToRgba(accent, 0.55 + 0.4 * twinkle);
                     ctx.fill();
                 }
+                if (animated) {
+                    // Кольцо-аккреция вокруг узловых сегментов.
+                    if (i % 3 === 0) {
+                        const spin = t * 1.6 + i;
+                        const q = at(f, 0, 0);
+                        ctx.save();
+                        ctx.translate(q.x, q.y);
+                        ctx.rotate(f.ang);
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, cell * 0.34, cell * 0.14, 0, 0, Math.PI * 2);
+                        ctx.setLineDash([cell * 0.17, cell * 0.1]);
+                        ctx.lineDashOffset = -spin * cell * 0.8;
+                        ctx.strokeStyle = hexToRgba(accent2, 0.8);
+                        ctx.lineWidth = cell * 0.04;
+                        ctx.stroke();
+                        ctx.restore();
+                        const coreRad = cell * 0.14 * (1 + 0.12 * Math.sin(t * 3.4 + i));
+                        const core = ctx.createRadialGradient(q.x, q.y, cell * 0.01, q.x, q.y, coreRad);
+                        core.addColorStop(0, 'rgba(0, 0, 0, 0.92)');
+                        core.addColorStop(0.6, hexToRgba(skin.palette.outline, 0.85));
+                        core.addColorStop(1, hexToRgba(accent2, 0));
+                        ctx.fillStyle = core;
+                        ctx.beginPath();
+                        ctx.arc(q.x, q.y, coreRad, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+            if (animated) {
+                // Пурпурная дымка по контуру тела.
+                ctx.save();
+                traceBodyPath(pts);
+                ctx.setLineDash([thickness * 0.7, thickness * 0.55]);
+                ctx.lineDashOffset = -t * thickness * 1.8;
+                ctx.strokeStyle = hexToRgba(accent2, 0.45);
+                ctx.lineWidth = thickness * 0.7;
+                ctx.stroke();
+                ctx.restore();
             }
             break;
         }
         case 'neon': {
+            const animated = !!skin.animated;
             const pulse = 0.8 + 0.2 * Math.sin(t * 3);
             ctx.save();
             ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.95);
-            ctx.shadowBlur = cell * 0.45;
+            ctx.shadowBlur = cell * (animated ? 0.45 + 0.16 * Math.sin(t * 5) : 0.45);
             ctx.beginPath();
             pts.forEach((p, i) => { if (i === 0)
                 ctx.moveTo(p.x, p.y);
@@ -3646,12 +4536,541 @@ function drawSnakePattern(skin, pts, thickness, dir, t) {
                 ctx.lineWidth = thickness * 0.055;
                 ctx.stroke();
             }
+            if (animated) {
+                // Бегущие неоновые импульсы и ломаные разряды.
+                ctx.save();
+                traceBodyPath(pts);
+                ctx.setLineDash([thickness * 0.24, thickness * 0.9]);
+                ctx.lineDashOffset = -t * thickness * 3.4;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = thickness * 0.06;
+                ctx.stroke();
+                ctx.restore();
+                for (let i = 0; i < n; i++) {
+                    const flick = Math.abs(Math.sin(t * 6.5 + i * 1.9));
+                    if (flick < 0.55)
+                        continue;
+                    const f = frames[i];
+                    const p = at(f, 0, (i % 2 === 0 ? 1 : -1) * thickness * 0.36);
+                    traceStar4Path(p.x, p.y, cell * 0.12 * flick, cell * 0.035 * flick, t * 1.2 + i);
+                    ctx.fillStyle = i % 2 === 0 ? `rgba(255, 255, 255, ${flick})` : hexToRgba(accent2, flick);
+                    ctx.fill();
+                }
+            }
+            break;
+        }
+        case 'galaxy': {
+            // Туманность вдоль тела.
+            ctx.save();
+            const nebula = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y);
+            nebula.addColorStop(0, hexToRgba(accent2, 0.32));
+            nebula.addColorStop(0.5, hexToRgba(skin.glow || accent, 0.2));
+            nebula.addColorStop(1, hexToRgba(accent, 0.32));
+            ctx.strokeStyle = nebula;
+            ctx.lineWidth = thickness * 0.86;
+            ctx.beginPath();
+            for (let i = 0; i < n; i++) {
+                const wave = Math.sin(i * 0.7 + t * 1.8) * thickness * 0.1;
+                const p = at(frames[i], 0, wave);
+                if (i === 0)
+                    ctx.moveTo(p.x, p.y);
+                else
+                    ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            ctx.restore();
+            // Звёздное поле.
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const count = i % 2 === 0 ? 3 : 2;
+                for (let k = 0; k < count; k++) {
+                    const seed = i * 7.3 + k * 11.1;
+                    const along = (skinNoise(seed + 0.3) - 0.5) * cell * 0.8;
+                    const side = (skinNoise(seed + 2.1) - 0.5) * thickness * 0.64;
+                    const p = at(f, along, side);
+                    const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * (2.2 + k * 0.7) + seed));
+                    const rad = cell * (0.028 + 0.045 * skinNoise(seed + 4.2)) * (0.7 + 0.5 * tw);
+                    if ((i + k) % 4 === 0) {
+                        traceStar4Path(p.x, p.y, rad * 2.4, rad * 0.7, t * 0.7 + i + k);
+                        ctx.fillStyle = hexToRgba((i + k) % 8 === 0 ? accent : '#ffffff', 0.45 + 0.55 * tw);
+                        ctx.fill();
+                    }
+                    else {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+                        ctx.fillStyle = hexToRgba(k % 2 === 0 ? accent : accent2, 0.35 + 0.55 * tw);
+                        ctx.fill();
+                    }
+                }
+                // Спиральная галактика на каждом третьем сегменте.
+                if (i % 3 === 0) {
+                    const q = at(f, 0, 0);
+                    const spin = t * (i % 2 === 0 ? 1.1 : -0.9) + i;
+                    ctx.save();
+                    ctx.translate(q.x, q.y);
+                    ctx.rotate(spin);
+                    for (let arm = 0; arm < 2; arm++) {
+                        ctx.beginPath();
+                        for (let s = 0; s <= 10; s++) {
+                            const kk = s / 10;
+                            const ang = arm * Math.PI + kk * 2.4;
+                            const rr = cell * (0.03 + kk * 0.24);
+                            const px = Math.cos(ang) * rr;
+                            const py = Math.sin(ang) * rr * 0.72;
+                            if (s === 0)
+                                ctx.moveTo(px, py);
+                            else
+                                ctx.lineTo(px, py);
+                        }
+                        ctx.strokeStyle = hexToRgba(arm === 0 ? accent : accent2, 0.7);
+                        ctx.lineWidth = cell * 0.035;
+                        ctx.stroke();
+                    }
+                    ctx.beginPath();
+                    ctx.arc(0, 0, cell * 0.05, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            // Падающие кометы вдоль тела.
+            for (let k = 0; k < 2; k++) {
+                const prog = ((t * 0.38 + k * 0.5) % 1 + 1) % 1;
+                const idx = Math.min(n - 1, Math.floor(prog * (n - 1)));
+                const f = frames[idx];
+                const p = at(f, 0, (k === 0 ? 1 : -1) * thickness * 0.2);
+                const tail = at(f, -cell * 1.2, (k === 0 ? 1 : -1) * thickness * 0.2);
+                const grad = ctx.createLinearGradient(tail.x, tail.y, p.x, p.y);
+                grad.addColorStop(0, hexToRgba(accent2, 0));
+                grad.addColorStop(1, hexToRgba(accent, 0.95));
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = thickness * 0.1;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(tail.x, tail.y);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+                traceStar4Path(p.x, p.y, cell * 0.16, cell * 0.05, t + k);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.fill();
+            }
+            break;
+        }
+        case 'ice': {
+            // Ледяной панцирь: грани и трещины.
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const shimmer = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.2);
+                const w = thickness * (0.34 + 0.05 * Math.sin(t * 2 + i));
+                const top = at(f, cell * 0.22, -w);
+                const left = at(f, -cell * 0.2, -w * 0.55);
+                const bottom = at(f, -cell * 0.26, w * 0.85);
+                const right = at(f, cell * 0.12, w * 0.9);
+                ctx.beginPath();
+                ctx.moveTo(top.x, top.y);
+                ctx.lineTo(left.x, left.y);
+                ctx.lineTo(bottom.x, bottom.y);
+                ctx.lineTo(right.x, right.y);
+                ctx.closePath();
+                ctx.fillStyle = hexToRgba(i % 2 === 0 ? '#ffffff' : accent2, 0.16 + 0.28 * shimmer);
+                ctx.fill();
+                ctx.strokeStyle = hexToRgba(accent, 0.65 + 0.3 * shimmer);
+                ctx.lineWidth = cell * 0.028;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(top.x, top.y);
+                ctx.lineTo(bottom.x, bottom.y);
+                ctx.moveTo(left.x, left.y);
+                ctx.lineTo(right.x, right.y);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${0.28 + 0.32 * shimmer})`;
+                ctx.lineWidth = cell * 0.018;
+                ctx.stroke();
+                if (i % 2 === 0) {
+                    const g = at(f, 0, -thickness * 0.16);
+                    const rad = cell * 0.11 * (0.55 + 0.8 * shimmer);
+                    traceStar4Path(g.x, g.y, rad, rad * 0.28, t * 0.7 + i);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.4 + 0.55 * shimmer})`;
+                    ctx.fill();
+                }
+            }
+            // Парящие снежинки.
+            for (let k = 0; k < Math.max(5, Math.floor(n / 2)); k++) {
+                const idx = (k * 3 + 1) % n;
+                const prog = ((t * (0.22 + (k % 3) * 0.05) + k * 0.27) % 1 + 1) % 1;
+                const f = frames[idx];
+                const side = (k % 2 === 0 ? 1 : -1) * thickness * (0.5 + 0.16 * Math.sin(t * 2 + k));
+                const p = at(f, (prog - 0.5) * cell, side);
+                const flake = cell * (0.11 + 0.03 * Math.sin(t * 3 + k));
+                drawSnowflake(p.x, p.y, flake, k % 2 === 0 ? '#ffffff' : accent, 0.7 + 0.3 * Math.sin(t * 4 + k), t * 0.9 + k);
+            }
+            break;
+        }
+        case 'storm': {
+            // Тёмные грозовые полосы.
+            ctx.save();
+            traceBodyPath(pts);
+            ctx.strokeStyle = hexToRgba(skin.palette.bottom, 0.45);
+            ctx.lineWidth = thickness * 0.2;
+            ctx.setLineDash([thickness * 0.9, thickness * 0.45]);
+            ctx.lineDashOffset = -t * thickness * 1.4;
+            ctx.stroke();
+            ctx.restore();
+            // Ломаная молния вдоль тела.
+            const flick = 0.55 + 0.45 * Math.pow(Math.abs(Math.sin(t * 6.8)), 0.7);
+            ctx.save();
+            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.95);
+            ctx.shadowBlur = cell * 0.42 * flick;
+            const boltPts = frames.map((f, i) => at(f, 0, (i % 2 === 0 ? 1 : -1) * thickness * (0.14 + 0.1 * Math.sin(t * 12 + i))));
+            ctx.beginPath();
+            boltPts.forEach((p, i) => { if (i === 0)
+                ctx.moveTo(p.x, p.y);
+            else
+                ctx.lineTo(p.x, p.y); });
+            ctx.strokeStyle = hexToRgba(accent, 0.9 * flick);
+            ctx.lineWidth = thickness * 0.11;
+            ctx.stroke();
+            ctx.restore();
+            ctx.beginPath();
+            boltPts.forEach((p, i) => { if (i === 0)
+                ctx.moveTo(p.x, p.y);
+            else
+                ctx.lineTo(p.x, p.y); });
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.7 + 0.28 * flick})`;
+            ctx.lineWidth = thickness * 0.035;
+            ctx.stroke();
+            // Ответвления-разряды.
+            for (let i = 1; i < n; i += 2) {
+                const f = frames[i];
+                const bp = Math.abs(Math.sin(t * 5.4 + i * 1.6));
+                if (bp < 0.35)
+                    continue;
+                const dirSign = i % 4 === 1 ? 1 : -1;
+                const start = boltPts[i];
+                const fork = at(f, cell * 0.22, dirSign * thickness * 0.62);
+                const tip = at(f, cell * 0.46, dirSign * thickness * 0.98);
+                ctx.beginPath();
+                ctx.moveTo(start.x, start.y);
+                ctx.lineTo(fork.x, fork.y);
+                ctx.lineTo(tip.x, tip.y);
+                ctx.strokeStyle = hexToRgba(accent2, 0.8 * bp * flick);
+                ctx.lineWidth = cell * 0.06;
+                ctx.stroke();
+                traceStar4Path(tip.x, tip.y, cell * 0.11 * bp, cell * 0.03 * bp, t + i);
+                ctx.fillStyle = `rgba(255, 255, 255, ${bp})`;
+                ctx.fill();
+            }
+            break;
+        }
+        case 'midas': {
+            // Золотые чешуйки-монеты и бегущий блеск.
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                for (const sgn of [-1, 1]) {
+                    const shimmer = 0.5 + 0.5 * Math.sin(t * 4 + i * 0.85 + sgn * 1.1);
+                    const p = at(f, (i % 2 === 0 ? -0.08 : 0.08) * cell, sgn * thickness * 0.2);
+                    const rad = cell * 0.15;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+                    const grad = ctx.createRadialGradient(p.x - rad * 0.3, p.y - rad * 0.3, rad * 0.1, p.x, p.y, rad);
+                    grad.addColorStop(0, `rgba(255, 253, 231, ${0.6 + 0.35 * shimmer})`);
+                    grad.addColorStop(0.55, hexToRgba(accent2, 0.62 + 0.3 * shimmer));
+                    grad.addColorStop(1, hexToRgba('#b45309', 0.72));
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                    ctx.strokeStyle = hexToRgba(accent, 0.72 + 0.26 * shimmer);
+                    ctx.lineWidth = cell * 0.03;
+                    ctx.stroke();
+                    if ((i + (sgn > 0 ? 1 : 0)) % 3 === 0) {
+                        const gx = p.x - rad * 0.25;
+                        const gy = p.y - rad * 0.25;
+                        traceStar4Path(gx, gy, cell * 0.11 * (0.5 + 0.8 * shimmer), cell * 0.032 * (0.5 + 0.8 * shimmer), t * 0.9 + i);
+                        ctx.fillStyle = `rgba(255, 253, 231, ${0.35 + 0.65 * shimmer})`;
+                        ctx.fill();
+                    }
+                }
+            }
+            // Волна чистого золота.
+            ctx.save();
+            ctx.beginPath();
+            pts.forEach((p, i) => { if (i === 0)
+                ctx.moveTo(p.x, p.y);
+            else
+                ctx.lineTo(p.x, p.y); });
+            ctx.setLineDash([thickness * 0.5, thickness * 2.2]);
+            ctx.lineDashOffset = -t * thickness * 2.6;
+            ctx.strokeStyle = 'rgba(255, 253, 231, 0.75)';
+            ctx.lineWidth = thickness * 0.1;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+            // Фонтаны золотых крупинок.
+            for (let k = 0; k < Math.max(6, n); k++) {
+                const idx = (k * 5 + 1) % n;
+                const prog = ((t * (0.42 + (k % 3) * 0.12) + k * 0.29) % 1 + 1) % 1;
+                const f = frames[idx];
+                const side = (k % 2 === 0 ? 1 : -1) * thickness * (0.5 + 0.32 * prog);
+                const p = at(f, Math.sin(t * 3 + k) * cell * 0.2, side);
+                const sz = cell * 0.075 * (1 - prog * 0.35);
+                traceStar4Path(p.x, p.y - prog * cell * 0.6, sz * (0.8 + 0.4 * Math.sin(t * 5 + k)), sz * 0.34, t * 1.4 + k);
+                ctx.fillStyle = hexToRgba(k % 3 === 0 ? '#fffde7' : accent2, Math.sin(prog * Math.PI) * 0.95);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'aurora': {
+            // Переливающиеся ленты северного сияния вдоль тела.
+            const palette = [accent, accent2, skin.palette.highlight, skin.glow || accent];
+            for (let layer = 0; layer < 3; layer++) {
+                const offset = (layer - 1) * thickness * 0.22;
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    const f = frames[i];
+                    const sw = Math.sin(i * 0.6 + t * 2.4 + layer * 1.7) * thickness * 0.16;
+                    const p = at(f, 0, offset + sw);
+                    if (i === 0)
+                        ctx.moveTo(p.x, p.y);
+                    else
+                        ctx.lineTo(p.x, p.y);
+                }
+                const grad = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y);
+                grad.addColorStop(0, hexToRgba(palette[layer], 0.55));
+                grad.addColorStop(0.5, hexToRgba(palette[layer + 1], 0.5));
+                grad.addColorStop(1, hexToRgba(palette[layer], 0.55));
+                ctx.save();
+                ctx.shadowColor = hexToRgba(skin.glow || accent, 0.85);
+                ctx.shadowBlur = cell * 0.3;
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = thickness * 0.17;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.restore();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.lineWidth = thickness * 0.035;
+                ctx.stroke();
+            }
+            // Мерцающие звёздочки на гребне.
+            for (let i = 0; i < n; i++) {
+                if (i % 2 !== 0)
+                    continue;
+                const f = frames[i];
+                const tw = 0.5 + 0.5 * Math.sin(t * 3.6 + i * 1.4);
+                const side = (i % 4 === 0 ? 1 : -1) * thickness * (0.38 + 0.08 * Math.sin(t * 2 + i));
+                const p = at(f, cell * 0.1, side);
+                const rad = cell * (0.06 + 0.055 * tw);
+                traceStar4Path(p.x, p.y, rad, rad * 0.3, t * 0.9 + i);
+                ctx.fillStyle = hexToRgba(i % 4 === 0 ? '#ffffff' : accent2, 0.4 + 0.6 * tw);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'dark': {
+            // Тёмные щупальца и багровые прожилки.
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + i * 0.95);
+                for (const sgn of [-1, 1]) {
+                    const wob = Math.sin(t * 3.4 + i * 1.25 + sgn * 1.6) * cell * 0.08;
+                    const root = at(f, 0, sgn * thickness * 0.2);
+                    const tip = at(f, wob, sgn * thickness * (0.5 + 0.14 * pulse));
+                    ctx.beginPath();
+                    ctx.moveTo(root.x, root.y);
+                    ctx.quadraticCurveTo(root.x + f.nx * sgn * thickness * 0.42, root.y + f.ny * sgn * thickness * 0.42, tip.x, tip.y);
+                    ctx.strokeStyle = hexToRgba(sgn > 0 ? accent2 : accent, 0.55 + 0.35 * pulse);
+                    ctx.lineWidth = thickness * 0.085;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                }
+                if (i % 2 === 0) {
+                    const q = at(f, 0, 0);
+                    const eyePulse = 0.6 + 0.4 * Math.abs(Math.sin(t * 2.6 + i));
+                    ctx.save();
+                    ctx.translate(q.x, q.y);
+                    ctx.rotate(f.ang);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, cell * 0.2, cell * 0.11, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = hexToRgba(skin.palette.outline, 0.85);
+                    ctx.fill();
+                    ctx.strokeStyle = hexToRgba(accent, 0.85);
+                    ctx.lineWidth = cell * 0.028;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, cell * 0.065, cell * 0.1 * eyePulse, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = hexToRgba(accent, 0.75 + 0.25 * eyePulse);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            // Тёмная дымка с пурпурным свечением.
+            ctx.save();
+            traceBodyPath(pts);
+            ctx.setLineDash([thickness * 0.55, thickness * 0.7]);
+            ctx.lineDashOffset = t * thickness * 1.5;
+            ctx.strokeStyle = hexToRgba(accent2, 0.42);
+            ctx.lineWidth = thickness * 0.82;
+            ctx.stroke();
+            ctx.restore();
+            for (let k = 0; k < Math.max(4, Math.floor(n / 2)); k++) {
+                const idx = (k * 4) % n;
+                const prog = ((t * (0.3 + (k % 3) * 0.08) + k * 0.31) % 1 + 1) % 1;
+                const f = frames[idx];
+                const p = at(f, (prog - 0.5) * cell, (k % 2 === 0 ? 1 : -1) * thickness * (0.42 + 0.2 * prog));
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, cell * 0.07 * (1 - prog * 0.4), 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(k % 2 === 0 ? accent : accent2, Math.sin(prog * Math.PI) * 0.7);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'dragon': {
+            // Чешуя дракона, пламенный гребень и сияющие глаза.
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const glow = 0.5 + 0.5 * Math.sin(t * 3.4 + i * 1.05);
+                for (const sgn of [-1, 1]) {
+                    const p = at(f, (i % 2 === 0 ? -0.06 : 0.06) * cell, sgn * thickness * 0.2);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, cell * 0.16, f.ang + 0.15, f.ang + Math.PI - 0.15);
+                    ctx.fillStyle = hexToRgba(sgn > 0 ? accent2 : accent, 0.16 + 0.24 * glow);
+                    ctx.fill();
+                    ctx.strokeStyle = hexToRgba(sgn > 0 ? accent2 : accent, 0.55 + 0.4 * glow);
+                    ctx.lineWidth = cell * 0.035;
+                    ctx.stroke();
+                }
+                // Огненный гребень по хребту.
+                if (i % 2 === 0) {
+                    const sway = Math.sin(t * 5 + i * 1.3) * cell * 0.08;
+                    const baseA = at(f, -cell * 0.2, 0);
+                    const baseB = at(f, cell * 0.2, 0);
+                    const tip = at(f, sway, -thickness * (0.74 + 0.12 * glow));
+                    ctx.beginPath();
+                    ctx.moveTo(baseA.x, baseA.y);
+                    ctx.quadraticCurveTo(at(f, 0, -thickness * 0.44).x, at(f, 0, -thickness * 0.44).y, tip.x, tip.y);
+                    ctx.quadraticCurveTo(at(f, cell * 0.14, -thickness * 0.4).x, at(f, cell * 0.14, -thickness * 0.4).y, baseB.x, baseB.y);
+                    ctx.closePath();
+                    ctx.fillStyle = hexToRgba(i % 4 === 0 ? '#fff7ed' : accent2, 0.7 + 0.2 * glow);
+                    ctx.fill();
+                    ctx.strokeStyle = hexToRgba(accent, 0.85);
+                    ctx.lineWidth = cell * 0.03;
+                    ctx.stroke();
+                }
+                // Светящиеся чешуйки-искры.
+                if (i % 3 === 0) {
+                    const q = at(f, cell * 0.08, (i % 2 === 0 ? 1 : -1) * cell * 0.1);
+                    const tw = 0.5 + 0.5 * Math.sin(t * 4.4 + i * 1.7);
+                    traceStar4Path(q.x, q.y, cell * 0.12 * (0.5 + 0.7 * tw), cell * 0.036 * (0.5 + 0.7 * tw), t + i);
+                    ctx.fillStyle = `rgba(255, 251, 235, ${0.35 + 0.6 * tw})`;
+                    ctx.fill();
+                }
+            }
+            // Огненное дыхание: угольки, летящие за головой.
+            for (let k = 0; k < 8; k++) {
+                const idx = Math.min(n - 1, (k * 2) % n);
+                const prog = ((t * (0.55 + (k % 3) * 0.13) + k * 0.41) % 1 + 1) % 1;
+                const f = frames[idx];
+                const p = at(f, Math.sin(t * 4 + k) * cell * 0.3, (k % 2 === 0 ? 1 : -1) * thickness * (0.4 + 0.42 * prog));
+                const rad = cell * (0.08 + 0.03 * skinNoise(k + 2)) * (1 - prog * 0.4);
+                ctx.beginPath();
+                ctx.arc(p.x + Math.sin(t * 5 + k * 2) * cell * 0.1, p.y - prog * cell * 0.5, rad, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(k % 2 === 0 ? accent2 : accent, Math.sin(prog * Math.PI) * 0.92);
+                ctx.fill();
+            }
             break;
         }
         default:
             break;
     }
     ctx.restore();
+}
+// Общие престиж-эффекты редких и легендарных змей: аура, кольца, блик и парящие искры.
+function drawSnakePrestigeFx(skin, pts, thickness, dir, t) {
+    if (!pts.length || !isRareOrLegendary(skin))
+        return;
+    const legendary = isLegendary(skin);
+    const accent = skin.accent;
+    const accent2 = skin.accent2 || accent;
+    const glow = skin.glow || accent2;
+    const cell = renderCell;
+    const frames = buildSnakeFrames(pts, dir);
+    const n = frames.length;
+    // Пульсирующая внутренняя подсветка вдоль тела.
+    const auraPulse = 0.72 + 0.28 * Math.sin(t * (legendary ? 2.6 : 2.2));
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = hexToRgba(glow, (legendary ? 0.85 : 0.65) * auraPulse);
+    ctx.shadowBlur = cell * (legendary ? 0.7 : 0.5) * auraPulse;
+    traceBodyPath(pts);
+    ctx.strokeStyle = hexToRgba(glow, (legendary ? 0.22 : 0.14) * auraPulse);
+    ctx.lineWidth = thickness * 0.34;
+    ctx.stroke();
+    ctx.restore();
+    // Бегущий блик по телу.
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    traceBodyPath(pts);
+    ctx.setLineDash([thickness * (legendary ? 0.9 : 0.65), thickness * 2.6]);
+    ctx.lineDashOffset = -t * thickness * (legendary ? 2.6 : 2.0);
+    ctx.strokeStyle = hexToRgba('#ffffff', legendary ? 0.62 : 0.46);
+    ctx.lineWidth = thickness * (legendary ? 0.18 : 0.14);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    // Редкие: одно пульсирующее кольцо на голове; легендарные: два вращающихся кольца.
+    const head = frames[0];
+    ctx.save();
+    for (let ring = 0; ring < (legendary ? 2 : 1); ring++) {
+        const radius = thickness * (legendary ? (ring === 0 ? 0.86 : 0.98) : 0.86) * (0.94 + 0.06 * Math.sin(t * 3 + ring));
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.rotate(t * (ring === 0 ? 1.1 : -0.85));
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.setLineDash([thickness * (ring === 0 ? 0.32 : 0.2), thickness * (ring === 0 ? 0.22 : 0.16)]);
+        ctx.lineDashOffset = (ring === 0 ? 1 : -1) * t * thickness * 1.2;
+        ctx.strokeStyle = hexToRgba(ring === 0 ? accent : glow, legendary ? 0.7 : 0.5);
+        ctx.lineWidth = Math.max(1, thickness * (ring === 0 ? 0.085 : 0.055));
+        ctx.stroke();
+        ctx.restore();
+    }
+    ctx.restore();
+    // Парящие искры вокруг сегментов.
+    const sparkleCount = Math.min(18, Math.max(legendary ? 6 : 4, Math.round(n * (legendary ? 0.9 : 0.65))));
+    for (let k = 0; k < sparkleCount; k++) {
+        const idx = (k * 3 + 1) % n;
+        const f = frames[idx];
+        const seed = k * 7.7 + 1.3;
+        const sideSign = k % 2 === 0 ? 1 : -1;
+        const drift = ((t * (0.3 + (k % 3) * 0.09) + k * 0.27) % 1 + 1) % 1;
+        const side = sideSign * thickness * (0.5 + 0.38 * drift + 0.08 * skinNoise(seed));
+        const along = (skinNoise(seed + 2.4) - 0.5) * cell * 0.9 + Math.sin(t * 2 + k) * cell * 0.12;
+        const x = f.x + f.tx * along + f.nx * side;
+        const y = f.y + f.ty * along + f.ny * side - drift * cell * 0.35;
+        const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(t * (2.6 + (k % 3) * 0.6) + seed));
+        const rad = cell * (legendary ? 0.13 : 0.1) * (0.55 + 0.55 * skinNoise(seed + 5.1)) * (0.65 + 0.55 * twinkle);
+        const fade = Math.sin(drift * Math.PI);
+        if (k % 3 === 0) {
+            traceStar4Path(x, y, rad, rad * 0.32, t * 0.8 + k);
+        }
+        else {
+            ctx.beginPath();
+            ctx.arc(x, y, rad * 0.55, 0, Math.PI * 2);
+        }
+        ctx.fillStyle = hexToRgba(k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? accent : accent2), fade * (0.55 + 0.45 * twinkle));
+        ctx.fill();
+    }
+    // Легендарные: дополнительные крупные звёзды над телом.
+    if (legendary) {
+        for (let k = 0; k < 3; k++) {
+            const f = frames[Math.min(n - 1, Math.floor((k + 0.5) * n / 3))];
+            const bob = Math.sin(t * 2.2 + k * 1.9) * cell * 0.14;
+            const tw = 0.5 + 0.5 * Math.abs(Math.sin(t * 3 + k * 1.7));
+            const rad = cell * (0.2 + 0.09 * tw);
+            traceStar4Path(f.x, f.y - thickness * 0.62 + bob, rad, rad * 0.3, t * 0.9 + k);
+            ctx.fillStyle = hexToRgba(k === 1 ? '#ffffff' : accent, 0.55 + 0.45 * tw);
+            ctx.fill();
+        }
+    }
 }
 function drawSnakeBody(segments, dir, skinOrPalette, mouth = null, lookDir = dir, now = performance.now()) {
     if (!segments.length)
@@ -3694,12 +5113,23 @@ function drawSnakeBody(segments, dir, skinOrPalette, mouth = null, lookDir = dir
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    // Цветное свечение вокруг тела
+    // Цветное свечение вокруг тела (у редких и легендарных — сильнее и с пульсацией)
     if (skin.glow) {
-        const pulse = skin.animated ? 0.7 + 0.3 * Math.sin(t * 3) : 0.85;
+        const prestige = isRareOrLegendary(skin);
+        const legendary = isLegendary(skin);
+        const pulse = skin.animated ? 0.7 + 0.3 * Math.sin(t * (legendary ? 2.6 : 3)) : 0.85;
         ctx.save();
-        ctx.shadowColor = hexToRgba(skin.glow, 0.85 * pulse);
-        ctx.shadowBlur = renderCell * 0.55;
+        if (legendary) {
+            // Внешний широкий ореол легендарных
+            ctx.shadowColor = hexToRgba(skin.glow, 0.55 * pulse);
+            ctx.shadowBlur = renderCell * 1.05;
+            ctx.strokeStyle = hexToRgba(skin.glow, 0.35);
+            ctx.lineWidth = thickness + renderCell * 0.14;
+            traceBodyPath(pts);
+            ctx.stroke();
+        }
+        ctx.shadowColor = hexToRgba(skin.glow, 0.9 * pulse);
+        ctx.shadowBlur = renderCell * (prestige ? (legendary ? 0.82 : 0.7) : 0.55) * (skin.animated ? pulse : 1);
         ctx.strokeStyle = palette.outline;
         ctx.lineWidth = thickness + renderCell * 0.05;
         traceBodyPath(pts);
@@ -3717,7 +5147,7 @@ function drawSnakeBody(segments, dir, skinOrPalette, mouth = null, lookDir = dir
     traceBodyPath(pts);
     ctx.stroke();
     // Тёмная подложка для «тёмных» узоров
-    if (skin.pattern === 'void' || skin.pattern === 'lava') {
+    if (skin.pattern === 'void' || skin.pattern === 'lava' || skin.pattern === 'dark' || skin.pattern === 'galaxy') {
         ctx.strokeStyle = 'rgba(4, 2, 12, 0.34)';
         ctx.lineWidth = thickness * 0.74;
         traceBodyPath(pts);
@@ -3725,10 +5155,12 @@ function drawSnakeBody(segments, dir, skinOrPalette, mouth = null, lookDir = dir
     }
     // Узор скина
     drawSnakePattern(skin, pts, thickness, dir, t);
-    // Мягкий блик сверху
-    ctx.globalAlpha = 0.3;
+    // Общие престиж-эффекты редких и легендарных
+    drawSnakePrestigeFx(skin, pts, thickness, dir, t);
+    // Мягкий блик сверху (у обычных скинов он деликатнее)
+    ctx.globalAlpha = skin.rarity === 'common' ? 0.16 : 0.3;
     ctx.strokeStyle = palette.highlight;
-    ctx.lineWidth = thickness * 0.26;
+    ctx.lineWidth = thickness * (skin.rarity === 'common' ? 0.2 : 0.26);
     ctx.translate(-thickness * 0.08, -thickness * 0.12);
     traceBodyPath(pts);
     ctx.stroke();
