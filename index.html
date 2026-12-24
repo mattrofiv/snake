@@ -1481,6 +1481,314 @@
 
         html.touch-ui .mp-board-team { padding: 7px 8px; }
 
+        /* ===== Гардероб скинов ===== */
+        .skins-modal {
+            width: min(700px, 100%);
+        }
+
+        .skins-current {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .skins-current-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            min-width: 0;
+        }
+
+        .skins-current-preview {
+            width: 84px;
+            height: 84px;
+            flex: 0 0 84px;
+            border-radius: 12px;
+            background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.14));
+            display: block;
+        }
+
+        .skins-current-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .skins-current-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .skins-current-name {
+            max-width: 100%;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #fff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .skins-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            margin-bottom: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+
+        .skins-tab {
+            flex: 1;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.82);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 9px 10px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .skins-tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .skin-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .skin-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 11px;
+            background: rgba(0, 0, 0, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .skin-filter small {
+            font-size: 0.68rem;
+            font-weight: 700;
+            opacity: 0.65;
+        }
+
+        .skin-filter:hover {
+            background: rgba(0, 0, 0, 0.32);
+            color: #fff;
+        }
+
+        .skin-filter.active {
+            background: #ffe082;
+            color: #3b4a12;
+        }
+
+        .skin-filter.active small {
+            opacity: 0.72;
+        }
+
+        .skin-filter[data-rarity="uncommon"].active {
+            background: #86efac;
+            color: #14361c;
+        }
+
+        .skin-filter[data-rarity="rare"].active {
+            background: #93c5fd;
+            color: #102a52;
+        }
+
+        .skin-filter[data-rarity="legendary"].active {
+            background: #fbbf24;
+            color: #3a2503;
+        }
+
+        .skins-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+            gap: 8px;
+            max-height: min(42vh, 360px);
+            overflow-y: auto;
+            padding: 2px 5px 4px 2px;
+            margin-bottom: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+        }
+
+        .skin-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 6px 9px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.18);
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .skin-card:hover {
+            transform: translateY(-2px);
+            background: rgba(0, 0, 0, 0.28);
+        }
+
+        .skin-card.rarity-uncommon {
+            border-color: rgba(134, 239, 172, 0.45);
+        }
+
+        .skin-card.rarity-rare {
+            border-color: rgba(147, 197, 253, 0.55);
+        }
+
+        .skin-card.rarity-legendary {
+            border-color: rgba(251, 191, 36, 0.65);
+            box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.12);
+        }
+
+        .skin-card.selected {
+            border-color: #ffe082;
+            background: rgba(255, 224, 130, 0.16);
+            box-shadow: 0 0 0 2px rgba(255, 224, 130, 0.35), inset 0 0 22px rgba(255, 224, 130, 0.12);
+        }
+
+        .skin-card-preview {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 11px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.16));
+        }
+
+        .skin-card-preview canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .skin-card-name {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 1.9em;
+            font-size: 0.78rem;
+            font-weight: 800;
+            line-height: 1.2;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .skin-rarity {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 2px 7px;
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .skin-rarity.common {
+            background: rgba(226, 232, 240, 0.2);
+            color: #f1f5f9;
+        }
+
+        .skin-rarity.uncommon {
+            background: rgba(74, 222, 128, 0.24);
+            color: #bbf7d0;
+        }
+
+        .skin-rarity.rare {
+            background: rgba(96, 165, 250, 0.28);
+            color: #bfdbfe;
+        }
+
+        .skin-rarity.legendary {
+            background: rgba(251, 191, 36, 0.3);
+            color: #fde68a;
+        }
+
+        .skin-card-check {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffe082;
+            color: #3b4a12;
+            font-size: 0.72rem;
+            font-weight: 900;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .skin-card.selected .skin-card-check {
+            display: flex;
+        }
+
+        @media (max-width: 480px) {
+            .skins-current {
+                gap: 6px;
+            }
+
+            .skins-current-card {
+                gap: 7px;
+                padding: 6px;
+            }
+
+            .skins-current-preview {
+                width: 64px;
+                height: 64px;
+                flex-basis: 64px;
+            }
+
+            .skins-current-name {
+                font-size: 0.86rem;
+            }
+
+            .skins-grid {
+                grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+                max-height: 38vh;
+            }
+
+            .skin-card-name {
+                font-size: 0.72rem;
+            }
+        }
+
         @media (max-width: 430px) {
             html.touch-ui #multiplayerBtn { padding: 0 11px; }
             html.touch-ui #multiplayerBtn .pill-label { display: none; }
@@ -1637,6 +1945,7 @@
             <div class="profile-sub" id="profileJoined"></div>
             <div class="profile-stats" id="profileStats"></div>
             <div class="profile-actions">
+                <button class="btn" onclick="openSkins()">🎨 Скины</button>
                 <button class="btn" onclick="openLeaderboard()">🥇 Таблица лидеров</button>
                 <button class="btn btn-ghost" onclick="openSettings()">⚙️ Настройки</button>
                 <button class="btn btn-ghost" onclick="logout()">Выйти из аккаунта</button>
@@ -1761,6 +2070,52 @@
                 </div>
                 <div class="auth-message" id="mpRoomMessage" role="alert"></div>
                 <div class="mp-hint" id="mpRoomHint"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="skinsModal" aria-hidden="true">
+        <div class="modal modal-wide skins-modal" role="dialog" aria-modal="true" aria-labelledby="skinsTitle">
+            <button type="button" class="modal-close" onclick="closeModals()" title="Закрыть" aria-label="Закрыть">✕</button>
+            <div class="modal-title" id="skinsTitle">🎨 Гардероб скинов</div>
+
+            <div class="skins-current">
+                <div class="skins-current-card">
+                    <canvas id="skinSnakePreview" class="skins-current-preview" width="200" height="200"></canvas>
+                    <div class="skins-current-info">
+                        <span class="skins-current-label">Змейка</span>
+                        <span class="skins-current-name" id="skinSnakeName">—</span>
+                        <span class="skin-rarity common" id="skinSnakeRarity">Обычный</span>
+                    </div>
+                </div>
+                <div class="skins-current-card">
+                    <canvas id="skinApplePreview" class="skins-current-preview" width="200" height="200"></canvas>
+                    <div class="skins-current-info">
+                        <span class="skins-current-label">Яблоко</span>
+                        <span class="skins-current-name" id="skinAppleName">—</span>
+                        <span class="skin-rarity common" id="skinAppleRarity">Обычный</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="skins-tabs" role="tablist">
+                <button type="button" class="skins-tab active" data-kind="snake" onclick="selectSkinsTab('snake')">🐍 Змейки</button>
+                <button type="button" class="skins-tab" data-kind="apple" onclick="selectSkinsTab('apple')">🍎 Яблоки</button>
+            </div>
+
+            <div class="skin-filters" id="skinFilters">
+                <button type="button" class="skin-filter active" data-rarity="all" onclick="selectSkinRarity('all')">Все</button>
+                <button type="button" class="skin-filter" data-rarity="common" onclick="selectSkinRarity('common')">Обычные <small>20</small></button>
+                <button type="button" class="skin-filter" data-rarity="uncommon" onclick="selectSkinRarity('uncommon')">Необычные <small>15</small></button>
+                <button type="button" class="skin-filter" data-rarity="rare" onclick="selectSkinRarity('rare')">Редкие <small>10</small></button>
+                <button type="button" class="skin-filter" data-rarity="legendary" onclick="selectSkinRarity('legendary')">Легендарные <small>5</small></button>
+            </div>
+
+            <div class="skins-grid" id="skinsGrid"></div>
+            <div class="auth-message" id="skinsMessage" role="alert"></div>
+            <div class="modal-footnote">
+                50 скинов змеек и 50 скинов яблок. Выбор сохраняется в аккаунте и действует в одиночной
+                и командной игре. В команде цвет змейки остаётся красным или синим, а узор скина сохраняется.
             </div>
         </div>
     </div>

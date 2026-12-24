@@ -54,21 +54,26 @@ const isType = type => msg => msg.type === type;
 
 async function main() {
   // 1. Приватная комната: создание, вход, старт, ввод, выход.
-  const host = await connect({ mode: 'create', name: 'Хозяин', team: 'red' });
+  const host = await connect({ mode: 'create', name: 'Хозяин', team: 'red', skin: 'snake-47' });
   const wHost = await host.waitFor(isType('welcome'));
   assert.equal(wHost.room.state, 'lobby');
   assert.equal(wHost.room.players.length, 1);
   assert.equal(wHost.you.team, 'red');
   assert.equal(wHost.you.isHost, true);
+  assert.equal(wHost.you.skin, 'snake-47');
+  assert.equal(wHost.room.players[0].skin, 'snake-47');
   const code = wHost.room.code;
   assert.match(code, /^[A-Z0-9]{5}$/);
 
-  const guest = await connect({ mode: 'join', room: code, name: 'Гость', team: 'blue' });
+  // Некорректный идентификатор скина заменяется скином по умолчанию.
+  const guest = await connect({ mode: 'join', room: code, name: 'Гость', team: 'blue', skin: 'snake-99' });
   const wGuest = await guest.waitFor(isType('welcome'));
   assert.equal(wGuest.room.code, code);
   assert.equal(wGuest.you.team, 'blue');
   assert.equal(wGuest.you.isHost, false);
+  assert.equal(wGuest.you.skin, 'snake-01');
   assert.equal(wGuest.room.players.length, 2);
+  assert.equal(wGuest.room.players.find(p => p.id === wGuest.you.id)?.skin, 'snake-01');
 
   // Автостарта в приватной комнате нет.
   await sleep(150);
@@ -94,8 +99,10 @@ async function main() {
   const blueStart = roundStart.tick.snakes.find(s => s.team === 'blue');
   assert.deepEqual(redStart.cells[0], { x: 8, y: 6 });
   assert.equal(redStart.dir, 'RIGHT');
+  assert.equal(redStart.skin, 'snake-47');
   assert.deepEqual(blueStart.cells[0], { x: 31, y: 6 });
   assert.equal(blueStart.dir, 'LEFT');
+  assert.equal(blueStart.skin, 'snake-01');
   const guestRound = await guest.waitFor(isType('roundStart'), 5000, 'guest roundStart');
   assert.equal(guestRound.room.round, 1);
 
@@ -130,11 +137,12 @@ async function main() {
   await sleep(150);
 
   // 3. Быстрый матч: двое auto попадают в одну публичную комнату и автостартуют.
-  const q1 = await connect({ mode: 'quick', name: 'Игрок Один', team: 'auto' });
+  const q1 = await connect({ mode: 'quick', name: 'Игрок Один', team: 'auto', skin: 'snake-50' });
   const qw1 = await q1.waitFor(isType('welcome'));
   assert.equal(qw1.room.public, true);
   assert.equal(qw1.room.grid, 40);
   assert.equal(qw1.you.team, 'red');
+  assert.equal(qw1.you.skin, 'snake-50');
   const q2 = await connect({ mode: 'quick', name: 'Игрок Два', team: 'auto' });
   const qw2 = await q2.waitFor(isType('welcome'));
   assert.equal(qw2.room.code, qw1.room.code);
@@ -143,6 +151,8 @@ async function main() {
   assert.ok(qRoom.room.startAt > qRoom.now);
   const qStart = await q1.waitFor(isType('roundStart'), 7000, 'quick roundStart');
   assert.equal(qStart.room.players.length, 2);
+  assert.equal(qStart.tick.snakes.find(s => s.id === qw1.you.id)?.skin, 'snake-50');
+  assert.equal(qStart.tick.snakes.find(s => s.id === qw2.you.id)?.skin, 'snake-01');
   // В быстром матче тоже можно завершить раунд, уведя обе змейки в стену.
   q1.send({ type: 'dir', dir: 'UP' });
   q2.send({ type: 'dir', dir: 'UP' });

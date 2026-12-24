@@ -52,6 +52,11 @@ function parseTeam(raw) {
   return value === 'red' || value === 'blue' ? value : 'auto';
 }
 
+function sanitizeSkin(raw) {
+  const value = String(raw || '').trim();
+  return /^snake-(0[1-9]|[1-4][0-9]|50)$/.test(value) ? value : 'snake-01';
+}
+
 function keyOf(cell) {
   return cell.x + ',' + cell.y;
 }
@@ -187,6 +192,7 @@ export class GameHub {
       return fail('Неизвестный режим подключения.');
     }
     const requestedTeam = parseTeam(url.searchParams.get('team'));
+    const requestedSkin = sanitizeSkin(url.searchParams.get('skin'));
     const requestedRoom = String(url.searchParams.get('room') || '').trim().toUpperCase();
 
     const now = Date.now();
@@ -235,6 +241,7 @@ export class GameHub {
       id,
       name,
       team,
+      skin: requestedSkin,
       ws: server,
       joinedAt: now,
       score: 0,
@@ -273,7 +280,7 @@ export class GameHub {
     this.send(server, {
       type: 'welcome',
       now: Date.now(),
-      you: { id, name, team, isHost: room.hostId === id },
+      you: { id, name, team, skin: requestedSkin, isHost: room.hostId === id },
       room: this.snapshotRoom(room),
       tickMs: TICK_MS
     });
@@ -328,6 +335,7 @@ export class GameHub {
         id: player.id,
         name: player.name,
         team: player.team,
+        skin: player.skin || 'snake-01',
         score: player.score || 0,
         alive: !!player.alive,
         isHost: player.id === room.hostId
@@ -352,6 +360,7 @@ export class GameHub {
           id: snake.playerId,
           team: snake.team,
           name: snake.name,
+          skin: snake.skin || 'snake-01',
           dir: snake.dir,
           cells: snake.cells.map(cell => ({ x: cell.x, y: cell.y })),
           score: snake.score
@@ -532,6 +541,7 @@ export class GameHub {
           playerId: player.id,
           team,
           name: player.name,
+          skin: player.skin || 'snake-01',
           cells,
           dir: team === 'red' ? 'RIGHT' : 'LEFT',
           queue: [],

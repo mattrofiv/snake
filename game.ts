@@ -23,6 +23,8 @@ interface Account {
     name: string;
     bests: AccountBests;
     created: number | null;
+    snakeSkin?: string;
+    appleSkin?: string;
 }
 
 interface AccountRecord {
@@ -32,6 +34,8 @@ interface AccountRecord {
     iter?: number;
     created?: number;
     bests?: Partial<AccountBests>;
+    snakeSkin?: string;
+    appleSkin?: string;
 }
 
 interface AccountShard {
@@ -65,6 +69,7 @@ interface MpPlayer {
     score: number;
     alive: boolean;
     isHost: boolean;
+    skin?: string;
 }
 
 interface MpRoundResult {
@@ -104,6 +109,7 @@ interface MpSnake {
     dir: Direction;
     cells: Cell[];
     score: number;
+    skin?: string;
 }
 
 interface MpPlayerTick {
@@ -137,6 +143,60 @@ interface SnakePalette {
     highlight: string;
 }
 
+type RarityKey = 'common' | 'uncommon' | 'rare' | 'legendary';
+
+interface RarityInfo {
+    label: string;
+    plural: string;
+}
+
+type SnakePattern =
+    | 'classic' | 'scales' | 'bands' | 'stripes' | 'dots' | 'diamonds'
+    | 'zigzag' | 'waves' | 'hearts' | 'sparkles' | 'honey' | 'checker'
+    | 'crystal' | 'flames' | 'rainbow' | 'lava' | 'void' | 'neon';
+
+interface SnakeSkinDef {
+    id: string;
+    name: string;
+    rarity: RarityKey;
+    palette: SnakePalette;
+    pattern: SnakePattern;
+    accent: string;
+    accent2?: string;
+    glow?: string;
+    eye?: string;
+    animated?: boolean;
+}
+
+type ApplePattern =
+    | 'classic' | 'stripes' | 'dots' | 'candy' | 'honey' | 'plaid' | 'rings'
+    | 'frost' | 'scales' | 'swirl' | 'rainbow' | 'galaxy' | 'stars' | 'hearts'
+    | 'moon' | 'lightning' | 'pixel' | 'crystal' | 'neon' | 'flame'
+    | 'volcano' | 'holo' | 'aurora';
+
+interface AppleSkinDef {
+    id: string;
+    name: string;
+    rarity: RarityKey;
+    light: string;
+    main: string;
+    dark: string;
+    deep: string;
+    outline: string;
+    accent: string;
+    accent2?: string;
+    stem: string;
+    leafA: string;
+    leafB: string;
+    leafC: string;
+    leafOutline: string;
+    leafVein: string;
+    pattern: ApplePattern;
+    glow?: string;
+    sparkle?: boolean;
+    animated?: boolean;
+}
+
 // Сенсорный интерфейс (джойстик) включается на телефонах и планшетах.
 // ?touch=1 — принудительно показать джойстик на компьютере для проверки.
 (function () {
@@ -153,7 +213,7 @@ interface SnakePalette {
 })();
 
 const canvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
-const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+let ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
 const scoreElement = document.getElementById('score') as HTMLElement;
 const highScoreElement = document.getElementById('highScore') as HTMLElement;
 const gameOverScreen = document.getElementById('gameOverScreen') as HTMLDivElement;
@@ -223,6 +283,14 @@ const mpBluePlayers = document.getElementById('mpBluePlayers') as HTMLElement;
 const mpStartBtn = document.getElementById('mpStartBtn') as HTMLButtonElement;
 const mpSwitchBtn = document.getElementById('mpSwitchBtn') as HTMLButtonElement;
 const mpRoomHint = document.getElementById('mpRoomHint') as HTMLElement;
+const skinsGrid = document.getElementById('skinsGrid') as HTMLElement;
+const skinsMessage = document.getElementById('skinsMessage') as HTMLElement;
+const skinSnakePreview = document.getElementById('skinSnakePreview') as HTMLCanvasElement;
+const skinApplePreview = document.getElementById('skinApplePreview') as HTMLCanvasElement;
+const skinSnakeName = document.getElementById('skinSnakeName') as HTMLElement;
+const skinAppleName = document.getElementById('skinAppleName') as HTMLElement;
+const skinSnakeRarity = document.getElementById('skinSnakeRarity') as HTMLElement;
+const skinAppleRarity = document.getElementById('skinAppleRarity') as HTMLElement;
 const isTouchUi: boolean = document.documentElement.classList.contains('touch-ui');
 
 // Простые звуковые эффекты (WebAudio)
@@ -612,7 +680,9 @@ function saveSessionCache() {
             id: currentAccount.id,
             name: currentAccount.name,
             bests: currentAccount.bests,
-            created: currentAccount.created || null
+            created: currentAccount.created || null,
+            snakeSkin: normalizeSnakeSkinId(currentAccount.snakeSkin),
+            appleSkin: normalizeAppleSkinId(currentAccount.appleSkin)
         }));
     } catch (err) { }
 }
@@ -635,13 +705,18 @@ function updateAccountButton() {
 }
 
 function applyAccount(account) {
+    const prevAccountId = currentAccount ? currentAccount.id : null;
     currentAccount = account;
+    const nextAccountId = account ? account.id : null;
+    const skinsPending = skinSaveDirty || skinSaveInFlight || skinSaveTimer !== null;
+    if (!skinsPending || nextAccountId !== prevAccountId) applySkinsFromAccount();
     updateAccountButton();
     updateStartHint();
     refreshRecordDisplay();
     if (activeModal === 'profileModal') {
         if (currentAccount) renderProfile(); else closeModals();
     }
+    if (activeModal === 'skinsModal' && !currentAccount) closeModals();
 }
 
 async function restoreSession() {
@@ -655,7 +730,9 @@ async function restoreSession() {
         id: cached.id,
         name: cached.name,
         bests: normalizeBests(cached.bests),
-        created: cached.created || null
+        created: cached.created || null,
+        snakeSkin: normalizeSnakeSkinId(cached.snakeSkin),
+        appleSkin: normalizeAppleSkinId(cached.appleSkin)
     });
     try {
         const record = await readAccount(cached.id);
@@ -670,7 +747,9 @@ async function restoreSession() {
             id: cached.id,
             name: record.name,
             bests: normalizeBests(record.bests),
-            created: record.created || cached.created || null
+            created: record.created || cached.created || null,
+            snakeSkin: normalizeSnakeSkinId(record.snakeSkin),
+            appleSkin: normalizeAppleSkinId(record.appleSkin)
         });
         saveSessionCache();
     } catch (err) {
@@ -683,7 +762,9 @@ function finishLogin(id: string, record: AccountRecord, toastMessage?: string) {
         id,
         name: record.name || '',
         bests: normalizeBests(record.bests),
-        created: record.created || null
+        created: record.created || null,
+        snakeSkin: normalizeSnakeSkinId(record.snakeSkin),
+        appleSkin: normalizeAppleSkinId(record.appleSkin)
     };
     applyAccount(account);
     saveSessionCache();
@@ -797,7 +878,9 @@ async function submitAuth(event) {
                 hash,
                 iter: PBKDF2_ITERATIONS,
                 created: Date.now(),
-                bests: emptyBests()
+                bests: emptyBests(),
+                snakeSkin: DEFAULT_SNAKE_SKIN_ID,
+                appleSkin: DEFAULT_APPLE_SKIN_ID
             };
             const saved = await patchAccount(id, record);
             if (!saved || saved.success === false) throw new Error('Не удалось создать аккаунт');
@@ -875,7 +958,9 @@ async function syncAccountFromServer() {
             id: accId,
             name: record.name,
             bests: normalizeBests(record.bests),
-            created: record.created || currentAccount.created || null
+            created: record.created || currentAccount.created || null,
+            snakeSkin: normalizeSnakeSkinId(record.snakeSkin),
+            appleSkin: normalizeAppleSkinId(record.appleSkin)
         });
         saveSessionCache();
     } catch (err) {
@@ -1013,7 +1098,9 @@ async function saveUsername() {
             hash: record.hash,
             iter: parseInt(String(record.iter), 10) || PBKDF2_ITERATIONS,
             created: record.created || Date.now(),
-            bests
+            bests,
+            snakeSkin: normalizeSnakeSkinId(record.snakeSkin),
+            appleSkin: normalizeAppleSkinId(record.appleSkin)
         };
 
         if (newId === oldId) {
@@ -1038,7 +1125,9 @@ async function saveUsername() {
             id: newId,
             name: newName,
             bests,
-            created: updatedRecord.created
+            created: updatedRecord.created,
+            snakeSkin: updatedRecord.snakeSkin,
+            appleSkin: updatedRecord.appleSkin
         });
         saveSessionCache();
         if (settingsName) settingsName.value = newName;
@@ -1306,6 +1395,536 @@ async function submitPendingRun(force = false) {
 
 refreshRecordDisplay();
 
+// ===================== СКИНЫ =====================
+const RARITIES: Record<RarityKey, RarityInfo> = {
+    common: { label: 'Обычный', plural: 'Обычные' },
+    uncommon: { label: 'Необычный', plural: 'Необычные' },
+    rare: { label: 'Редкий', plural: 'Редкие' },
+    legendary: { label: 'Легендарный', plural: 'Легендарные' }
+};
+const RARITY_ORDER: RarityKey[] = ['common', 'uncommon', 'rare', 'legendary'];
+const SKIN_TABS: { key: 'snake' | 'apple'; label: string }[] = [
+    { key: 'snake', label: '🐍 Змейки' },
+    { key: 'apple', label: '🍎 Яблоки' }
+];
+
+const SNAKE_SKINS: SnakeSkinDef[] = [
+    // ---------- Обычные (20) ----------
+    { id: 'snake-01', name: 'Сапфир', rarity: 'common', pattern: 'classic', accent: '#bfdbfe',
+      palette: { top: '#60a5fa', mid: '#3b82f6', bottom: '#2563eb', outline: '#1e40af', highlight: '#bfdbfe' } },
+    { id: 'snake-02', name: 'Изумруд', rarity: 'common', pattern: 'scales', accent: '#a7f3d0', accent2: '#065f46',
+      palette: { top: '#6ee7b7', mid: '#10b981', bottom: '#047857', outline: '#064e3b', highlight: '#d1fae5' } },
+    { id: 'snake-03', name: 'Апельсин', rarity: 'common', pattern: 'bands', accent: '#ffe4c4',
+      palette: { top: '#fdba74', mid: '#f97316', bottom: '#c2410c', outline: '#7c2d12', highlight: '#ffedd5' } },
+    { id: 'snake-04', name: 'Лимон', rarity: 'common', pattern: 'dots', accent: '#fffbeb',
+      palette: { top: '#fef08a', mid: '#facc15', bottom: '#ca8a04', outline: '#713f12', highlight: '#fefce8' } },
+    { id: 'snake-05', name: 'Вишня', rarity: 'common', pattern: 'stripes', accent: '#fecdd3',
+      palette: { top: '#fb7185', mid: '#e11d48', bottom: '#9f1239', outline: '#4c0519', highlight: '#ffe4e6' } },
+    { id: 'snake-06', name: 'Лаванда', rarity: 'common', pattern: 'classic', accent: '#e9d5ff',
+      palette: { top: '#d8b4fe', mid: '#a855f7', bottom: '#7e22ce', outline: '#3b0764', highlight: '#f3e8ff' } },
+    { id: 'snake-07', name: 'Бирюза', rarity: 'common', pattern: 'diamonds', accent: '#a5f3fc',
+      palette: { top: '#67e8f9', mid: '#06b6d4', bottom: '#0e7490', outline: '#164e63', highlight: '#cffafe' } },
+    { id: 'snake-08', name: 'Коралл', rarity: 'common', pattern: 'stripes', accent: '#fff1f2',
+      palette: { top: '#fda4af', mid: '#fb7185', bottom: '#be123c', outline: '#881337', highlight: '#ffe4e6' } },
+    { id: 'snake-09', name: 'Мята', rarity: 'common', pattern: 'dots', accent: '#ffffff',
+      palette: { top: '#a7f3d0', mid: '#34d399', bottom: '#059669', outline: '#064e3b', highlight: '#ecfdf5' } },
+    { id: 'snake-10', name: 'Шоколад', rarity: 'common', pattern: 'bands', accent: '#ddb892',
+      palette: { top: '#b08968', mid: '#7f5539', bottom: '#4a2c1a', outline: '#2b160c', highlight: '#e6ccb2' } },
+    { id: 'snake-11', name: 'Графит', rarity: 'common', pattern: 'scales', accent: '#d1d5db', accent2: '#111827',
+      palette: { top: '#9ca3af', mid: '#4b5563', bottom: '#1f2937', outline: '#030712', highlight: '#e5e7eb' } },
+    { id: 'snake-12', name: 'Роза', rarity: 'common', pattern: 'dots', accent: '#ffe4f1',
+      palette: { top: '#fbcfe8', mid: '#ec4899', bottom: '#be185d', outline: '#831843', highlight: '#fdf2f8' } },
+    { id: 'snake-13', name: 'Олива', rarity: 'common', pattern: 'bands', accent: '#d9f99d',
+      palette: { top: '#bef264', mid: '#84a92c', bottom: '#4d7c0f', outline: '#293c0a', highlight: '#ecfccb' } },
+    { id: 'snake-14', name: 'Индиго', rarity: 'common', pattern: 'diamonds', accent: '#c7d2fe',
+      palette: { top: '#a5b4fc', mid: '#6366f1', bottom: '#3730a3', outline: '#1e1b4b', highlight: '#e0e7ff' } },
+    { id: 'snake-15', name: 'Небо', rarity: 'common', pattern: 'classic', accent: '#e0f2fe',
+      palette: { top: '#bae6fd', mid: '#38bdf8', bottom: '#0284c7', outline: '#0c4a6e', highlight: '#f0f9ff' } },
+    { id: 'snake-16', name: 'Песок', rarity: 'common', pattern: 'scales', accent: '#f5deb3', accent2: '#92400e',
+      palette: { top: '#fde68a', mid: '#d9a55b', bottom: '#a16207', outline: '#5c3a0a', highlight: '#fef3c7' } },
+    { id: 'snake-17', name: 'Слива', rarity: 'common', pattern: 'stripes', accent: '#f5d0fe',
+      palette: { top: '#e9a6f5', mid: '#c026d3', bottom: '#86198f', outline: '#4a044e', highlight: '#fae8ff' } },
+    { id: 'snake-18', name: 'Лайм', rarity: 'common', pattern: 'dots', accent: '#ffffff',
+      palette: { top: '#d9f99d', mid: '#a3e635', bottom: '#65a30d', outline: '#365314', highlight: '#f7fee7' } },
+    { id: 'snake-19', name: 'Сталь', rarity: 'common', pattern: 'bands', accent: '#94a3b8',
+      palette: { top: '#cbd5e1', mid: '#64748b', bottom: '#334155', outline: '#0f172a', highlight: '#f1f5f9' } },
+    { id: 'snake-20', name: 'Терракота', rarity: 'common', pattern: 'diamonds', accent: '#ffedd5',
+      palette: { top: '#fdba74', mid: '#c2683f', bottom: '#8a3b22', outline: '#431407', highlight: '#fed7aa' } },
+
+    // ---------- Необычные (15) ----------
+    { id: 'snake-21', name: 'Неоновая мята', rarity: 'uncommon', pattern: 'neon', accent: '#a7ffeb', accent2: '#34d399', glow: '#2dd4bf',
+      palette: { top: '#5eead4', mid: '#14b8a6', bottom: '#0f766e', outline: '#042f2e', highlight: '#ccfbf1' } },
+    { id: 'snake-22', name: 'Электрик', rarity: 'uncommon', pattern: 'zigzag', accent: '#fde047', accent2: '#ffffff', glow: '#60a5fa',
+      palette: { top: '#93c5fd', mid: '#3b82f6', bottom: '#1d4ed8', outline: '#172554', highlight: '#dbeafe' } },
+    { id: 'snake-23', name: 'Лесной мох', rarity: 'uncommon', pattern: 'waves', accent: '#84a98c', accent2: '#dad7cd',
+      palette: { top: '#a3b18a', mid: '#588157', bottom: '#344e41', outline: '#1a2a22', highlight: '#dbe5cf' } },
+    { id: 'snake-24', name: 'Океан', rarity: 'uncommon', pattern: 'waves', accent: '#bae6fd', accent2: '#38bdf8', glow: '#38bdf8',
+      palette: { top: '#7dd3fc', mid: '#0ea5e9', bottom: '#075985', outline: '#082f49', highlight: '#e0f2fe' } },
+    { id: 'snake-25', name: 'Закат', rarity: 'uncommon', pattern: 'bands', accent: '#fef3c7', accent2: '#f472b6', glow: '#fb923c',
+      palette: { top: '#fde68a', mid: '#fb923c', bottom: '#db2777', outline: '#701a3e', highlight: '#fff7ed' } },
+    { id: 'snake-26', name: 'Сакура', rarity: 'uncommon', pattern: 'hearts', accent: '#fff1f7', accent2: '#f9a8d4', glow: '#f9a8d4',
+      palette: { top: '#fbcfe8', mid: '#f472b6', bottom: '#be185d', outline: '#831843', highlight: '#fdf2f8' } },
+    { id: 'snake-27', name: 'Ночное небо', rarity: 'uncommon', pattern: 'sparkles', accent: '#fef9c3', accent2: '#c4b5fd', glow: '#818cf8',
+      palette: { top: '#818cf8', mid: '#312e81', bottom: '#1e1b4b', outline: '#0b1026', highlight: '#e0e7ff' } },
+    { id: 'snake-28', name: 'Пепел', rarity: 'uncommon', pattern: 'zigzag', accent: '#f97316', accent2: '#fdba74', glow: '#f97316',
+      palette: { top: '#d6d3d1', mid: '#78716c', bottom: '#3f3f46', outline: '#18181b', highlight: '#f5f5f4' } },
+    { id: 'snake-29', name: 'Медовый', rarity: 'uncommon', pattern: 'honey', accent: '#fef3c7', accent2: '#d97706', glow: '#fbbf24',
+      palette: { top: '#fde68a', mid: '#f59e0b', bottom: '#b45309', outline: '#78350f', highlight: '#fffbeb' } },
+    { id: 'snake-30', name: 'Арбуз', rarity: 'uncommon', pattern: 'stripes', accent: '#166534', accent2: '#fb7185', glow: '#4ade80',
+      palette: { top: '#86efac', mid: '#22c55e', bottom: '#15803d', outline: '#14532d', highlight: '#dcfce7' } },
+    { id: 'snake-31', name: 'Кобальт', rarity: 'uncommon', pattern: 'checker', accent: '#bfdbfe', accent2: '#1d4ed8', glow: '#3b82f6',
+      palette: { top: '#93c5fd', mid: '#2563eb', bottom: '#1e3a8a', outline: '#0f1f5c', highlight: '#dbeafe' } },
+    { id: 'snake-32', name: 'Фуксия', rarity: 'uncommon', pattern: 'zigzag', accent: '#fdf4ff', accent2: '#f472b6', glow: '#e879f9',
+      palette: { top: '#f0abfc', mid: '#d946ef', bottom: '#a21caf', outline: '#4a044e', highlight: '#fae8ff' } },
+    { id: 'snake-33', name: 'Тропикана', rarity: 'uncommon', pattern: 'diamonds', accent: '#fde047', accent2: '#f472b6', glow: '#2dd4bf',
+      palette: { top: '#5eead4', mid: '#14b8a6', bottom: '#0f766e', outline: '#134e4a', highlight: '#fef9c3' } },
+    { id: 'snake-34', name: 'Ржавчина', rarity: 'uncommon', pattern: 'scales', accent: '#fed7aa', accent2: '#7c2d12', glow: '#f97316',
+      palette: { top: '#fdba74', mid: '#b45309', bottom: '#7c2d12', outline: '#3b1206', highlight: '#ffedd5' } },
+    { id: 'snake-35', name: 'Мороз', rarity: 'uncommon', pattern: 'crystal', accent: '#ffffff', accent2: '#bae6fd', glow: '#bae6fd', eye: '#e0f2fe',
+      palette: { top: '#e0f2fe', mid: '#7dd3fc', bottom: '#3b82f6', outline: '#1e3a8a', highlight: '#ffffff' } },
+
+    // ---------- Редкие (10) ----------
+    { id: 'snake-36', name: 'Млечный путь', rarity: 'rare', pattern: 'sparkles', accent: '#fef08a', accent2: '#f0abfc', glow: '#8b5cf6', eye: '#fef9c3',
+      palette: { top: '#c4b5fd', mid: '#6d28d9', bottom: '#1e1b4b', outline: '#0b0820', highlight: '#ede9fe' } },
+    { id: 'snake-37', name: 'Пламя', rarity: 'rare', pattern: 'flames', accent: '#fef08a', accent2: '#fb923c', glow: '#f97316',
+      palette: { top: '#fde047', mid: '#f97316', bottom: '#b91c1c', outline: '#450a0a', highlight: '#fff7ed' } },
+    { id: 'snake-38', name: 'Радуга', rarity: 'rare', pattern: 'rainbow', accent: '#ffffff', accent2: '#fde047', glow: '#e879f9', animated: true,
+      palette: { top: '#fca5a5', mid: '#a78bfa', bottom: '#38bdf8', outline: '#312e81', highlight: '#ffffff' } },
+    { id: 'snake-39', name: 'Самоцвет', rarity: 'rare', pattern: 'crystal', accent: '#fde047', accent2: '#f0abfc', glow: '#34d399',
+      palette: { top: '#6ee7b7', mid: '#059669', bottom: '#065f46', outline: '#022c22', highlight: '#d1fae5' } },
+    { id: 'snake-40', name: 'Неон-панк', rarity: 'rare', pattern: 'neon', accent: '#22d3ee', accent2: '#f472b6', glow: '#e879f9', eye: '#f0abfc',
+      palette: { top: '#67e8f9', mid: '#ec4899', bottom: '#7e22ce', outline: '#1a0626', highlight: '#f0abfc' } },
+    { id: 'snake-41', name: 'Золотой дракон', rarity: 'rare', pattern: 'scales', accent: '#fffbeb', accent2: '#b45309', glow: '#facc15', eye: '#fef3c7',
+      palette: { top: '#fef08a', mid: '#eab308', bottom: '#a16207', outline: '#422006', highlight: '#fffde7' } },
+    { id: 'snake-42', name: 'Вулкан', rarity: 'rare', pattern: 'lava', accent: '#fb923c', accent2: '#fef08a', glow: '#f97316',
+      palette: { top: '#9ca3af', mid: '#4b5563', bottom: '#1f2937', outline: '#0a0a0a', highlight: '#fdba74' } },
+    { id: 'snake-43', name: 'Ледяной кристалл', rarity: 'rare', pattern: 'crystal', accent: '#e0f2fe', accent2: '#7dd3fc', glow: '#a5f3fc', eye: '#e0f2fe',
+      palette: { top: '#ffffff', mid: '#a5f3fc', bottom: '#0ea5e9', outline: '#0c4a6e', highlight: '#ffffff' } },
+    { id: 'snake-44', name: 'Гроза', rarity: 'rare', pattern: 'lava', accent: '#fef08a', accent2: '#ffffff', glow: '#a78bfa',
+      palette: { top: '#c4b5fd', mid: '#4c1d95', bottom: '#1e1b4b', outline: '#090614', highlight: '#ede9fe' } },
+    { id: 'snake-45', name: 'Феникс', rarity: 'rare', pattern: 'flames', accent: '#fde047', accent2: '#fb7185', glow: '#f43f5e',
+      palette: { top: '#fda4af', mid: '#e11d48', bottom: '#7f1d1d', outline: '#3b0404', highlight: '#fde68a' } },
+
+    // ---------- Легендарные (5) ----------
+    { id: 'snake-46', name: 'Галактический змей', rarity: 'legendary', pattern: 'void', accent: '#fef08a', accent2: '#f0abfc', glow: '#a855f7', eye: '#fef9c3', animated: true,
+      palette: { top: '#a5b4fc', mid: '#7c3aed', bottom: '#1e1b4b', outline: '#08061a', highlight: '#f5f3ff' } },
+    { id: 'snake-47', name: 'Золотой Мидас', rarity: 'legendary', pattern: 'scales', accent: '#fffde7', accent2: '#f59e0b', glow: '#fde047', eye: '#fffbeb', animated: true,
+      palette: { top: '#fff7c2', mid: '#facc15', bottom: '#a16207', outline: '#3b2604', highlight: '#ffffff' } },
+    { id: 'snake-48', name: 'Полярное сияние', rarity: 'legendary', pattern: 'rainbow', accent: '#a7f3d0', accent2: '#f0abfc', glow: '#5eead4', eye: '#ecfeff', animated: true,
+      palette: { top: '#86efac', mid: '#22d3ee', bottom: '#6366f1', outline: '#1e1b4b', highlight: '#ffffff' } },
+    { id: 'snake-49', name: 'Тёмная материя', rarity: 'legendary', pattern: 'void', accent: '#f472b6', accent2: '#a78bfa', glow: '#d946ef', eye: '#f0abfc', animated: true,
+      palette: { top: '#6b21a8', mid: '#1f1035', bottom: '#05020c', outline: '#000000', highlight: '#e879f9' } },
+    { id: 'snake-50', name: 'Небесный дракон', rarity: 'legendary', pattern: 'scales', accent: '#fde68a', accent2: '#93c5fd', glow: '#e0f2fe', eye: '#fffbeb', animated: true,
+      palette: { top: '#ffffff', mid: '#bae6fd', bottom: '#6366f1', outline: '#1e3a8a', highlight: '#ffffff' } }
+];
+
+const APPLE_SKINS: AppleSkinDef[] = [
+    // ---------- Обычные (20) ----------
+    { id: 'apple-01', name: 'Классика', rarity: 'common', pattern: 'classic', accent: '#ffb38f', accent2: '#ffe0b2',
+      light: '#ff8a5c', main: '#f44336', dark: '#c62828', deep: '#5a0a0a', outline: '#410808',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-02', name: 'Антоновка', rarity: 'common', pattern: 'stripes', accent: '#ecfccb', accent2: '#bef264',
+      light: '#ecfccb', main: '#84cc16', dark: '#4d7c0f', deep: '#1a2e05', outline: '#14210a',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-03', name: 'Жёлтое', rarity: 'common', pattern: 'stripes', accent: '#fffbeb', accent2: '#fde68a',
+      light: '#fef9c3', main: '#facc15', dark: '#ca8a04', deep: '#713f12', outline: '#422006',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-04', name: 'Румяное', rarity: 'common', pattern: 'stripes', accent: '#fecaca', accent2: '#fef3c7',
+      light: '#fde68a', main: '#f97316', dark: '#dc2626', deep: '#7f1d1d', outline: '#3f0d0d',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-05', name: 'Розовое', rarity: 'common', pattern: 'dots', accent: '#ffffff', accent2: '#fdf2f8',
+      light: '#fce7f3', main: '#f472b6', dark: '#be185d', deep: '#831843', outline: '#500724',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-06', name: 'Сливовое', rarity: 'common', pattern: 'rings', accent: '#f3e8ff', accent2: '#c084fc',
+      light: '#e9d5ff', main: '#9333ea', dark: '#581c87', deep: '#2e1065', outline: '#1e0b3c',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-07', name: 'Вишнёвое', rarity: 'common', pattern: 'dots', accent: '#ffe4e6', accent2: '#fda4af',
+      light: '#fecdd3', main: '#be123c', dark: '#7f1d1d', deep: '#3b0404', outline: '#240202',
+      stem: '#4a2c1a', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-08', name: 'Персиковое', rarity: 'common', pattern: 'candy', accent: '#fff7ed', accent2: '#fdba74',
+      light: '#ffe4d6', main: '#fb923c', dark: '#ea580c', deep: '#7c2d12', outline: '#431407',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-09', name: 'Карамельное', rarity: 'common', pattern: 'stripes', accent: '#fef3c7', accent2: '#fbbf24',
+      light: '#fde68a', main: '#d97706', dark: '#92400e', deep: '#451a03', outline: '#2a1002',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-10', name: 'Шоколадное', rarity: 'common', pattern: 'stripes', accent: '#f5deb3', accent2: '#c08552',
+      light: '#d3a777', main: '#8b5a2b', dark: '#5a3418', deep: '#2a1608', outline: '#170b03',
+      stem: '#3b2312', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-11', name: 'Коричное', rarity: 'common', pattern: 'rings', accent: '#fde68a', accent2: '#f59e0b',
+      light: '#f5cba7', main: '#b45309', dark: '#78350f', deep: '#3b1a05', outline: '#230f02',
+      stem: '#4a2c1a', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-12', name: 'Медовое', rarity: 'common', pattern: 'honey', accent: '#fffbeb', accent2: '#d97706',
+      light: '#fef9c3', main: '#eab308', dark: '#a16207', deep: '#422006', outline: '#2a1403',
+      stem: '#5a3418', leafA: '#ca8a04', leafB: '#fde047', leafC: '#a16207', leafOutline: '#713f12', leafVein: '#fef9c3' },
+    { id: 'apple-13', name: 'Ледяное', rarity: 'common', pattern: 'frost', accent: '#ffffff', accent2: '#bae6fd',
+      light: '#f0f9ff', main: '#7dd3fc', dark: '#0284c7', deep: '#0c4a6e', outline: '#082f49',
+      stem: '#64748b', leafA: '#38bdf8', leafB: '#bae6fd', leafC: '#0369a1', leafOutline: '#0c4a6e', leafVein: '#f0f9ff' },
+    { id: 'apple-14', name: 'Снежное', rarity: 'common', pattern: 'frost', accent: '#ffffff', accent2: '#e2e8f0',
+      light: '#ffffff', main: '#e2e8f0', dark: '#94a3b8', deep: '#475569', outline: '#1e293b',
+      stem: '#64748b', leafA: '#94a3b8', leafB: '#e2e8f0', leafC: '#475569', leafOutline: '#334155', leafVein: '#ffffff' },
+    { id: 'apple-15', name: 'Мятное', rarity: 'common', pattern: 'swirl', accent: '#ecfdf5', accent2: '#6ee7b7',
+      light: '#d1fae5', main: '#6ee7b7', dark: '#059669', deep: '#064e3b', outline: '#022c22',
+      stem: '#065f46', leafA: '#059669', leafB: '#6ee7b7', leafC: '#047857', leafOutline: '#064e3b', leafVein: '#ecfdf5' },
+    { id: 'apple-16', name: 'Лаймовое', rarity: 'common', pattern: 'stripes', accent: '#f7fee7', accent2: '#d9f99d',
+      light: '#ecfccb', main: '#a3e635', dark: '#4d7c0f', deep: '#1a2e05', outline: '#0f1f03',
+      stem: '#3f6212', leafA: '#4d7c0f', leafB: '#a3e635', leafC: '#365314', leafOutline: '#1a2e05', leafVein: '#ecfccb' },
+    { id: 'apple-17', name: 'Арбузное', rarity: 'common', pattern: 'stripes', accent: '#14532d', accent2: '#4ade80',
+      light: '#bbf7d0', main: '#22c55e', dark: '#15803d', deep: '#052e16', outline: '#052e16',
+      stem: '#14532d', leafA: '#15803d', leafB: '#4ade80', leafC: '#166534', leafOutline: '#052e16', leafVein: '#dcfce7' },
+    { id: 'apple-18', name: 'Дынное', rarity: 'common', pattern: 'plaid', accent: '#fb923c', accent2: '#fef9c3',
+      light: '#fef9c3', main: '#fde047', dark: '#eab308', deep: '#854d0e', outline: '#422006',
+      stem: '#a16207', leafA: '#65a30d', leafB: '#bef264', leafC: '#3f6212', leafOutline: '#1a2e05', leafVein: '#ecfccb' },
+    { id: 'apple-19', name: 'Кокосовое', rarity: 'common', pattern: 'dots', accent: '#ffffff', accent2: '#b08968',
+      light: '#faf6ee', main: '#d6c7a1', dark: '#8d7b5a', deep: '#3f3424', outline: '#231c12',
+      stem: '#5a3418', leafA: '#2e7d32', leafB: '#66bb6a', leafC: '#1b5e20', leafOutline: '#0f3c14', leafVein: '#cdf0b9' },
+    { id: 'apple-20', name: 'Земляничное', rarity: 'common', pattern: 'dots', accent: '#fef08a', accent2: '#ffffff',
+      light: '#fecdd3', main: '#ef4444', dark: '#b91c1c', deep: '#450a0a', outline: '#2a0505',
+      stem: '#5a3418', leafA: '#16a34a', leafB: '#86efac', leafC: '#15803d', leafOutline: '#14532d', leafVein: '#dcfce7' },
+
+    // ---------- Необычные (15) ----------
+    { id: 'apple-21', name: 'Изумрудное', rarity: 'uncommon', pattern: 'crystal', accent: '#d1fae5', accent2: '#34d399',
+      light: '#a7f3d0', main: '#10b981', dark: '#047857', deep: '#022c22', outline: '#011a14',
+      stem: '#065f46', leafA: '#047857', leafB: '#6ee7b7', leafC: '#065f46', leafOutline: '#022c22', leafVein: '#d1fae5' },
+    { id: 'apple-22', name: 'Сапфировое', rarity: 'uncommon', pattern: 'crystal', accent: '#dbeafe', accent2: '#60a5fa',
+      light: '#bfdbfe', main: '#2563eb', dark: '#1e3a8a', deep: '#0f172a', outline: '#080e24',
+      stem: '#1e3a8a', leafA: '#3b82f6', leafB: '#93c5fd', leafC: '#1d4ed8', leafOutline: '#0f172a', leafVein: '#dbeafe' },
+    { id: 'apple-23', name: 'Аметистовое', rarity: 'uncommon', pattern: 'crystal', accent: '#f3e8ff', accent2: '#c084fc',
+      light: '#e9d5ff', main: '#9333ea', dark: '#6b21a8', deep: '#2e1065', outline: '#1b0838',
+      stem: '#581c87', leafA: '#7c3aed', leafB: '#d8b4fe', leafC: '#6d28d9', leafOutline: '#2e1065', leafVein: '#f3e8ff' },
+    { id: 'apple-24', name: 'Рубиновое', rarity: 'uncommon', pattern: 'crystal', accent: '#ffe4e6', accent2: '#fb7185',
+      light: '#fda4af', main: '#e11d48', dark: '#9f1239', deep: '#4c0519', outline: '#2b020d',
+      stem: '#881337', leafA: '#be123c', leafB: '#fda4af', leafC: '#9f1239', leafOutline: '#4c0519', leafVein: '#ffe4e6' },
+    { id: 'apple-25', name: 'Огненное', rarity: 'uncommon', pattern: 'flame', accent: '#fef08a', accent2: '#fb923c',
+      light: '#fef08a', main: '#f97316', dark: '#dc2626', deep: '#7f1d1d', outline: '#3b0a0a',
+      stem: '#7c2d12', leafA: '#f59e0b', leafB: '#fde047', leafC: '#dc2626', leafOutline: '#7c2d12', leafVein: '#fff7ed' },
+    { id: 'apple-26', name: 'Ледниковое', rarity: 'uncommon', pattern: 'stars', accent: '#ffffff', accent2: '#cffafe',
+      light: '#f0fdff', main: '#67e8f9', dark: '#0891b2', deep: '#164e63', outline: '#083344',
+      stem: '#0e7490', leafA: '#0891b2', leafB: '#a5f3fc', leafC: '#0e7490', leafOutline: '#083344', leafVein: '#cffafe' },
+    { id: 'apple-27', name: 'Полярное', rarity: 'uncommon', pattern: 'frost', accent: '#ffffff', accent2: '#bfdbfe',
+      light: '#dbeafe', main: '#60a5fa', dark: '#1d4ed8', deep: '#1e3a8a', outline: '#0f1f4a',
+      stem: '#1e40af', leafA: '#3b82f6', leafB: '#bfdbfe', leafC: '#1d4ed8', leafOutline: '#0f1f4a', leafVein: '#eff6ff' },
+    { id: 'apple-28', name: 'Северное сияние', rarity: 'uncommon', pattern: 'aurora', accent: '#86efac', accent2: '#c084fc',
+      light: '#a7f3d0', main: '#2dd4bf', dark: '#4338ca', deep: '#1e1b4b', outline: '#0b1030',
+      stem: '#312e81', leafA: '#34d399', leafB: '#a7f3d0', leafC: '#6366f1', leafOutline: '#1e1b4b', leafVein: '#d1fae5' },
+    { id: 'apple-29', name: 'Космическое', rarity: 'uncommon', pattern: 'galaxy', accent: '#fef08a', accent2: '#f0abfc',
+      light: '#c4b5fd', main: '#6d28d9', dark: '#312e81', deep: '#0b0820', outline: '#05030f',
+      stem: '#312e81', leafA: '#6366f1', leafB: '#c4b5fd', leafC: '#4338ca', leafOutline: '#0b0820', leafVein: '#e0e7ff' },
+    { id: 'apple-30', name: 'Галактическое', rarity: 'uncommon', pattern: 'galaxy', accent: '#fef9c3', accent2: '#22d3ee',
+      light: '#f0abfc', main: '#7c3aed', dark: '#1e1b4b', deep: '#050214', outline: '#02010a',
+      stem: '#312e81', leafA: '#7c3aed', leafB: '#f0abfc', leafC: '#38bdf8', leafOutline: '#050214', leafVein: '#f5f3ff' },
+    { id: 'apple-31', name: 'Кристальное', rarity: 'uncommon', pattern: 'crystal', accent: '#ffffff', accent2: '#e0f2fe',
+      light: '#ffffff', main: '#bae6fd', dark: '#38bdf8', deep: '#075985', outline: '#0c4a6e',
+      stem: '#0369a1', leafA: '#38bdf8', leafB: '#e0f2fe', leafC: '#0284c7', leafOutline: '#0c4a6e', leafVein: '#ffffff' },
+    { id: 'apple-32', name: 'Неоновое', rarity: 'uncommon', pattern: 'neon', accent: '#22d3ee', accent2: '#f472b6',
+      light: '#67e8f9', main: '#ec4899', dark: '#7e22ce', deep: '#1a0626', outline: '#0b0212',
+      stem: '#6b21a8', leafA: '#22d3ee', leafB: '#f0abfc', leafC: '#a855f7', leafOutline: '#1a0626', leafVein: '#fdf4ff' },
+    { id: 'apple-33', name: 'Кибер', rarity: 'uncommon', pattern: 'pixel', accent: '#f0abfc', accent2: '#22d3ee',
+      light: '#5eead4', main: '#0ea5e9', dark: '#1e1b4b', deep: '#050816', outline: '#02040c',
+      stem: '#312e81', leafA: '#22d3ee', leafB: '#a5f3fc', leafC: '#6366f1', leafOutline: '#050816', leafVein: '#f0abfc' },
+    { id: 'apple-34', name: 'Пиксельное', rarity: 'uncommon', pattern: 'pixel', accent: '#fde047', accent2: '#f472b6',
+      light: '#93c5fd', main: '#3b82f6', dark: '#1d4ed8', deep: '#172554', outline: '#0a1030',
+      stem: '#1e3a8a', leafA: '#3b82f6', leafB: '#93c5fd', leafC: '#1d4ed8', leafOutline: '#0a1030', leafVein: '#fde047' },
+    { id: 'apple-35', name: 'Радужное', rarity: 'uncommon', pattern: 'rainbow', accent: '#fde047', accent2: '#22d3ee',
+      light: '#fecaca', main: '#f472b6', dark: '#8b5cf6', deep: '#1e1b4b', outline: '#1e1b4b',
+      stem: '#5b21b6', leafA: '#22d3ee', leafB: '#a7f3d0', leafC: '#818cf8', leafOutline: '#1e1b4b', leafVein: '#fdf4ff' },
+
+    // ---------- Редкие (10) ----------
+    { id: 'apple-36', name: 'Звёздное', rarity: 'rare', pattern: 'stars', accent: '#fef9c3', accent2: '#ffffff', glow: '#fbbf24', sparkle: true,
+      light: '#fef08a', main: '#f59e0b', dark: '#7c3aed', deep: '#1e1b4b', outline: '#0b0820',
+      stem: '#713f12', leafA: '#f59e0b', leafB: '#fde68a', leafC: '#7c3aed', leafOutline: '#1e1b4b', leafVein: '#fffbeb' },
+    { id: 'apple-37', name: 'Лунное', rarity: 'rare', pattern: 'moon', accent: '#fef9c3', accent2: '#e0e7ff', glow: '#a5b4fc', sparkle: true,
+      light: '#e0e7ff', main: '#818cf8', dark: '#3730a3', deep: '#1e1b4b', outline: '#0b1026',
+      stem: '#312e81', leafA: '#6366f1', leafB: '#c7d2fe', leafC: '#4338ca', leafOutline: '#1e1b4b', leafVein: '#f5f3ff' },
+    { id: 'apple-38', name: 'Сердечное', rarity: 'rare', pattern: 'hearts', accent: '#ffe4e6', accent2: '#fb7185', glow: '#fb7185', sparkle: true,
+      light: '#fbcfe8', main: '#f43f5e', dark: '#be123c', deep: '#4c0519', outline: '#2b020d',
+      stem: '#881337', leafA: '#e11d48', leafB: '#fda4af', leafC: '#be123c', leafOutline: '#4c0519', leafVein: '#ffe4e6' },
+    { id: 'apple-39', name: 'Грозовое', rarity: 'rare', pattern: 'lightning', accent: '#fde047', accent2: '#a78bfa', glow: '#818cf8', sparkle: true,
+      light: '#c4b5fd', main: '#4f46e5', dark: '#1e1b4b', deep: '#050214', outline: '#02010a',
+      stem: '#312e81', leafA: '#6366f1', leafB: '#c4b5fd', leafC: '#4338ca', leafOutline: '#050214', leafVein: '#fef9c3' },
+    { id: 'apple-40', name: 'Вихревое', rarity: 'rare', pattern: 'swirl', accent: '#ffffff', accent2: '#67e8f9', glow: '#22d3ee', sparkle: true,
+      light: '#a5f3fc', main: '#06b6d4', dark: '#0e7490', deep: '#083344', outline: '#04222c',
+      stem: '#155e75', leafA: '#06b6d4', leafB: '#a5f3fc', leafC: '#0891b2', leafOutline: '#083344', leafVein: '#ecfeff' },
+    { id: 'apple-41', name: 'Инфернальное', rarity: 'rare', pattern: 'flame', accent: '#fde047', accent2: '#fb923c', glow: '#f97316', sparkle: true,
+      light: '#fef08a', main: '#f97316', dark: '#b91c1c', deep: '#450a0a', outline: '#1f0303',
+      stem: '#7c2d12', leafA: '#f59e0b', leafB: '#fde047', leafC: '#dc2626', leafOutline: '#7c2d12', leafVein: '#fff7ed' },
+    { id: 'apple-42', name: 'Морозная звезда', rarity: 'rare', pattern: 'crystal', accent: '#e0f2fe', accent2: '#ffffff', glow: '#bae6fd', sparkle: true,
+      light: '#ffffff', main: '#93c5fd', dark: '#2563eb', deep: '#0c4a6e', outline: '#082f49',
+      stem: '#1e3a8a', leafA: '#60a5fa', leafB: '#e0f2fe', leafC: '#3b82f6', leafOutline: '#0c4a6e', leafVein: '#ffffff' },
+    { id: 'apple-43', name: 'Чешуйчатое', rarity: 'rare', pattern: 'scales', accent: '#fef3c7', accent2: '#b45309', glow: '#fbbf24', sparkle: true,
+      light: '#fde68a', main: '#eab308', dark: '#92400e', deep: '#3b1a05', outline: '#1c0c02',
+      stem: '#78350f', leafA: '#d97706', leafB: '#fde68a', leafC: '#b45309', leafOutline: '#78350f', leafVein: '#fffbeb' },
+    { id: 'apple-44', name: 'Вулканическое', rarity: 'rare', pattern: 'volcano', accent: '#fde047', accent2: '#fb923c', glow: '#f97316', sparkle: true,
+      light: '#fdba74', main: '#dc2626', dark: '#7f1d1d', deep: '#1c0a0a', outline: '#0a0303',
+      stem: '#431407', leafA: '#f97316', leafB: '#fde047', leafC: '#b91c1c', leafOutline: '#431407', leafVein: '#fff7ed' },
+    { id: 'apple-45', name: 'Голографическое', rarity: 'rare', pattern: 'holo', accent: '#f0abfc', accent2: '#67e8f9', glow: '#c084fc', sparkle: true, animated: true,
+      light: '#ffffff', main: '#c4b5fd', dark: '#818cf8', deep: '#312e81', outline: '#1e1b4b',
+      stem: '#4338ca', leafA: '#a78bfa', leafB: '#f0abfc', leafC: '#22d3ee', leafOutline: '#1e1b4b', leafVein: '#ffffff' },
+
+    // ---------- Легендарные (5) ----------
+    { id: 'apple-46', name: 'Золотое яблоко', rarity: 'legendary', pattern: 'rings', accent: '#fffde7', accent2: '#f59e0b', glow: '#fde047', sparkle: true, animated: true,
+      light: '#fff7c2', main: '#facc15', dark: '#ca8a04', deep: '#713f12', outline: '#3b2604',
+      stem: '#92400e', leafA: '#b45309', leafB: '#fde68a', leafC: '#92400e', leafOutline: '#78350f', leafVein: '#fffbeb' },
+    { id: 'apple-47', name: 'Призматическое', rarity: 'legendary', pattern: 'rainbow', accent: '#fde047', accent2: '#22d3ee', glow: '#e879f9', sparkle: true, animated: true,
+      light: '#ffffff', main: '#f0abfc', dark: '#7c3aed', deep: '#1e1b4b', outline: '#10062b',
+      stem: '#6d28d9', leafA: '#c084fc', leafB: '#fdf4ff', leafC: '#22d3ee', leafOutline: '#1e1b4b', leafVein: '#ffffff' },
+    { id: 'apple-48', name: 'Космическая бездна', rarity: 'legendary', pattern: 'galaxy', accent: '#fef08a', accent2: '#22d3ee', glow: '#a855f7', sparkle: true, animated: true,
+      light: '#f0abfc', main: '#4c1d95', dark: '#12061f', deep: '#020106', outline: '#000000',
+      stem: '#1e1b4b', leafA: '#a855f7', leafB: '#f0abfc', leafC: '#22d3ee', leafOutline: '#020106', leafVein: '#f5f3ff' },
+    { id: 'apple-49', name: 'Аврора', rarity: 'legendary', pattern: 'aurora', accent: '#86efac', accent2: '#f0abfc', glow: '#5eead4', sparkle: true, animated: true,
+      light: '#d1fae5', main: '#22d3ee', dark: '#6366f1', deep: '#1e1b4b', outline: '#0b1030',
+      stem: '#312e81', leafA: '#34d399', leafB: '#a7f3d0', leafC: '#818cf8', leafOutline: '#1e1b4b', leafVein: '#f0fdfa' },
+    { id: 'apple-50', name: 'Феникс', rarity: 'legendary', pattern: 'flame', accent: '#fde047', accent2: '#fb923c', glow: '#f97316', sparkle: true, animated: true,
+      light: '#fef08a', main: '#f43f5e', dark: '#b91c1c', deep: '#450a0a', outline: '#1f0303',
+      stem: '#7c2d12', leafA: '#f59e0b', leafB: '#fde047', leafC: '#dc2626', leafOutline: '#7c2d12', leafVein: '#fff7ed' }
+];
+
+const DEFAULT_SNAKE_SKIN_ID = 'snake-01';
+const DEFAULT_APPLE_SKIN_ID = 'apple-01';
+const SNAKE_SKIN_BY_ID = new Map<string, SnakeSkinDef>(SNAKE_SKINS.map(skin => [skin.id, skin]));
+const APPLE_SKIN_BY_ID = new Map<string, AppleSkinDef>(APPLE_SKINS.map(skin => [skin.id, skin]));
+
+type SkinsTab = 'snake' | 'apple';
+type SkinRarityFilter = RarityKey | 'all';
+
+let selectedSnakeSkin: string = DEFAULT_SNAKE_SKIN_ID;
+let selectedAppleSkin: string = DEFAULT_APPLE_SKIN_ID;
+let skinsTab: SkinsTab = 'snake';
+let skinsRarityFilter: SkinRarityFilter = 'all';
+let skinSaveTimer: number | null = null;
+let skinSaveInFlight = false;
+let skinSaveDirty = false;
+
+function normalizeSnakeSkinId(value: unknown): string {
+    return typeof value === 'string' && SNAKE_SKIN_BY_ID.has(value) ? value : DEFAULT_SNAKE_SKIN_ID;
+}
+
+function normalizeAppleSkinId(value: unknown): string {
+    return typeof value === 'string' && APPLE_SKIN_BY_ID.has(value) ? value : DEFAULT_APPLE_SKIN_ID;
+}
+
+function getSnakeSkin(id?: unknown): SnakeSkinDef {
+    return SNAKE_SKIN_BY_ID.get(String(id || selectedSnakeSkin)) || SNAKE_SKIN_BY_ID.get(DEFAULT_SNAKE_SKIN_ID)!;
+}
+
+function getAppleSkin(id?: unknown): AppleSkinDef {
+    return APPLE_SKIN_BY_ID.get(String(id || selectedAppleSkin)) || APPLE_SKIN_BY_ID.get(DEFAULT_APPLE_SKIN_ID)!;
+}
+
+// В командном режиме форма и узор скина сохраняются, а базовые цвета остаются командными,
+// чтобы красных и синих было легко различить на поле.
+function teamTintedSkin(skin: SnakeSkinDef, team: TeamKey): SnakeSkinDef {
+    const base = TEAM_PALETTES[team] || SNAKE_PALETTE_BLUE;
+    return {
+        ...skin,
+        palette: { ...base },
+        eye: skin.eye || '#ffffff'
+    };
+}
+
+function applySkinsFromAccount(): void {
+    selectedSnakeSkin = currentAccount ? normalizeSnakeSkinId(currentAccount.snakeSkin) : DEFAULT_SNAKE_SKIN_ID;
+    selectedAppleSkin = currentAccount ? normalizeAppleSkinId(currentAccount.appleSkin) : DEFAULT_APPLE_SKIN_ID;
+    if (activeModal === 'skinsModal') {
+        refreshSkinsUi();
+        renderSkinsGrid();
+    }
+}
+
+function setSkinsMessage(text: string, type = ''): void {
+    if (!skinsMessage) return;
+    skinsMessage.textContent = text || '';
+    skinsMessage.className = 'auth-message' + (type ? ' ' + type : '');
+}
+
+function openSkins(tab?: SkinsTab): void {
+    if (!currentAccount) {
+        openAuthModal('login');
+        setAuthMessage('Войдите в аккаунт, чтобы выбрать скины.', '');
+        return;
+    }
+    if (tab === 'snake' || tab === 'apple') skinsTab = tab;
+    setSkinsMessage('');
+    renderSkinsModal();
+    showModal('skinsModal');
+}
+
+function selectSkinsTab(tab: string): void {
+    if (tab !== 'snake' && tab !== 'apple') return;
+    if (skinsTab === tab) return;
+    skinsTab = tab;
+    renderSkinsGrid();
+    updateSkinsTabsUi();
+}
+
+function selectSkinRarity(rarity: string): void {
+    if (rarity !== 'all' && !(rarity in RARITIES)) return;
+    skinsRarityFilter = rarity as SkinRarityFilter;
+    updateSkinFiltersUi();
+    renderSkinsGrid();
+}
+
+function updateSkinsTabsUi(): void {
+    document.querySelectorAll<HTMLElement>('.skins-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.kind === skinsTab);
+    });
+}
+
+function updateSkinFiltersUi(): void {
+    document.querySelectorAll<HTMLElement>('.skin-filter').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.rarity === skinsRarityFilter);
+    });
+}
+
+function refreshSkinsUi(): void {
+    const snake = getSnakeSkin();
+    const apple = getAppleSkin();
+    if (skinSnakeName) skinSnakeName.textContent = snake.name;
+    if (skinAppleName) skinAppleName.textContent = apple.name;
+    if (skinSnakeRarity) {
+        skinSnakeRarity.textContent = RARITIES[snake.rarity].label;
+        skinSnakeRarity.className = `skin-rarity ${snake.rarity}`;
+    }
+    if (skinAppleRarity) {
+        skinAppleRarity.textContent = RARITIES[apple.rarity].label;
+        skinAppleRarity.className = `skin-rarity ${apple.rarity}`;
+    }
+    if (skinSnakePreview) drawSnakePreview(skinSnakePreview, snake, performance.now());
+    if (skinApplePreview) drawApplePreview(skinApplePreview, apple, performance.now());
+    if (skinsGrid) {
+        const selectedId = skinsTab === 'snake' ? selectedSnakeSkin : selectedAppleSkin;
+        skinsGrid.querySelectorAll<HTMLElement>('.skin-card').forEach(card => {
+            card.classList.toggle('selected', card.dataset.skinId === selectedId);
+        });
+    }
+}
+
+let skinPreviewRaf: number | null = null;
+
+function skinPreviewTick(): void {
+    if (activeModal !== 'skinsModal') {
+        skinPreviewRaf = null;
+        return;
+    }
+    const now = performance.now();
+    if (skinSnakePreview) drawSnakePreview(skinSnakePreview, getSnakeSkin(), now);
+    if (skinApplePreview) drawApplePreview(skinApplePreview, getAppleSkin(), now);
+    skinPreviewRaf = requestAnimationFrame(skinPreviewTick);
+}
+
+function ensureSkinPreviewLoop(): void {
+    if (skinPreviewRaf === null) skinPreviewRaf = requestAnimationFrame(skinPreviewTick);
+}
+
+function renderSkinsModal(): void {
+    updateSkinsTabsUi();
+    updateSkinFiltersUi();
+    refreshSkinsUi();
+    renderSkinsGrid();
+    ensureSkinPreviewLoop();
+}
+
+function renderSkinsGrid(): void {
+    if (!skinsGrid) return;
+    skinsGrid.innerHTML = '';
+    const list: (SnakeSkinDef | AppleSkinDef)[] = skinsTab === 'snake' ? SNAKE_SKINS : APPLE_SKINS;
+    const filtered = list.filter(skin => skinsRarityFilter === 'all' || skin.rarity === skinsRarityFilter);
+    const selectedId = skinsTab === 'snake' ? selectedSnakeSkin : selectedAppleSkin;
+    for (const skin of filtered) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `skin-card rarity-${skin.rarity}${skin.id === selectedId ? ' selected' : ''}`;
+        card.dataset.skinId = skin.id;
+
+        const previewWrap = document.createElement('span');
+        previewWrap.className = 'skin-card-preview';
+        const preview = document.createElement('canvas');
+        preview.width = 128;
+        preview.height = 128;
+        previewWrap.appendChild(preview);
+
+        const name = document.createElement('span');
+        name.className = 'skin-card-name';
+        name.textContent = skin.name;
+
+        const badge = document.createElement('span');
+        badge.className = `skin-rarity ${skin.rarity}`;
+        badge.textContent = RARITIES[skin.rarity].label;
+
+        const check = document.createElement('span');
+        check.className = 'skin-card-check';
+        check.textContent = '✓';
+
+        card.append(previewWrap, name, badge, check);
+        card.addEventListener('click', () => {
+            if (skinsTab === 'snake') selectSnakeSkin(skin.id);
+            else selectAppleSkin(skin.id);
+        });
+        if (skinsTab === 'snake') drawSnakePreview(preview, skin as SnakeSkinDef, 0);
+        else drawApplePreview(preview, skin as AppleSkinDef, 0);
+        skinsGrid.appendChild(card);
+    }
+}
+
+function selectSnakeSkin(id: string): void {
+    if (!currentAccount) { openAuthModal('login'); return; }
+    const next = normalizeSnakeSkinId(id);
+    if (next === selectedSnakeSkin) return;
+    selectedSnakeSkin = next;
+    refreshSkinsUi();
+    scheduleSkinSave();
+}
+
+function selectAppleSkin(id: string): void {
+    if (!currentAccount) { openAuthModal('login'); return; }
+    const next = normalizeAppleSkinId(id);
+    if (next === selectedAppleSkin) return;
+    selectedAppleSkin = next;
+    refreshSkinsUi();
+    scheduleSkinSave();
+}
+
+function scheduleSkinSave(): void {
+    skinSaveDirty = true;
+    setSkinsMessage('Сохраняем выбор…', '');
+    if (skinSaveInFlight) return;
+    if (skinSaveTimer !== null) clearTimeout(skinSaveTimer);
+    skinSaveTimer = window.setTimeout(() => {
+        skinSaveTimer = null;
+        flushSkinSave();
+    }, 220);
+}
+
+async function flushSkinSave(): Promise<void> {
+    if (skinSaveInFlight || !skinSaveDirty) return;
+    const acc = currentAccount;
+    if (!acc) { skinSaveDirty = false; return; }
+    skinSaveDirty = false;
+    const accId = acc.id;
+    const payload = { snakeSkin: selectedSnakeSkin, appleSkin: selectedAppleSkin };
+    skinSaveInFlight = true;
+    try {
+        const saved = await patchAccount(accId, payload);
+        if (!saved || saved.success === false) throw new Error('Не удалось сохранить выбор');
+        if (currentAccount && currentAccount.id === accId) {
+            currentAccount.snakeSkin = payload.snakeSkin;
+            currentAccount.appleSkin = payload.appleSkin;
+            saveSessionCache();
+        }
+        if (!skinSaveDirty) setSkinsMessage('Выбор сохранён в аккаунте.', 'ok');
+    } catch (err) {
+        if (!skinSaveDirty) setSkinsMessage('Не удалось сохранить выбор. Проверьте интернет и попробуйте ещё раз.', 'error');
+    } finally {
+        skinSaveInFlight = false;
+        if (skinSaveDirty && currentAccount) {
+            if (skinSaveTimer !== null) clearTimeout(skinSaveTimer);
+            skinSaveTimer = window.setTimeout(() => {
+                skinSaveTimer = null;
+                flushSkinSave();
+            }, 220);
+        }
+    }
+}
+
 // ===================== КОМАНДНЫЙ ОНЛАЙН-РЕЖИМ: КЛИЕНТ =====================
 const SNAKE_PALETTE_BLUE: SnakePalette = {
     top: '#60a5fa', mid: '#3b82f6', bottom: '#2563eb', outline: '#1e40af', highlight: '#bfdbfe'
@@ -1415,7 +2034,7 @@ function connectMp(mode: 'quick' | 'create' | 'join', roomCode = ''): void {
     setMpEntryBusy(true);
     mpConnecting = true;
 
-    const params = new URLSearchParams({ mode, name: currentAccount.name, team: mpTeamChoice });
+    const params = new URLSearchParams({ mode, name: currentAccount.name, team: mpTeamChoice, skin: selectedSnakeSkin });
     if (mode === 'join') params.set('room', code);
 
     let ws: WebSocket;
@@ -1877,7 +2496,8 @@ function drawMultiplayerScene(): void {
     drawGrid();
     if (!mpRoom || mpRoom.state !== 'playing' || !mpState) return;
 
-    for (const apple of mpState.apples || []) drawAppleAt(apple);
+    const now = performance.now();
+    for (const apple of mpState.apples || []) drawAppleAt(apple, now);
 
     const elapsed = performance.now() - mpLastTickAt;
     const alpha = mpTickMs > 0 ? Math.max(0, Math.min(1, elapsed / mpTickMs)) : 1;
@@ -1893,7 +2513,8 @@ function drawMultiplayerScene(): void {
                 };
             });
         }
-        drawSnakeBody(cells, snake.dir, TEAM_PALETTES[snake.team] || SNAKE_PALETTE_BLUE, null, snake.dir);
+        const skin = teamTintedSkin(getSnakeSkin(snake.skin), snake.team);
+        drawSnakeBody(cells, snake.dir, skin, null, snake.dir, now);
         if (cells.length) drawSnakeLabel(snake.name, cells[0], snake.team, snake.id === mpYouId);
     }
 }
@@ -2008,11 +2629,499 @@ function getScalePattern() {
     return scalePattern;
 }
 
-// Реалистичное яблоко
-function drawAppleAt(apple) {
+// ===================== ОТРИСОВКА СКИНОВ =====================
+function hexToRgba(hex: string, alpha: number): string {
+    const value = String(hex || '').trim();
+    let r = 255, g = 255, b = 255;
+    if (/^#[0-9a-f]{6}$/i.test(value)) {
+        const n = parseInt(value.slice(1), 16);
+        r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255;
+    } else if (/^#[0-9a-f]{3}$/i.test(value)) {
+        const n = parseInt(value.slice(1), 16);
+        r = ((n >> 8) & 15) * 17; g = ((n >> 4) & 15) * 17; b = (n & 15) * 17;
+    } else {
+        return value || `rgba(255, 255, 255, ${alpha})`;
+    }
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function skinNoise(seed: number): number {
+    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+}
+
+function traceStar4Path(x: number, y: number, outer: number, inner: number): void {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+        const radius = i % 2 === 0 ? outer : inner;
+        const angle = -Math.PI / 2 + i * Math.PI / 4;
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * radius;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+}
+
+function traceStar5Path(x: number, y: number, outer: number, inner: number, rotation = -Math.PI / 2): void {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+        const radius = i % 2 === 0 ? outer : inner;
+        const angle = rotation + i * Math.PI / 5;
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * radius;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+}
+
+function traceHeartPath(x: number, y: number, size: number): void {
+    ctx.beginPath();
+    ctx.moveTo(x, y + size * 0.95);
+    ctx.bezierCurveTo(x - size * 1.5, y - size * 0.05, x - size * 0.8, y - size * 1.2, x, y - size * 0.35);
+    ctx.bezierCurveTo(x + size * 0.8, y - size * 1.2, x + size * 1.5, y - size * 0.05, x, y + size * 0.95);
+    ctx.closePath();
+}
+
+function drawSnowflake(x: number, y: number, size: number, color: string, alpha: number): void {
+    ctx.save();
+    ctx.strokeStyle = hexToRgba(color, alpha);
+    ctx.lineWidth = Math.max(1, size * 0.16);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+        const angle = i * Math.PI / 3;
+        const dx = Math.cos(angle) * size;
+        const dy = Math.sin(angle) * size;
+        ctx.beginPath();
+        ctx.moveTo(x - dx, y - dy);
+        ctx.lineTo(x + dx, y + dy);
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawApplePattern(skin: AppleSkinDef, cx: number, cy: number, r: number, t: number, accent: string, accent2: string): void {
+    const pattern = skin.pattern;
+    if (pattern === 'classic') return;
+    const pad = r * 1.3;
+    const left = cx - pad;
+    const top = cy - pad;
+    const size = pad * 2;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    switch (pattern) {
+        case 'stripes': {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.22);
+            for (let i = -2; i <= 2; i++) {
+                ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent : accent2, i % 2 === 0 ? 0.34 : 0.2);
+                ctx.fillRect(i * r * 0.52 - r * 0.13, -pad, r * 0.26, pad * 2);
+            }
+            ctx.restore();
+            break;
+        }
+        case 'dots': {
+            for (let i = 0; i < 16; i++) {
+                const angle = skinNoise(i * 3.1 + 1) * Math.PI * 2;
+                const dist = Math.sqrt(skinNoise(i * 5.7 + 2)) * r * 1.0;
+                const x = cx + Math.cos(angle) * dist;
+                const y = cy + Math.sin(angle) * dist;
+                ctx.beginPath();
+                ctx.arc(x, y, r * (0.055 + 0.04 * skinNoise(i + 9)), 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(i % 3 === 0 ? accent2 : accent, 0.68);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'candy': {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(0.62);
+            for (let i = -5; i <= 5; i++) {
+                ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.4);
+                ctx.fillRect(i * r * 0.4 - r * 0.085, -pad, r * 0.17, pad * 2);
+            }
+            ctx.restore();
+            break;
+        }
+        case 'honey': {
+            const hexR = r * 0.32;
+            ctx.lineWidth = r * 0.045;
+            for (let row = -3; row <= 3; row++) {
+                for (let col = -3; col <= 3; col++) {
+                    const x = cx + col * hexR * 1.62 + (row % 2 === 0 ? 0 : hexR * 0.81);
+                    const y = cy + row * hexR * 1.42;
+                    ctx.beginPath();
+                    for (let k = 0; k < 6; k++) {
+                        const a = Math.PI / 6 + k * Math.PI / 3;
+                        const px = x + Math.cos(a) * hexR;
+                        const py = y + Math.sin(a) * hexR;
+                        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = hexToRgba(accent2, 0.16);
+                    ctx.fill();
+                    ctx.strokeStyle = hexToRgba(accent, 0.6);
+                    ctx.stroke();
+                }
+            }
+            break;
+        }
+        case 'plaid': {
+            ctx.save();
+            ctx.translate(cx, cy);
+            for (let i = -3; i <= 3; i++) {
+                ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.28);
+                ctx.fillRect(i * r * 0.42 - r * 0.1, -pad, r * 0.2, pad * 2);
+                ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent2 : accent, 0.24);
+                ctx.fillRect(-pad, i * r * 0.42 - r * 0.1, pad * 2, r * 0.2);
+            }
+            ctx.restore();
+            break;
+        }
+        case 'rings': {
+            for (let i = 4; i >= 1; i--) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 0.24 * i, 0, Math.PI * 2);
+                ctx.strokeStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.42);
+                ctx.lineWidth = r * 0.085;
+                ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * 0.16, 0, Math.PI * 2);
+            ctx.fillStyle = hexToRgba(accent, 0.55);
+            ctx.fill();
+            break;
+        }
+        case 'frost': {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.fillRect(left, top, size, size);
+            const frost = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+            frost.addColorStop(0, hexToRgba(accent, 0.38));
+            frost.addColorStop(0.5, hexToRgba(accent2, 0.05));
+            frost.addColorStop(1, hexToRgba(accent2, 0.34));
+            ctx.fillStyle = frost;
+            ctx.fillRect(left, top, size, size);
+            drawSnowflake(cx - r * 0.36, cy - r * 0.1, r * 0.26, accent, 0.85);
+            drawSnowflake(cx + r * 0.34, cy + r * 0.32, r * 0.2, accent, 0.75);
+            drawSnowflake(cx + r * 0.05, cy - r * 0.55, r * 0.14, '#ffffff', 0.8);
+            break;
+        }
+        case 'scales': {
+            ctx.lineWidth = r * 0.045;
+            for (let row = 0; row < 7; row++) {
+                for (let col = -4; col <= 4; col++) {
+                    const x = cx + col * r * 0.34 + (row % 2 === 0 ? 0 : r * 0.17);
+                    const y = cy - r * 1.05 + row * r * 0.3;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r * 0.2, 0, Math.PI);
+                    ctx.strokeStyle = hexToRgba(row % 2 === 0 ? accent : accent2, 0.55);
+                    ctx.stroke();
+                }
+            }
+            break;
+        }
+        case 'swirl': {
+            ctx.beginPath();
+            for (let i = 0; i <= 90; i++) {
+                const angle = i * 0.24 + t * 0.5;
+                const radius = r * 0.03 + i * r * 0.011;
+                const x = cx + Math.cos(angle) * radius;
+                const y = cy + Math.sin(angle) * radius;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = hexToRgba(accent, 0.7);
+            ctx.lineWidth = r * 0.085;
+            ctx.stroke();
+            ctx.beginPath();
+            for (let i = 0; i <= 70; i++) {
+                const angle = -i * 0.24 - t * 0.5 + 1.5;
+                const radius = r * 0.03 + i * r * 0.012;
+                const x = cx + r * 0.1 + Math.cos(angle) * radius;
+                const y = cy + r * 0.1 + Math.sin(angle) * radius;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = hexToRgba(accent2, 0.55);
+            ctx.lineWidth = r * 0.055;
+            ctx.stroke();
+            break;
+        }
+        case 'rainbow': {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.5);
+            for (let i = -7; i <= 7; i++) {
+                const hue = (i * 34 + (skin.animated ? t * 80 : 0)) % 360;
+                ctx.fillStyle = `hsla(${(hue + 360) % 360}, 90%, 64%, 0.46)`;
+                ctx.fillRect(i * r * 0.34 - r * 0.19, -pad * 1.4, r * 0.36, pad * 2.8);
+            }
+            ctx.restore();
+            break;
+        }
+        case 'galaxy': {
+            ctx.fillStyle = hexToRgba(skin.deep, 0.58);
+            ctx.fillRect(left, top, size, size);
+            const nebula1 = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.2, r * 0.05, cx - r * 0.3, cy - r * 0.2, r * 0.9);
+            nebula1.addColorStop(0, hexToRgba(accent2, 0.55));
+            nebula1.addColorStop(1, hexToRgba(accent2, 0));
+            ctx.fillStyle = nebula1;
+            ctx.fillRect(left, top, size, size);
+            const nebula2 = ctx.createRadialGradient(cx + r * 0.35, cy + r * 0.3, r * 0.04, cx + r * 0.35, cy + r * 0.3, r * 0.85);
+            nebula2.addColorStop(0, hexToRgba(skin.light, 0.5));
+            nebula2.addColorStop(1, hexToRgba(skin.light, 0));
+            ctx.fillStyle = nebula2;
+            ctx.fillRect(left, top, size, size);
+            for (let i = 0; i < 22; i++) {
+                const angle = skinNoise(i * 2.7 + 0.3) * Math.PI * 2;
+                const dist = Math.sqrt(skinNoise(i * 6.3 + 1.1)) * r * 1.05;
+                const x = cx + Math.cos(angle) * dist;
+                const y = cy + Math.sin(angle) * dist;
+                const twinkle = skin.animated ? 0.55 + 0.45 * Math.sin(t * 3 + i * 1.7) : 0.85;
+                ctx.beginPath();
+                ctx.arc(x, y, r * (0.022 + 0.03 * skinNoise(i + 5)), 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(i % 4 === 0 ? accent : '#ffffff', Math.max(0.25, twinkle));
+                ctx.fill();
+            }
+            break;
+        }
+        case 'stars': {
+            for (let i = 0; i < 11; i++) {
+                const angle = skinNoise(i * 4.3 + 0.9) * Math.PI * 2;
+                const dist = Math.sqrt(skinNoise(i * 7.9 + 2.2)) * r * 0.95;
+                const x = cx + Math.cos(angle) * dist;
+                const y = cy + Math.sin(angle) * dist;
+                const rad = r * (0.11 + 0.13 * skinNoise(i * 1.9 + 4));
+                const color = i % 3 === 0 ? accent2 : accent;
+                traceStar5Path(x, y, rad, rad * 0.44, -Math.PI / 2 + i);
+                ctx.fillStyle = hexToRgba(color, 0.85);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'hearts': {
+            for (let i = 0; i < 9; i++) {
+                const angle = skinNoise(i * 3.7 + 0.4) * Math.PI * 2;
+                const dist = Math.sqrt(skinNoise(i * 5.1 + 2.6)) * r * 0.95;
+                const x = cx + Math.cos(angle) * dist;
+                const y = cy + Math.sin(angle) * dist;
+                const sz = r * (0.12 + 0.07 * skinNoise(i + 3));
+                traceHeartPath(x, y, sz);
+                ctx.fillStyle = hexToRgba(i % 3 === 0 ? accent2 : accent, 0.75);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'moon': {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx + r * 0.14, cy - r * 0.08, r * 0.56, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.4, cy - r * 0.22, r * 0.5, 0, Math.PI * 2);
+            ctx.fillStyle = hexToRgba(accent, 0.88);
+            ctx.fill('evenodd');
+            ctx.restore();
+            for (let i = 0; i < 8; i++) {
+                const angle = skinNoise(i * 5.3 + 1.2) * Math.PI * 2;
+                const dist = Math.sqrt(skinNoise(i * 2.9 + 3.1)) * r * 0.9;
+                const x = cx + Math.cos(angle) * dist;
+                const y = cy + Math.sin(angle) * dist;
+                const twinkle = 0.65 + 0.35 * Math.sin(t * 2.4 + i);
+                traceStar4Path(x, y, r * 0.075, r * 0.024);
+                ctx.fillStyle = hexToRgba(accent2, Math.max(0.3, twinkle));
+                ctx.fill();
+            }
+            break;
+        }
+        case 'lightning': {
+            ctx.save();
+            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.9);
+            ctx.shadowBlur = r * 0.35;
+            const bolt: [number, number][] = [
+                [0.2, -1.0], [-0.12, -0.3], [0.16, -0.24], [-0.1, 0.35], [0.12, 0.38], [-0.2, 1.0]
+            ];
+            const boltPath = () => {
+                ctx.beginPath();
+                bolt.forEach(([bx, by], index) => {
+                    const x = cx + bx * r;
+                    const y = cy + by * r;
+                    if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+            };
+            boltPath();
+            ctx.strokeStyle = hexToRgba(accent, 0.95);
+            ctx.lineWidth = r * 0.17;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            boltPath();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = r * 0.055;
+            ctx.stroke();
+            ctx.restore();
+            break;
+        }
+        case 'pixel': {
+            const px = r * 0.36;
+            for (let row = -2; row <= 2; row++) {
+                for (let col = -2; col <= 2; col++) {
+                    if (skinNoise(row * 7.3 + col * 3.1 + 1) < 0.42) continue;
+                    const x = cx + col * px - px * 0.42;
+                    const y = cy + row * px - px * 0.42;
+                    ctx.fillStyle = hexToRgba((row + col) % 2 === 0 ? accent : accent2, 0.55);
+                    ctx.fillRect(x, y, px * 0.84, px * 0.84);
+                }
+            }
+            break;
+        }
+        case 'crystal': {
+            const facets: [number, number][][] = [
+                [[-0.8, -0.3], [-0.15, -0.85], [-0.05, -0.1]],
+                [[0.1, -0.75], [0.8, -0.2], [0.15, -0.05]],
+                [[-0.75, 0.15], [-0.1, 0.0], [-0.35, 0.75]],
+                [[0.05, 0.05], [0.75, 0.2], [0.3, 0.8]],
+                [[-0.25, -0.1], [0.2, -0.2], [0.0, 0.32]]
+            ];
+            facets.forEach((facet, index) => {
+                ctx.beginPath();
+                facet.forEach(([fx, fy], i) => {
+                    const x = cx + fx * r;
+                    const y = cy + fy * r;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.fillStyle = hexToRgba(index % 2 === 0 ? '#ffffff' : accent, 0.22);
+                ctx.fill();
+                ctx.strokeStyle = hexToRgba(accent2, 0.8);
+                ctx.lineWidth = r * 0.035;
+                ctx.stroke();
+            });
+            break;
+        }
+        case 'neon': {
+            ctx.fillStyle = hexToRgba(skin.deep, 0.42);
+            ctx.fillRect(left, top, size, size);
+            ctx.save();
+            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.95);
+            ctx.shadowBlur = r * 0.3;
+            ctx.lineWidth = r * 0.07;
+            ctx.strokeStyle = hexToRgba(accent, 0.9);
+            for (const offset of [-0.45, 0, 0.45]) {
+                ctx.beginPath();
+                ctx.moveTo(left, cy + offset * r - r * 0.35);
+                ctx.lineTo(cx + r * 0.35, cy + offset * r);
+                ctx.lineTo(cx + pad, cy + offset * r + r * 0.45);
+                ctx.stroke();
+            }
+            ctx.strokeStyle = hexToRgba(accent2, 0.85);
+            for (const offset of [-0.7, 0.7]) {
+                ctx.beginPath();
+                ctx.moveTo(cx + offset * r, top);
+                ctx.lineTo(cx + offset * r + r * 0.18, cy);
+                ctx.lineTo(cx + offset * r, top + size);
+                ctx.stroke();
+            }
+            ctx.restore();
+            break;
+        }
+        case 'flame': {
+            const flick = skin.animated ? t * 6 : 0;
+            for (let layer = 0; layer < 2; layer++) {
+                const color = layer === 0 ? accent2 : accent;
+                for (let i = 0; i < 3; i++) {
+                    const bx = cx + (i - 1) * r * 0.42;
+                    const baseY = cy + r * 0.9;
+                    const h = r * (1.15 + 0.25 * Math.sin(flick + i * 2.1));
+                    const sway = Math.sin(flick * 0.8 + i * 1.7) * r * 0.16;
+                    ctx.beginPath();
+                    ctx.moveTo(bx - r * 0.3, baseY);
+                    ctx.bezierCurveTo(bx - r * 0.42, baseY - h * 0.45, bx - r * 0.1 + sway, baseY - h * 0.7, bx + sway * 0.6, baseY - h);
+                    ctx.bezierCurveTo(bx + r * 0.22 + sway, baseY - h * 0.65, bx + r * 0.42, baseY - h * 0.4, bx + r * 0.3, baseY);
+                    ctx.closePath();
+                    ctx.fillStyle = hexToRgba(color, layer === 0 ? 0.45 : 0.62);
+                    ctx.fill();
+                }
+            }
+            break;
+        }
+        case 'volcano': {
+            ctx.fillStyle = hexToRgba(skin.deep, 0.42);
+            ctx.fillRect(left, top, size, size);
+            ctx.save();
+            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.9);
+            ctx.shadowBlur = r * 0.3;
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                const ox = cx + (i - 1) * r * 0.46;
+                ctx.moveTo(ox, top);
+                ctx.lineTo(ox + r * 0.2, cy - r * 0.35);
+                ctx.lineTo(ox - r * 0.14, cy - r * 0.05);
+                ctx.lineTo(ox + r * 0.18, cy + r * 0.35);
+                ctx.lineTo(ox - r * 0.05, cy + pad);
+                ctx.strokeStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.9);
+                ctx.lineWidth = r * 0.085;
+                ctx.stroke();
+            }
+            ctx.restore();
+            for (let i = 0; i < 5; i++) {
+                const x = cx + (skinNoise(i * 3.3 + 1) - 0.5) * r * 1.4;
+                const y = cy + (skinNoise(i * 4.7 + 2) - 0.5) * r * 1.2;
+                ctx.beginPath();
+                ctx.arc(x, y, r * 0.08, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(accent, 0.85);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'holo': {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.fillRect(left, top, size, size);
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-0.55);
+            for (let i = -5; i <= 5; i++) {
+                const hue = (i * 46 + t * 62) % 360;
+                const shift = Math.sin(t * 1.8 + i * 0.9) * r * 0.14;
+                ctx.fillStyle = `hsla(${(hue + 360) % 360}, 95%, 72%, 0.32)`;
+                ctx.fillRect(i * r * 0.42 + shift, -pad * 1.4, r * 0.42, pad * 2.8);
+            }
+            ctx.restore();
+            break;
+        }
+        case 'aurora': {
+            ctx.fillStyle = hexToRgba(skin.deep, 0.35);
+            ctx.fillRect(left, top, size, size);
+            for (let band = 0; band < 3; band++) {
+                const yOffset = cy - r * 0.45 + band * r * 0.45;
+                const grad = ctx.createLinearGradient(left, top, left + size, top + size);
+                grad.addColorStop(0, hexToRgba(accent, 0.42));
+                grad.addColorStop(0.5, hexToRgba(accent2, 0.38));
+                grad.addColorStop(1, hexToRgba(skin.light, 0.25));
+                ctx.beginPath();
+                for (let i = 0; i <= 20; i++) {
+                    const x = left + size * i / 20;
+                    const y = yOffset + Math.sin(i * 0.55 + t * 1.4 + band * 1.3) * r * 0.22;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = r * 0.28;
+                ctx.stroke();
+            }
+            break;
+        }
+        default:
+            break;
+    }
+    ctx.restore();
+}
+
+// Реалистичное яблоко с поддержкой скинов
+function drawAppleAt(apple, now: number = performance.now(), skin: AppleSkinDef = getAppleSkin()): void {
     const cx = apple.x * renderCell + renderCell / 2;
     const cy = apple.y * renderCell + renderCell / 2;
     const r = renderCell * 0.34;
+    const t = now / 1000;
+    const accent = skin.accent;
+    const accent2 = skin.accent2 || skin.accent;
 
     const applePath = () => {
         ctx.beginPath();
@@ -2024,6 +3133,21 @@ function drawAppleAt(apple) {
         ctx.bezierCurveTo(cx + r * 1.12, cy - r * 0.52, cx + r * 0.55, cy - r * 1.05, cx, cy - r * 0.62);
         ctx.closePath();
     };
+
+    // Цветное свечение вокруг яблока
+    if (skin.glow) {
+        const pulse = skin.animated ? 0.75 + 0.25 * Math.sin(t * 2.6) : 0.85;
+        const aura = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.85);
+        aura.addColorStop(0, hexToRgba(skin.glow, 0.5 * pulse));
+        aura.addColorStop(0.6, hexToRgba(skin.glow, 0.16 * pulse));
+        aura.addColorStop(1, hexToRgba(skin.glow, 0));
+        ctx.save();
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 1.85, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
 
     // Мягкая тень под яблоком
     ctx.save();
@@ -2041,11 +3165,11 @@ function drawAppleAt(apple) {
         cx - r * 0.38, cy - r * 0.38, r * 0.08,
         cx, cy, r * 1.35
     );
-    bodyGrad.addColorStop(0, '#ff8a5c');
-    bodyGrad.addColorStop(0.25, '#f44336');
-    bodyGrad.addColorStop(0.6, '#c62828');
-    bodyGrad.addColorStop(0.85, '#8e1414');
-    bodyGrad.addColorStop(1, '#5a0a0a');
+    bodyGrad.addColorStop(0, skin.light);
+    bodyGrad.addColorStop(0.25, skin.main);
+    bodyGrad.addColorStop(0.6, skin.dark);
+    bodyGrad.addColorStop(0.86, skin.deep);
+    bodyGrad.addColorStop(1, skin.outline);
     ctx.fillStyle = bodyGrad;
     ctx.fill();
 
@@ -2054,11 +3178,11 @@ function drawAppleAt(apple) {
     applePath();
     ctx.clip();
 
-    // Боковые красные полосы-переходы оттенка
-    let streaks = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
-    streaks.addColorStop(0, 'rgba(255, 170, 120, 0.22)');
-    streaks.addColorStop(0.45, 'rgba(255, 80, 60, 0)');
-    streaks.addColorStop(1, 'rgba(70, 0, 0, 0.35)');
+    // Боковые полосы-переходы оттенка
+    const streaks = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+    streaks.addColorStop(0, hexToRgba(skin.light, 0.26));
+    streaks.addColorStop(0.45, hexToRgba(skin.main, 0));
+    streaks.addColorStop(1, hexToRgba(skin.outline, 0.38));
     ctx.fillStyle = streaks;
     ctx.fillRect(cx - r * 1.3, cy - r * 1.2, r * 2.6, r * 2.6);
 
@@ -2067,10 +3191,13 @@ function drawAppleAt(apple) {
         cx + r * 0.25, cy + r * 0.72, r * 0.05,
         cx + r * 0.25, cy + r * 0.72, r * 0.6
     );
-    refl.addColorStop(0, 'rgba(255, 130, 90, 0.4)');
-    refl.addColorStop(1, 'rgba(255, 130, 90, 0)');
+    refl.addColorStop(0, hexToRgba(skin.light, 0.42));
+    refl.addColorStop(1, hexToRgba(skin.light, 0));
     ctx.fillStyle = refl;
     ctx.fillRect(cx - r * 1.3, cy - r * 1.2, r * 2.6, r * 2.6);
+
+    // Узор скина
+    drawApplePattern(skin, cx, cy, r, t, accent, accent2);
 
     // Основной глянцевый блик
     const gloss = ctx.createRadialGradient(
@@ -2096,8 +3223,8 @@ function drawAppleAt(apple) {
         cx, cy - r * 0.68, r * 0.02,
         cx, cy - r * 0.68, r * 0.36
     );
-    dimple.addColorStop(0, 'rgba(55, 8, 8, 0.65)');
-    dimple.addColorStop(1, 'rgba(55, 8, 8, 0)');
+    dimple.addColorStop(0, hexToRgba(skin.outline, 0.68));
+    dimple.addColorStop(1, hexToRgba(skin.outline, 0));
     ctx.fillStyle = dimple;
     ctx.beginPath();
     ctx.ellipse(cx, cy - r * 0.68, r * 0.4, r * 0.14, 0, 0, Math.PI * 2);
@@ -2108,19 +3235,19 @@ function drawAppleAt(apple) {
     // Контур
     applePath();
     ctx.lineWidth = r * 0.045;
-    ctx.strokeStyle = 'rgba(65, 8, 8, 0.55)';
+    ctx.strokeStyle = hexToRgba(skin.outline, 0.62);
     ctx.stroke();
 
     // Плодоножка
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#5a3418';
+    ctx.strokeStyle = skin.stem;
     ctx.lineWidth = r * 0.13;
     ctx.beginPath();
     ctx.moveTo(cx, cy - r * 0.64);
     ctx.quadraticCurveTo(cx + r * 0.1, cy - r * 0.92, cx + r * 0.28, cy - r * 1.02);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(165, 115, 65, 0.6)';
+    ctx.strokeStyle = hexToRgba(skin.light, 0.55);
     ctx.lineWidth = r * 0.045;
     ctx.beginPath();
     ctx.moveTo(cx - r * 0.02, cy - r * 0.66);
@@ -2135,9 +3262,9 @@ function drawAppleAt(apple) {
     const leafLen = r * 0.6;
     const leafW = r * 0.24;
     const leafGrad = ctx.createLinearGradient(0, 0, leafLen, 0);
-    leafGrad.addColorStop(0, '#2e7d32');
-    leafGrad.addColorStop(0.5, '#66bb6a');
-    leafGrad.addColorStop(1, '#1b5e20');
+    leafGrad.addColorStop(0, skin.leafA);
+    leafGrad.addColorStop(0.5, skin.leafB);
+    leafGrad.addColorStop(1, skin.leafC);
     ctx.fillStyle = leafGrad;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -2145,22 +3272,59 @@ function drawAppleAt(apple) {
     ctx.bezierCurveTo(leafLen * 0.75, leafW * 0.95, leafLen * 0.3, leafW * 1.0, 0, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(15, 60, 20, 0.65)';
+    ctx.strokeStyle = hexToRgba(skin.leafOutline, 0.7);
     ctx.lineWidth = r * 0.03;
     ctx.stroke();
     // Прожилка листа
-    ctx.strokeStyle = 'rgba(205, 240, 185, 0.55)';
+    ctx.strokeStyle = hexToRgba(skin.leafVein, 0.6);
     ctx.lineWidth = r * 0.028;
     ctx.beginPath();
     ctx.moveTo(leafLen * 0.08, 0);
     ctx.quadraticCurveTo(leafLen * 0.5, -leafW * 0.1, leafLen * 0.88, -leafW * 0.06);
     ctx.stroke();
     ctx.restore();
+
+    // Искры вокруг яблока
+    if (skin.sparkle) {
+        const sparks: [number, number, number][] = [
+            [-0.92, -0.58, 0.085],
+            [0.86, -0.82, 0.07],
+            [0.98, 0.3, 0.06],
+            [-0.78, 0.72, 0.065]
+        ];
+        sparks.forEach(([sx, sy, size], index) => {
+            const pulse = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.6 + index * 1.5));
+            const rad = r * size * (0.7 + 0.5 * pulse);
+            traceStar4Path(cx + sx * r, cy + sy * r, rad, rad * 0.3);
+            ctx.fillStyle = hexToRgba(index % 2 === 0 ? accent2 : accent, 0.9 * pulse);
+            ctx.fill();
+        });
+    }
+}
+
+function drawApplePreview(target: HTMLCanvasElement, skin: AppleSkinDef, now: number = performance.now()): void {
+    const pctx = target.getContext('2d');
+    if (!pctx) return;
+    const prevCtx = ctx;
+    const prevCell = renderCell;
+    ctx = pctx;
+    renderCell = target.width;
+    pctx.clearRect(0, 0, target.width, target.height);
+    const bg = pctx.createRadialGradient(target.width / 2, target.height / 2, 2, target.width / 2, target.height / 2, target.width / 2);
+    bg.addColorStop(0, 'rgba(255,255,255,0.14)');
+    bg.addColorStop(1, 'rgba(255,255,255,0)');
+    pctx.fillStyle = bg;
+    pctx.fillRect(0, 0, target.width, target.height);
+    drawAppleAt({ x: 0, y: 0 }, now, skin);
+    ctx = prevCtx;
+    renderCell = prevCell;
 }
 
 function drawApples() {
+    const now = performance.now();
+    const skin = getAppleSkin(selectedAppleSkin);
     for (const apple of apples) {
-        drawAppleAt(apple);
+        drawAppleAt(apple, now, skin);
     }
 }
 
@@ -2289,20 +3453,407 @@ function traceBodyPath(pts: Cell[]): void {
     ctx.lineTo(last.x, last.y);
 }
 
+function drawSnakePattern(skin: SnakeSkinDef, pts: { x: number; y: number }[], thickness: number, dir: Direction, t: number): void {
+    const pattern = skin.pattern;
+    if (!pattern || pattern === 'classic' || !pts.length) return;
+    const accent = skin.accent;
+    const accent2 = skin.accent2 || accent;
+    const cell = renderCell;
+    const n = pts.length;
+    const fallback = DIR_VECTORS[dir] || [1, 0];
+    const frames = pts.map((p, i) => {
+        const a = pts[Math.max(0, i - 1)];
+        const b = pts[Math.min(n - 1, i + 1)];
+        let tx = b.x - a.x;
+        let ty = b.y - a.y;
+        const len = Math.hypot(tx, ty);
+        if (len < 0.001) {
+            tx = fallback[0];
+            ty = fallback[1];
+        } else {
+            tx /= len;
+            ty /= len;
+        }
+        return { x: p.x, y: p.y, tx, ty, nx: -ty, ny: tx, ang: Math.atan2(ty, tx) };
+    });
+    const at = (f: { x: number; y: number; tx: number; ty: number; nx: number; ny: number }, along: number, side: number) => ({
+        x: f.x + f.tx * along + f.nx * side,
+        y: f.y + f.ty * along + f.ny * side
+    });
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    switch (pattern) {
+        case 'scales': {
+            ctx.lineWidth = Math.max(1, cell * 0.035);
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                for (const sgn of [-1, 1]) {
+                    const p = at(f, (i % 2 === 0 ? -0.08 : 0.08) * cell, sgn * cell * 0.13);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, cell * 0.155, f.ang + 0.1, f.ang + Math.PI - 0.1);
+                    ctx.strokeStyle = hexToRgba(sgn > 0 && skin.accent2 ? accent2 : accent, 0.6);
+                    ctx.stroke();
+                }
+            }
+            break;
+        }
+        case 'bands': {
+            for (let i = 0; i < n; i += 2) {
+                const f = frames[i];
+                const a = at(f, 0, -thickness * 0.34);
+                const b = at(f, 0, thickness * 0.34);
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.strokeStyle = hexToRgba(accent, 0.78);
+                ctx.lineWidth = thickness * 0.16;
+                ctx.stroke();
+                if (skin.accent2 && i + 1 < n) {
+                    const f2 = frames[i + 1];
+                    const c = at(f2, 0, -thickness * 0.3);
+                    const d = at(f2, 0, thickness * 0.3);
+                    ctx.beginPath();
+                    ctx.moveTo(c.x, c.y);
+                    ctx.lineTo(d.x, d.y);
+                    ctx.strokeStyle = hexToRgba(accent2, 0.55);
+                    ctx.lineWidth = thickness * 0.07;
+                    ctx.stroke();
+                }
+            }
+            break;
+        }
+        case 'stripes': {
+            const stripes: [number, number, string, number][] = [
+                [0, 0.14, accent, 0.6],
+                [-0.24, 0.06, accent2, 0.45],
+                [0.24, 0.06, accent2, 0.45]
+            ];
+            for (const [offset, width, color, alpha] of stripes) {
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    const p = at(frames[i], 0, offset * thickness);
+                    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+                }
+                ctx.strokeStyle = hexToRgba(color, alpha);
+                ctx.lineWidth = thickness * width;
+                ctx.stroke();
+            }
+            break;
+        }
+        case 'dots': {
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const p = at(f, 0, (i % 2 === 0 ? -1 : 1) * cell * 0.13);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, cell * 0.07, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(i % 3 === 0 && skin.accent2 ? accent2 : accent, 0.85);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'diamonds': {
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const tip = at(f, cell * 0.17, 0);
+                const right = at(f, 0, cell * 0.13);
+                const back = at(f, -cell * 0.17, 0);
+                const left = at(f, 0, -cell * 0.13);
+                ctx.beginPath();
+                ctx.moveTo(tip.x, tip.y);
+                ctx.lineTo(right.x, right.y);
+                ctx.lineTo(back.x, back.y);
+                ctx.lineTo(left.x, left.y);
+                ctx.closePath();
+                ctx.fillStyle = hexToRgba(accent, 0.72);
+                ctx.fill();
+                ctx.strokeStyle = hexToRgba(accent2, 0.78);
+                ctx.lineWidth = cell * 0.025;
+                ctx.stroke();
+            }
+            break;
+        }
+        case 'zigzag': {
+            ctx.beginPath();
+            for (let i = 0; i < n; i++) {
+                const p = at(frames[i], 0, (i % 2 === 0 ? 1 : -1) * thickness * 0.2);
+                if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            }
+            ctx.strokeStyle = hexToRgba(accent, 0.85);
+            ctx.lineWidth = thickness * 0.12;
+            ctx.stroke();
+            if (skin.accent2) {
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    const p = at(frames[i], 0, (i % 2 === 0 ? -1 : 1) * thickness * 0.26);
+                    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+                }
+                ctx.strokeStyle = hexToRgba(accent2, 0.55);
+                ctx.lineWidth = thickness * 0.055;
+                ctx.stroke();
+            }
+            break;
+        }
+        case 'waves': {
+            const shift = skin.animated ? t * 2.2 : 0;
+            const waves: [string, number, number, number, number][] = [
+                [accent, 0.11, 0.8, 0.2, 0],
+                [accent2, 0.05, 0.55, 0.13, 1.6]
+            ];
+            for (const [color, width, alpha, amp, phase] of waves) {
+                if (color === accent2 && !skin.accent2) continue;
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    const side = Math.sin(i * 1.25 + shift + phase) * thickness * amp;
+                    const p = at(frames[i], 0, side);
+                    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+                }
+                ctx.strokeStyle = hexToRgba(color, alpha);
+                ctx.lineWidth = thickness * width;
+                ctx.stroke();
+            }
+            break;
+        }
+        case 'hearts': {
+            for (let i = 0; i < n; i += 2) {
+                const f = frames[i];
+                const p = at(f, 0, (i % 4 === 0 ? -1 : 1) * cell * 0.1);
+                traceHeartPath(p.x, p.y, cell * 0.085);
+                ctx.fillStyle = hexToRgba(i % 4 === 0 ? accent2 : accent, 0.85);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'sparkles': {
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const p = at(f, 0, (i % 2 === 0 ? 1 : -1) * cell * 0.12);
+                const pulse = skin.animated ? 0.7 + 0.3 * Math.sin(t * 4 + i * 1.3) : 1;
+                const rad = cell * 0.1 * pulse;
+                traceStar4Path(p.x, p.y, rad, rad * 0.36);
+                ctx.fillStyle = hexToRgba(i % 3 === 0 ? accent2 : accent, 0.92);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'honey': {
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const rad = cell * 0.135;
+                ctx.beginPath();
+                for (let k = 0; k < 6; k++) {
+                    const a = Math.PI / 6 + k * Math.PI / 3;
+                    const x = f.x + Math.cos(a) * rad;
+                    const y = f.y + Math.sin(a) * rad;
+                    if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = hexToRgba(accent2, 0.2);
+                ctx.fill();
+                ctx.strokeStyle = hexToRgba(accent, 0.85);
+                ctx.lineWidth = cell * 0.03;
+                ctx.stroke();
+            }
+            break;
+        }
+        case 'checker': {
+            const halfAlong = cell * 0.27;
+            const halfSide = thickness * 0.31;
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const corners = [
+                    at(f, -halfAlong, -halfSide),
+                    at(f, halfAlong, -halfSide),
+                    at(f, halfAlong, halfSide),
+                    at(f, -halfAlong, halfSide)
+                ];
+                ctx.beginPath();
+                corners.forEach((c, index) => {
+                    if (index === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y);
+                });
+                ctx.closePath();
+                ctx.fillStyle = hexToRgba(i % 2 === 0 ? accent : accent2, 0.34);
+                ctx.fill();
+            }
+            break;
+        }
+        case 'crystal': {
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const p0 = at(f, cell * 0.3, 0);
+                const p1 = at(f, cell * 0.02, -cell * 0.22);
+                const p2 = at(f, -cell * 0.28, 0);
+                const p3 = at(f, cell * 0.02, cell * 0.22);
+                ctx.beginPath();
+                ctx.moveTo(p0.x, p0.y);
+                ctx.lineTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.lineTo(p3.x, p3.y);
+                ctx.closePath();
+                ctx.fillStyle = hexToRgba(accent, 0.3);
+                ctx.fill();
+                ctx.strokeStyle = hexToRgba(accent2, 0.8);
+                ctx.lineWidth = cell * 0.03;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p3.x, p3.y);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                ctx.lineWidth = cell * 0.02;
+                ctx.stroke();
+            }
+            break;
+        }
+        case 'flames': {
+            const flick = skin.animated ? t * 8 : 0;
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                for (const sgn of [-1, 1]) {
+                    const wobble = Math.sin(flick + i * 1.7 + sgn) * cell * 0.06;
+                    const baseA = at(f, -cell * 0.18, sgn * thickness * 0.2);
+                    const baseB = at(f, cell * 0.16, sgn * thickness * 0.2);
+                    const side = at(f, 0, sgn * thickness * 0.52);
+                    const tip = at(f, cell * 0.26, sgn * thickness * 0.4);
+                    tip.x += f.nx * wobble;
+                    tip.y += f.ny * wobble;
+                    ctx.beginPath();
+                    ctx.moveTo(baseA.x, baseA.y);
+                    ctx.quadraticCurveTo(side.x, side.y, tip.x, tip.y);
+                    ctx.quadraticCurveTo(side.x, side.y, baseB.x, baseB.y);
+                    ctx.closePath();
+                    ctx.fillStyle = hexToRgba(accent2, 0.82);
+                    ctx.fill();
+                    const innerTip = at(f, cell * 0.14, sgn * thickness * 0.4);
+                    ctx.beginPath();
+                    ctx.moveTo(baseA.x, baseA.y);
+                    ctx.lineTo(innerTip.x, innerTip.y);
+                    ctx.lineTo(baseB.x, baseB.y);
+                    ctx.closePath();
+                    ctx.fillStyle = hexToRgba(accent, 0.85);
+                    ctx.fill();
+                }
+            }
+            break;
+        }
+        case 'rainbow': {
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const hue = ((i * 30 + (skin.animated ? t * 90 : 0)) % 360 + 360) % 360;
+                const a = at(f, 0, -thickness * 0.33);
+                const b = at(f, 0, thickness * 0.33);
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.strokeStyle = `hsla(${hue}, 92%, 64%, 0.85)`;
+                ctx.lineWidth = thickness * 0.2;
+                ctx.stroke();
+            }
+            break;
+        }
+        case 'lava': {
+            const pulse = 0.75 + 0.25 * Math.sin(t * 3.2);
+            ctx.save();
+            ctx.shadowColor = hexToRgba(accent2, 0.9);
+            ctx.shadowBlur = cell * 0.32;
+            ctx.beginPath();
+            for (let i = 0; i < n; i++) {
+                const p = at(frames[i], 0, (i % 2 === 0 ? 1 : -1) * thickness * 0.13);
+                if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            }
+            ctx.strokeStyle = hexToRgba(accent, 0.85 * pulse);
+            ctx.lineWidth = thickness * 0.11;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            for (let i = 1; i < n - 1; i++) {
+                const p = at(frames[i], 0, (i % 2 === 0 ? 1 : -1) * thickness * 0.2);
+                if (i === 1) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            }
+            ctx.strokeStyle = hexToRgba(accent2, 0.55 * pulse);
+            ctx.lineWidth = thickness * 0.045;
+            ctx.stroke();
+            ctx.restore();
+            break;
+        }
+        case 'void': {
+            for (let i = 0; i < n; i++) {
+                const f = frames[i];
+                const side = (skinNoise(i * 2.3 + 0.7) - 0.5) * thickness * 0.6;
+                const along = (skinNoise(i * 4.1 + 2) - 0.5) * cell * 0.5;
+                const p = at(f, along, side);
+                const twinkle = Math.abs(Math.sin(t * 2.4 + i * 1.3));
+                const rad = cell * (0.03 + 0.04 * twinkle);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(i % 3 === 0 ? accent2 : accent, 0.5 + 0.5 * twinkle);
+                ctx.fill();
+                if (i % 2 === 0) {
+                    const starRad = cell * (0.075 + 0.045 * twinkle);
+                    traceStar4Path(p.x, p.y, starRad, starRad * 0.32);
+                    ctx.fillStyle = hexToRgba(accent, 0.55 + 0.4 * twinkle);
+                    ctx.fill();
+                }
+            }
+            break;
+        }
+        case 'neon': {
+            const pulse = 0.8 + 0.2 * Math.sin(t * 3);
+            ctx.save();
+            ctx.shadowColor = hexToRgba(skin.glow || accent2, 0.95);
+            ctx.shadowBlur = cell * 0.45;
+            ctx.beginPath();
+            pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+            ctx.strokeStyle = hexToRgba(accent, 0.9 * pulse);
+            ctx.lineWidth = thickness * 0.16;
+            ctx.stroke();
+            ctx.restore();
+            for (const sgn of [-1, 1]) {
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    const p = at(frames[i], 0, sgn * thickness * 0.27);
+                    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+                }
+                ctx.strokeStyle = hexToRgba(accent2, 0.85);
+                ctx.lineWidth = thickness * 0.055;
+                ctx.stroke();
+            }
+            break;
+        }
+        default:
+            break;
+    }
+    ctx.restore();
+}
+
 function drawSnakeBody(
     segments: Cell[],
     dir: Direction,
-    palette: SnakePalette,
+    skinOrPalette: SnakeSkinDef | SnakePalette,
     mouth: { dir: Direction; openness: number } | null = null,
-    lookDir: Direction = dir
+    lookDir: Direction = dir,
+    now: number = performance.now()
 ): void {
     if (!segments.length) return;
+    const skin: SnakeSkinDef = (skinOrPalette as SnakeSkinDef).palette
+        ? skinOrPalette as SnakeSkinDef
+        : {
+            id: 'custom',
+            name: '',
+            rarity: 'common',
+            pattern: 'classic',
+            accent: (skinOrPalette as SnakePalette).highlight,
+            palette: skinOrPalette as SnakePalette
+        };
+    const palette = skin.palette;
     const pts = segments.map(s => ({
         x: s.x * renderCell + renderCell / 2,
         y: s.y * renderCell + renderCell / 2
     }));
 
     const thickness = renderCell * 0.72;
+    const t = now / 1000;
 
     // Мягкая тень под змейкой
     ctx.save();
@@ -2331,6 +3882,19 @@ function drawSnakeBody(
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
+    // Цветное свечение вокруг тела
+    if (skin.glow) {
+        const pulse = skin.animated ? 0.7 + 0.3 * Math.sin(t * 3) : 0.85;
+        ctx.save();
+        ctx.shadowColor = hexToRgba(skin.glow, 0.85 * pulse);
+        ctx.shadowBlur = renderCell * 0.55;
+        ctx.strokeStyle = palette.outline;
+        ctx.lineWidth = thickness + renderCell * 0.05;
+        traceBodyPath(pts);
+        ctx.stroke();
+        ctx.restore();
+    }
+
     // Тёмный контур
     ctx.strokeStyle = palette.outline;
     ctx.lineWidth = thickness + renderCell * 0.05;
@@ -2342,6 +3906,17 @@ function drawSnakeBody(
     ctx.lineWidth = thickness;
     traceBodyPath(pts);
     ctx.stroke();
+
+    // Тёмная подложка для «тёмных» узоров
+    if (skin.pattern === 'void' || skin.pattern === 'lava') {
+        ctx.strokeStyle = 'rgba(4, 2, 12, 0.34)';
+        ctx.lineWidth = thickness * 0.74;
+        traceBodyPath(pts);
+        ctx.stroke();
+    }
+
+    // Узор скина
+    drawSnakePattern(skin, pts, thickness, dir, t);
 
     // Мягкий блик сверху
     ctx.globalAlpha = 0.3;
@@ -2357,16 +3932,43 @@ function drawSnakeBody(
         drawSnakeMouth(pts[0], mouth.dir, mouth.openness, palette.outline);
     }
 
-    drawSnakeEyes(pts[0], lookDir, palette.outline);
+    drawSnakeEyes(pts[0], lookDir, palette.outline, skin.eye);
+}
+
+function drawSnakePreview(target: HTMLCanvasElement, skin: SnakeSkinDef, now: number = performance.now()): void {
+    const pctx = target.getContext('2d');
+    if (!pctx) return;
+    const prevCtx = ctx;
+    const prevCell = renderCell;
+    ctx = pctx;
+    renderCell = target.width / 5.6;
+    pctx.clearRect(0, 0, target.width, target.height);
+    const bg = pctx.createRadialGradient(target.width / 2, target.height / 2, 2, target.width / 2, target.height / 2, target.width / 2);
+    bg.addColorStop(0, 'rgba(255,255,255,0.14)');
+    bg.addColorStop(1, 'rgba(255,255,255,0)');
+    pctx.fillStyle = bg;
+    pctx.fillRect(0, 0, target.width, target.height);
+    const segments: Cell[] = [
+        { x: 4.25, y: 2.65 },
+        { x: 3.65, y: 2.95 },
+        { x: 2.95, y: 2.9 },
+        { x: 2.3, y: 2.5 },
+        { x: 1.7, y: 1.9 },
+        { x: 1.25, y: 1.65 }
+    ];
+    drawSnakeBody(segments, 'RIGHT', skin, null, 'RIGHT', now);
+    ctx = prevCtx;
+    renderCell = prevCell;
 }
 
 function drawSnake(alpha: number): void {
     const segments = getInterpolatedSnake(alpha);
-    const mouthProgress = (performance.now() - mouthStartTime) / MOUTH_DURATION;
+    const now = performance.now();
+    const mouthProgress = (now - mouthStartTime) / MOUTH_DURATION;
     const mouth = mouthProgress >= 0 && mouthProgress <= 1
         ? { dir: direction, openness: Math.sin(Math.PI * mouthProgress) }
         : null;
-    drawSnakeBody(segments, direction, SNAKE_PALETTE_BLUE, mouth, pending1 || direction);
+    drawSnakeBody(segments, direction, getSnakeSkin(selectedSnakeSkin), mouth, pending1 || direction, now);
 }
 
 // Открытый рот на момент поедания яблока
@@ -2434,7 +4036,7 @@ function drawSnakeMouth(head: Cell, dir: Direction, openness: number, outline = 
 }
 
 // Белые глаза-бусинки, как на референсе
-function drawSnakeEyes(head: Cell, lookDirection: Direction = pending1 || direction, outline = '#1e3a8a'): void {
+function drawSnakeEyes(head: Cell, lookDirection: Direction = pending1 || direction, outline = '#1e3a8a', eyeColor = '#ffffff'): void {
     const dirs: Record<Direction, [number, number]> = { RIGHT: [1, 0], LEFT: [-1, 0], UP: [0, -1], DOWN: [0, 1] };
     // Глаза сразу смотрят в сторону нажатой клавиши — мгновенная обратная связь
     const [dx, dy] = dirs[lookDirection] || [1, 0];
@@ -2452,7 +4054,7 @@ function drawSnakeEyes(head: Cell, lookDirection: Direction = pending1 || direct
         // Белок
         ctx.beginPath();
         ctx.arc(ex, ey, eyeR, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = eyeColor || '#ffffff';
         ctx.fill();
         ctx.lineWidth = renderCell * 0.03;
         ctx.strokeStyle = outline;
