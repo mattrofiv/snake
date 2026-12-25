@@ -1373,9 +1373,9 @@
 
         .mp-speed-row {
             display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr);
             align-items: center;
-            gap: 6px 10px;
+            gap: 6px;
             margin-bottom: 12px;
             padding: 8px 10px;
             border-radius: 12px;
@@ -1395,6 +1395,26 @@
         .mp-speed-row .mp-speed-choice {
             padding: 7px 5px;
             font-size: 0.76rem;
+        }
+
+        #mpSpeedPick,
+        #mpRoomSpeedPick {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        #mpSpeedPick .mp-speed-choice,
+        #mpRoomSpeedPick .mp-speed-choice {
+            white-space: normal;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 480px) {
+            #mpSpeedPick,
+            #mpRoomSpeedPick {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         .mp-speed-note {

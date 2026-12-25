@@ -371,6 +371,26 @@ async function main() {
     assert.equal(lbRedEasy.me.wins, 0, 'победа на сложном не попадает в лёгкую таблицу');
     assert.equal(lbRedEasy.entries.some(entry => entry.k === redAccount), false);
 
+    // Неизвестная сложность не ломает ответ и трактуется как «нормальная».
+    const lbUnknown = await fetchTeamLeaderboard(redAccount, 'unknown');
+    assert.equal(lbUnknown.difficulty, 'medium');
+    assert.equal(lbUnknown.me.wins, 0);
+    assert.equal(lbUnknown.entries.some(entry => entry.k === redAccount), false);
+
+    // Имя игрока в таблице команд обновляется при входе в комнату с тем же аккаунтом,
+    // даже если комната создана на другой скорости (сложности).
+    const renamed = redName + '2';
+    const refreshConn = await connect({
+      mode: 'create', name: renamed, team: 'red', speed: 'slow', account: redAccount
+    });
+    const refreshWelcome = await refreshConn.waitFor(isType('welcome'));
+    assert.ok(refreshWelcome.room.code);
+    const lbRenamed = await fetchTeamLeaderboard(redAccount, 'hard');
+    const renamedRow = lbRenamed.entries.find(entry => entry.k === redAccount);
+    assert.ok(renamedRow, 'запись о победе осталась');
+    assert.equal(renamedRow.n, renamed, 'имя в таблице команд обновилось');
+    refreshConn.close();
+
     // Хост может сменить скорость перед новым матчем и запустить его.
     matchHost.send({ type: 'speed', speed: 'slow' });
     const nextSpeedRoom = await matchHost.waitFor(m => m.type === 'room' && m.room.speed === 'slow', 3000, 'matchOver speed');

@@ -458,8 +458,9 @@ let lbRequestSeq = 0;
 let resetJoystickFn: (() => void) | null = null;
 const publicEntries = new Set<string>();
 const leaderboardCache: Partial<Record<DifficultyKey, ScoreEntry[]>> = {};
-let teamLeaderboardCache: TeamLeaderboardEntry[] | null = null;
-let teamLeaderboardMeCache: TeamLeaderboardMe | null = null;
+const teamLeaderboardCache: Partial<Record<DifficultyKey, TeamLeaderboardEntry[]>> = {};
+const teamLeaderboardMeCache: Partial<Record<DifficultyKey, TeamLeaderboardMe | null>> = {};
+let pendingInviteRoom = '';
 const textEncoder = new TextEncoder();
 
 // ===================== КОМАНДНЫЙ ОНЛАЙН-РЕЖИМ =====================
@@ -787,7 +788,10 @@ function applyAccount(account) {
         if (currentAccount) renderProfile(); else closeModals();
     }
     if (activeModal === 'skinsModal' && !currentAccount) closeModals();
-    if (prevAccountId !== nextAccountId) teamLeaderboardMeCache = null;
+    if (prevAccountId !== nextAccountId) {
+        for (const key of Object.keys(teamLeaderboardCache) as DifficultyKey[]) delete teamLeaderboardCache[key];
+        for (const key of Object.keys(teamLeaderboardMeCache) as DifficultyKey[]) delete teamLeaderboardMeCache[key];
+    }
 }
 
 async function restoreSession() {
@@ -846,10 +850,18 @@ function finishLogin(id: string, record: AccountRecord, toastMessage?: string) {
     // (отправит набранный результат, если он ещё ждёт отправки).
     if (isGameOver) handleGameOverOnline();
     else startGame(true);
+    if (pendingInviteRoom) {
+        const invited = pendingInviteRoom;
+        pendingInviteRoom = '';
+        if (mpRoomCode) mpRoomCode.value = invited;
+        openMultiplayer();
+        setTimeout(() => joinMpRoom(), 0);
+    }
 }
 
 function logout() {
     const wasName = currentAccount ? currentAccount.name : '';
+    pendingInviteRoom = '';
     applyAccount(null);
     clearSessionCache();
     pendingRun = null;
@@ -1344,6 +1356,7 @@ async function loadLeaderboard(diff: DifficultyKey) {
     const seq = ++lbRequestSeq;
     lbDifficulty = diff;
     updateLbDiffTabs();
+    if (lbJsonLink) lbJsonLink.href = `${API_BASE}/lb/${diff}`;
     lbList.innerHTML = '<div class="lb-empty">Загружаем рекорды…</div>';
     lbStatus.textContent = '';
     try {
@@ -1421,6 +1434,7 @@ async function loadTeamLeaderboard(difficulty: DifficultyKey): Promise<void> {
     updateLbDiffTabs();
     lbList.innerHTML = '<div class="lb-empty">Загружаем таблицу команд…</div>';
     lbStatus.textContent = '';
+    if (lbJsonLink) lbJsonLink.href = `${MP_API_URL}/team-leaderboard?difficulty=${encodeURIComponent(difficulty)}`;
     const playerId = currentAccount ? currentAccount.id : '';
     const url = `${MP_API_URL}/team-leaderboard?_=${Date.now()}&difficulty=${encodeURIComponent(difficulty)}${playerId ? `&player=${encodeURIComponent(playerId)}` : ''}`;
     const controller = new AbortController();
@@ -1434,18 +1448,20 @@ async function loadTeamLeaderboard(difficulty: DifficultyKey): Promise<void> {
             .filter(validTeamLeaderboardEntry)
             .sort((a, b) => b.w - a.w || (a.t || 0) - (b.t || 0))
             .slice(0, LB_MAX);
-        teamLeaderboardCache = entries;
         const meData = data && data.me && typeof data.me === 'object' ? data.me as Record<string, unknown> : null;
-        teamLeaderboardMeCache = meData ? {
+        const me: TeamLeaderboardMe | null = meData ? {
             rank: typeof meData.rank === 'number' && Number.isFinite(meData.rank) && meData.rank > 0 ? Math.floor(meData.rank) : null,
             wins: typeof meData.wins === 'number' && Number.isFinite(meData.wins) && meData.wins > 0 ? Math.floor(meData.wins) : 0,
             name: typeof meData.name === 'string' ? meData.name : ''
         } : null;
-        renderTeamLeaderboard(entries, teamLeaderboardMeCache);
+        teamLeaderboardCache[difficulty] = entries;
+        teamLeaderboardMeCache[difficulty] = me;
+        renderTeamLeaderboard(entries, me);
     } catch (err: any) {
         if (seq !== lbRequestSeq) return;
-        if (teamLeaderboardCache) {
-            renderTeamLeaderboard(teamLeaderboardCache, teamLeaderboardMeCache);
+        const cached = teamLeaderboardCache[difficulty];
+        if (cached) {
+            renderTeamLeaderboard(cached, teamLeaderboardMeCache[difficulty] || null);
             lbStatus.textContent = 'Не удалось обновить — показаны последние загруженные данные';
         } else {
             const reason = err && err.name === 'AbortError'
@@ -2324,6 +2340,10 @@ function connectMp(mode: 'quick' | 'create' | 'join', roomCode = ''): void {
         } else if (activeModal === 'multiplayerModal') {
             if (!lastMessage || lastMessage.indexOf('Подключение') === 0) {
                 setMpMessage('Не удалось подключиться к серверу комнат. Попробуйте ещё раз.', 'error');
+            } else {
+                // Сохраняем текст ошибки сервера (например, «Комната не найдена»),
+                // который resetMpState() только что очистил.
+                setMpMessage(lastMessage, 'error');
             }
         }
     });
@@ -6300,6 +6320,8 @@ async function initApp() {
             openMultiplayer();
             if (mpRoomCode) mpRoomCode.value = invitedRoom;
             setTimeout(() => joinMpRoom(), 0);
+        } else {
+            pendingInviteRoom = invitedRoom;
         }
     }
     if (!currentAccount) {

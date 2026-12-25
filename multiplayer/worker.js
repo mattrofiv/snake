@@ -24,6 +24,7 @@ const MAX_TEAM = 4;
 const MAX_ROOMS = 500;
 const APPLE_COUNT = 32;
 const TEAM_LB_MAX = 50;
+const TEAM_DIFFICULTIES = ['easy', 'medium', 'hard', 'extreme'];
 const STORAGE_WIN_PREFIX = 'tw:';
 const SPAWN_EDGE = Math.round(GRID * 0.2);
 const SPAWN_ROWS = [0, 1, 2, 3].map(index => Math.round(GRID * (0.15 + index * 0.225)));
@@ -208,7 +209,7 @@ export class GameHub {
           const id = rest.slice(0, sep);
           const difficulty = rest.slice(sep + 1);
           if (!/^[0-9a-f]{64}$/.test(id)) continue;
-          if (difficulty !== 'easy' && difficulty !== 'medium' && difficulty !== 'hard' && difficulty !== 'extreme') continue;
+          if (!TEAM_DIFFICULTIES.includes(difficulty)) continue;
           const wins = Math.floor(Number(value.w));
           if (!Number.isFinite(wins) || wins <= 0) continue;
           const name = sanitizeName(value.n) || 'Игрок';
@@ -316,7 +317,7 @@ export class GameHub {
     };
     room.players.set(id, player);
     if (!room.hostId) room.hostId = id;
-    this.refreshTeamWinName(accountId, name, speedToDifficulty(requestedSpeed));
+    this.refreshTeamWinName(accountId, name);
 
     let windowStart = now;
     let windowCount = 0;
@@ -371,7 +372,8 @@ export class GameHub {
     }
 
     const playerId = sanitizeAccountId(url.searchParams.get('player'));
-    const difficulty = url.searchParams.get('difficulty') || 'medium';
+    const requestedDifficulty = String(url.searchParams.get('difficulty') || '').toLowerCase();
+    const difficulty = TEAM_DIFFICULTIES.includes(requestedDifficulty) ? requestedDifficulty : 'medium';
     const all = Array.from(this.teamWins.entries())
       .filter(([k]) => k.endsWith(':' + difficulty))
       .map(([k, value]) => {
@@ -398,12 +400,17 @@ export class GameHub {
     }, { headers });
   }
 
-  refreshTeamWinName(accountId, name, difficulty) {
-    if (!accountId || !difficulty) return;
-    const entry = this.teamWins.get(accountId + ':' + difficulty);
-    if (!entry || entry.n === name) return;
-    entry.n = name;
-    this.persistTeamWin(accountId, difficulty, entry);
+  refreshTeamWinName(accountId, name) {
+    if (!accountId || !name) return;
+    let changed = false;
+    for (const difficulty of TEAM_DIFFICULTIES) {
+      const entry = this.teamWins.get(accountId + ':' + difficulty);
+      if (!entry || entry.n === name) continue;
+      entry.n = name;
+      changed = true;
+      this.persistTeamWin(accountId, difficulty, entry);
+    }
+    return changed;
   }
 
   persistTeamWin(accountId, difficulty, entry) {
