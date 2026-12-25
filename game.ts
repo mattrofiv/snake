@@ -440,8 +440,20 @@ let toastTimer: number | null = null;
 let authMode: 'login' | 'register' = 'login';
 let authBusy = false;
 let settingsBusy = false;
-let lbDifficulty: DifficultyKey = 'easy';
-let lbMode: 'regular' | 'team' = 'regular';
+let lbDifficulty: DifficultyKey = (() => {
+    try {
+        const saved = localStorage.getItem('snakeLbDiff');
+        if (saved && saved in DIFFICULTIES) return saved as DifficultyKey;
+    } catch (err) { }
+    return 'easy';
+})();
+let lbMode: 'regular' | 'team' = (() => {
+    try {
+        const saved = localStorage.getItem('snakeLbMode');
+        if (saved === 'team' || saved === 'regular') return saved;
+    } catch (err) { }
+    return 'regular';
+})();
 let lbRequestSeq = 0;
 let resetJoystickFn: (() => void) | null = null;
 const publicEntries = new Set<string>();
@@ -1266,15 +1278,21 @@ async function savePassword() {
 }
 
 // ---------- Таблица лидеров ----------
+function saveLbPrefs(): void {
+    try {
+        localStorage.setItem('snakeLbMode', lbMode);
+        localStorage.setItem('snakeLbDiff', lbDifficulty);
+    } catch (err) { }
+}
+
 function openLeaderboard(diff?: string) {
-    const key: DifficultyKey = (typeof diff === 'string' && diff in DIFFICULTIES) ? diff as DifficultyKey : lbDifficulty;
-    showModal('leaderboardModal');
     if (diff === 'team') {
         lbMode = 'team';
-    } else {
-        lbMode = 'regular';
-        lbDifficulty = key;
+    } else if (typeof diff === 'string' && diff in DIFFICULTIES) {
+        lbDifficulty = diff as DifficultyKey;
     }
+    saveLbPrefs();
+    showModal('leaderboardModal');
     updateLbModeTabs();
     updateLbDiffTabs();
     if (lbMode === 'team') loadTeamLeaderboard(lbDifficulty);
@@ -1284,17 +1302,16 @@ function openLeaderboard(diff?: string) {
 function selectLeaderboard(diff: string) {
     if (diff === 'team') {
         lbMode = 'team';
-        updateLbModeTabs();
-        updateLbDiffTabs();
-        loadTeamLeaderboard(lbDifficulty);
+    } else if (diff in DIFFICULTIES) {
+        lbDifficulty = diff as DifficultyKey;
+    } else {
         return;
     }
-    if (!(diff in DIFFICULTIES)) return;
-    lbMode = 'regular';
-    lbDifficulty = diff as DifficultyKey;
+    saveLbPrefs();
     updateLbModeTabs();
     updateLbDiffTabs();
-    loadLeaderboard(lbDifficulty);
+    if (lbMode === 'team') loadTeamLeaderboard(lbDifficulty);
+    else loadLeaderboard(lbDifficulty);
 }
 
 function refreshLeaderboard() {
@@ -1305,6 +1322,7 @@ function refreshLeaderboard() {
 function setLeaderboardMode(mode: 'regular' | 'team') {
     if (lbMode === mode) return;
     lbMode = mode;
+    saveLbPrefs();
     updateLbModeTabs();
     updateLbDiffTabs();
     refreshLeaderboard();
