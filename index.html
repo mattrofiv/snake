@@ -525,6 +525,38 @@
             color: #3b4a12;
         }
 
+        .lb-mode-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .lb-mode-tab {
+            flex: 1;
+            padding: 9px 12px;
+            border: 2px solid transparent;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, 0.2);
+            color: rgba(255, 255, 255, 0.82);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .lb-mode-tab:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .lb-mode-tab.active {
+            background: rgba(245, 197, 66, 0.2);
+            border-color: rgba(245, 197, 66, 0.75);
+            color: #ffe082;
+        }
+
         .field {
             display: flex;
             flex-direction: column;
@@ -2148,12 +2180,15 @@
         <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
             <button type="button" class="modal-close" onclick="closeModals()" title="Закрыть" aria-label="Закрыть">✕</button>
             <div class="modal-title" id="leaderboardTitle">🥇 Таблица лидеров</div>
+            <div class="lb-mode-tabs" id="lbModeTabs">
+                <button type="button" class="lb-mode-tab active" data-mode="regular" onclick="setLeaderboardMode('regular')">👤 Обычный</button>
+                <button type="button" class="lb-mode-tab" data-mode="team" onclick="setLeaderboardMode('team')">👥 Командный</button>
+            </div>
             <div class="lb-tabs" id="lbTabs">
                 <button type="button" class="lb-tab active" data-diff="easy" onclick="selectLeaderboard('easy')">Лёгкий</button>
                 <button type="button" class="lb-tab" data-diff="medium" onclick="selectLeaderboard('medium')">Нормальный</button>
                 <button type="button" class="lb-tab" data-diff="hard" onclick="selectLeaderboard('hard')">Сложный</button>
                 <button type="button" class="lb-tab" data-diff="extreme" onclick="selectLeaderboard('extreme')">Экстрим</button>
-                <button type="button" class="lb-tab" data-diff="team" onclick="selectLeaderboard('team')">👥 Команда</button>
             </div>
             <div class="lb-list" id="lbList"></div>
             <div class="lb-foot">
@@ -2189,6 +2224,7 @@
                     <button type="button" class="mp-team-choice mp-speed-choice" data-speed="slow" onclick="selectMpSpeed('slow')">🐢 Медленно</button>
                     <button type="button" class="mp-team-choice mp-speed-choice active" data-speed="normal" onclick="selectMpSpeed('normal')">🚶 Обычно</button>
                     <button type="button" class="mp-team-choice mp-speed-choice" data-speed="fast" onclick="selectMpSpeed('fast')">⚡ Быстро</button>
+                    <button type="button" class="mp-team-choice mp-speed-choice" data-speed="extreme" onclick="selectMpSpeed('extreme')">🔥 Экстремально</button>
                 </div>
                 <button type="button" class="btn modal-submit" id="mpQuickBtn" onclick="quickMatch()">⚡ Быстрая игра</button>
                 <div class="mp-or">или приватная комната</div>
@@ -2208,7 +2244,7 @@
 
             <div id="mpRoomView" hidden>
                 <div class="mp-room-head">
-                    <div>Комната <span class="mp-room-code" id="mpRoomCodeLabel">—</span><button type="button" class="mp-copy-btn" onclick="copyMpCode()" title="Скопировать код">📋</button></div>
+                    <div>Комната <span class="mp-room-code" id="mpRoomCodeLabel">—</span><button type="button" class="mp-copy-btn" onclick="copyMpCode()" title="Скопировать код">📋</button><button type="button" class="mp-copy-btn" onclick="copyMpLink()" title="Скопировать ссылку-приглашение в комнату">🔗</button></div>
                     <div class="mp-room-state" id="mpRoomState"></div>
                 </div>
                 <div class="mp-scoreboard">
@@ -2228,6 +2264,7 @@
                         <button type="button" class="mp-team-choice mp-speed-choice" data-speed="slow" onclick="setMpRoomSpeed('slow')">🐢 Медленно</button>
                         <button type="button" class="mp-team-choice mp-speed-choice" data-speed="normal" onclick="setMpRoomSpeed('normal')">🚶 Обычно</button>
                         <button type="button" class="mp-team-choice mp-speed-choice" data-speed="fast" onclick="setMpRoomSpeed('fast')">⚡ Быстро</button>
+                        <button type="button" class="mp-team-choice mp-speed-choice" data-speed="extreme" onclick="setMpRoomSpeed('extreme')">🔥 Экстремально</button>
                     </div>
                     <span class="mp-speed-note" id="mpRoomSpeedNote"></span>
                 </div>

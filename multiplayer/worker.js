@@ -9,7 +9,8 @@ const GRID = 40;
 const SPEEDS = {
   slow: 190,
   normal: 140,
-  fast: 90
+  fast: 90,
+  extreme: 60
 };
 const DEFAULT_SPEED = 'normal';
 const MATCH_WINS = 5;
@@ -74,6 +75,11 @@ function sanitizeSpeed(raw) {
 function sanitizeAccountId(raw) {
   const value = String(raw || '').trim().toLowerCase();
   return /^[0-9a-f]{64}$/.test(value) ? value : '';
+}
+
+function speedToDifficulty(speed) {
+  const map = { slow: 'easy', normal: 'medium', fast: 'hard', extreme: 'extreme' };
+  return map[speed] || 'medium';
 }
 
 function corsHeaders(request) {
@@ -196,13 +202,18 @@ export class GameHub {
         const stored = await this.state.storage.list({ prefix: STORAGE_WIN_PREFIX });
         for (const [key, value] of stored) {
           if (!value || typeof value !== 'object') continue;
-          const id = key.slice(STORAGE_WIN_PREFIX.length);
+          const rest = key.slice(STORAGE_WIN_PREFIX.length);
+          const sep = rest.indexOf(':');
+          if (sep === -1) continue;
+          const id = rest.slice(0, sep);
+          const difficulty = rest.slice(sep + 1);
           if (!/^[0-9a-f]{64}$/.test(id)) continue;
+          if (difficulty !== 'easy' && difficulty !== 'medium' && difficulty !== 'hard' && difficulty !== 'extreme') continue;
           const wins = Math.floor(Number(value.w));
           if (!Number.isFinite(wins) || wins <= 0) continue;
           const name = sanitizeName(value.n) || 'Игрок';
           const time = Number(value.t);
-          this.teamWins.set(id, { n: name, w: wins, t: Number.isFinite(time) ? time : 0 });
+          this.teamWins.set(id + ':' + difficulty, { n: name, w: wins, t: Number.isFinite(time) ? time : 0, d: difficulty });
         }
       } catch (err) {
         this.teamWins = new Map();
@@ -305,7 +316,7 @@ export class GameHub {
     };
     room.players.set(id, player);
     if (!room.hostId) room.hostId = id;
-    this.refreshTeamWinName(accountId, name);
+    this.refreshTeamWinName(accountId, name, speedToDifficulty(requestedSpeed));
 
     let windowStart = now;
     let windowCount = 0;
@@ -360,8 +371,13 @@ export class GameHub {
     }
 
     const playerId = sanitizeAccountId(url.searchParams.get('player'));
+    const difficulty = url.searchParams.get('difficulty') || 'medium';
     const all = Array.from(this.teamWins.entries())
-      .map(([k, value]) => ({ k, n: value.n, w: value.w, t: value.t || 0 }))
+      .filter(([k]) => k.endsWith(':' + difficulty))
+      .map(([k, value]) => {
+        const sep = k.lastIndexOf(':');
+        return { k: k.slice(0, sep), n: value.n, w: value.w, t: value.t || 0, d: value.d || difficulty };
+      })
       .filter(entry => entry.w > 0 && entry.n)
       .sort((a, b) => b.w - a.w || a.t - b.t || a.n.localeCompare(b.n, 'ru'));
     const entries = all.slice(0, TEAM_LB_MAX);
@@ -369,45 +385,47 @@ export class GameHub {
     if (playerId) {
       const index = all.findIndex(entry => entry.k === playerId);
       me = index >= 0
-        ? { rank: index + 1, wins: all[index].w, name: all[index].n }
-        : { rank: null, wins: 0, name: '' };
+        ? { rank: index + 1, wins: all[index].w, name: all[index].n, difficulty }
+        : { rank: null, wins: 0, name: '', difficulty };
     }
 
     return Response.json({
       winsToMatch: MATCH_WINS,
+      difficulty,
       updatedAt: Date.now(),
       entries,
       me
     }, { headers });
   }
 
-  refreshTeamWinName(accountId, name) {
-    if (!accountId) return;
-    const entry = this.teamWins.get(accountId);
+  refreshTeamWinName(accountId, name, difficulty) {
+    if (!accountId || !difficulty) return;
+    const entry = this.teamWins.get(accountId + ':' + difficulty);
     if (!entry || entry.n === name) return;
     entry.n = name;
-    this.persistTeamWin(accountId, entry);
+    this.persistTeamWin(accountId, difficulty, entry);
   }
 
-  persistTeamWin(accountId, entry) {
+  persistTeamWin(accountId, difficulty, entry) {
     try {
-      const pending = this.state.storage.put(STORAGE_WIN_PREFIX + accountId, entry);
+      const pending = this.state.storage.put(STORAGE_WIN_PREFIX + accountId + ':' + difficulty, entry);
       if (pending && typeof pending.catch === 'function') pending.catch(() => {});
     } catch (err) { /* хранилище временно недоступно */ }
   }
 
   recordMatchWin(room, winnerTeam) {
     const now = Date.now();
+    const difficulty = speedToDifficulty(room.speed);
     const credited = new Set();
     for (const player of room.players.values()) {
       if (player.team !== winnerTeam) continue;
       const accountId = player.accountId;
       if (!accountId || credited.has(accountId)) continue;
       credited.add(accountId);
-      const previous = this.teamWins.get(accountId);
-      const entry = { n: player.name, w: (previous ? previous.w : 0) + 1, t: now };
-      this.teamWins.set(accountId, entry);
-      this.persistTeamWin(accountId, entry);
+      const previous = this.teamWins.get(accountId + ':' + difficulty);
+      const entry = { n: player.name, w: (previous ? previous.w : 0) + 1, t: now, d: difficulty };
+      this.teamWins.set(accountId + ':' + difficulty, entry);
+      this.persistTeamWin(accountId, difficulty, entry);
     }
   }
 

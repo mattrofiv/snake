@@ -63,9 +63,12 @@ function connect(params) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isType = type => msg => msg.type === type;
 
-async function fetchTeamLeaderboard(playerId) {
-  const suffix = playerId ? `?player=${encodeURIComponent(playerId)}` : '';
-  const response = await fetch(`${HTTP_BASE}/team-leaderboard${suffix}`);
+async function fetchTeamLeaderboard(playerId, difficulty = 'hard') {
+  const params = new URLSearchParams();
+  if (playerId) params.set('player', playerId);
+  if (difficulty) params.set('difficulty', difficulty);
+  const qs = params.toString();
+  const response = await fetch(`${HTTP_BASE}/team-leaderboard${qs ? `?${qs}` : ''}`);
   assert.equal(response.status, 200, 'team leaderboard responds 200');
   return response.json();
 }
@@ -275,6 +278,9 @@ async function main() {
     matchGuest.send({ type: 'speed', speed: 'normal' });
     const speedErr = await matchGuest.waitFor(isType('error'));
     assert.match(speedErr.message, /создатель/);
+    matchHost.send({ type: 'speed', speed: 'extreme' });
+    const extremeRoom = await matchHost.waitFor(m => m.type === 'room' && m.room.speed === 'extreme', 3000, 'extreme room');
+    assert.equal(extremeRoom.room.tickMs, 60);
     matchHost.send({ type: 'speed', speed: 'fast' });
     const fastRoom = await matchHost.waitFor(m => m.type === 'room' && m.room.speed === 'fast', 3000, 'fast room');
     assert.equal(fastRoom.room.tickMs, 90);
@@ -345,19 +351,25 @@ async function main() {
       }
     }
 
-    // Победа в матче записана в отдельную таблицу команд для красных (и не для синих).
-    const lbRed = await fetchTeamLeaderboard(redAccount);
+    // Победа в матче записана в отдельную таблицу команд для сложности «сложный»
+    // (скорость fast -> hard) и не попала в другие сложности.
+    const lbRed = await fetchTeamLeaderboard(redAccount, 'hard');
     assert.equal(lbRed.winsToMatch, 5);
+    assert.equal(lbRed.difficulty, 'hard');
     assert.ok(lbRed.me);
     assert.equal(lbRed.me.wins, 1);
+    assert.equal(lbRed.me.difficulty, 'hard');
     assert.ok(lbRed.me.rank >= 1);
     const redRow = lbRed.entries.find(entry => entry.k === redAccount);
     assert.ok(redRow, 'победитель есть в таблице команд');
     assert.equal(redRow.n, redName);
     assert.equal(redRow.w, 1);
-    const lbBlue = await fetchTeamLeaderboard(blueAccount);
+    const lbBlue = await fetchTeamLeaderboard(blueAccount, 'hard');
     assert.equal(lbBlue.me.wins, 0);
     assert.equal(lbBlue.entries.some(entry => entry.k === blueAccount), false);
+    const lbRedEasy = await fetchTeamLeaderboard(redAccount, 'easy');
+    assert.equal(lbRedEasy.me.wins, 0, 'победа на сложном не попадает в лёгкую таблицу');
+    assert.equal(lbRedEasy.entries.some(entry => entry.k === redAccount), false);
 
     // Хост может сменить скорость перед новым матчем и запустить его.
     matchHost.send({ type: 'speed', speed: 'slow' });

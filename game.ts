@@ -76,7 +76,7 @@ interface TeamLeaderboardMe {
 
 type TeamKey = 'red' | 'blue';
 type MpRoomState = 'lobby' | 'playing' | 'roundOver' | 'matchOver';
-type MpSpeedKey = 'slow' | 'normal' | 'fast';
+type MpSpeedKey = 'slow' | 'normal' | 'fast' | 'extreme';
 
 interface MpSpeedInfo {
     key: MpSpeedKey;
@@ -440,7 +440,8 @@ let toastTimer: number | null = null;
 let authMode: 'login' | 'register' = 'login';
 let authBusy = false;
 let settingsBusy = false;
-let lbDifficulty: LeaderboardTab = 'easy';
+let lbDifficulty: DifficultyKey = 'easy';
+let lbMode: 'regular' | 'team' = 'regular';
 let lbRequestSeq = 0;
 let resetJoystickFn: (() => void) | null = null;
 const publicEntries = new Set<string>();
@@ -456,12 +457,13 @@ const MP_MATCH_WINS = 5;
 const MP_SPEEDS: Record<MpSpeedKey, MpSpeedInfo> = {
     slow: { key: 'slow', label: 'Медленно', tickMs: 190 },
     normal: { key: 'normal', label: 'Обычно', tickMs: 140 },
-    fast: { key: 'fast', label: 'Быстро', tickMs: 90 }
+    fast: { key: 'fast', label: 'Быстро', tickMs: 90 },
+    extreme: { key: 'extreme', label: 'Экстремально', tickMs: 60 }
 };
-const MP_SPEED_ORDER: MpSpeedKey[] = ['slow', 'normal', 'fast'];
+const MP_SPEED_ORDER: MpSpeedKey[] = ['slow', 'normal', 'fast', 'extreme'];
 function normalizeMpSpeed(raw: unknown): MpSpeedKey {
     const value = String(raw || '').toLowerCase();
-    return value === 'slow' || value === 'fast' || value === 'normal' ? value : 'normal';
+    return value === 'slow' || value === 'fast' || value === 'normal' || value === 'extreme' ? value : 'normal';
 }
 function mpSpeedLabel(speed: unknown, lowercase = false): string {
     const label = MP_SPEEDS[normalizeMpSpeed(speed)].label;
@@ -1265,29 +1267,56 @@ async function savePassword() {
 
 // ---------- Таблица лидеров ----------
 function openLeaderboard(diff?: string) {
-    const key: LeaderboardTab = diff === 'team'
-        ? 'team'
-        : ((typeof diff === 'string' && diff in DIFFICULTIES) ? diff as DifficultyKey : difficulty);
+    const key: DifficultyKey = (typeof diff === 'string' && diff in DIFFICULTIES) ? diff as DifficultyKey : lbDifficulty;
     showModal('leaderboardModal');
-    if (key === 'team') loadTeamLeaderboard();
-    else loadLeaderboard(key);
+    if (diff === 'team') {
+        lbMode = 'team';
+    } else {
+        lbMode = 'regular';
+        lbDifficulty = key;
+    }
+    updateLbModeTabs();
+    updateLbDiffTabs();
+    if (lbMode === 'team') loadTeamLeaderboard(lbDifficulty);
+    else loadLeaderboard(lbDifficulty);
 }
 
 function selectLeaderboard(diff: string) {
     if (diff === 'team') {
-        loadTeamLeaderboard();
+        lbMode = 'team';
+        updateLbModeTabs();
+        updateLbDiffTabs();
+        loadTeamLeaderboard(lbDifficulty);
         return;
     }
     if (!(diff in DIFFICULTIES)) return;
-    loadLeaderboard(diff as DifficultyKey);
+    lbMode = 'regular';
+    lbDifficulty = diff as DifficultyKey;
+    updateLbModeTabs();
+    updateLbDiffTabs();
+    loadLeaderboard(lbDifficulty);
 }
 
 function refreshLeaderboard() {
-    if (lbDifficulty === 'team') loadTeamLeaderboard();
+    if (lbMode === 'team') loadTeamLeaderboard(lbDifficulty);
     else loadLeaderboard(lbDifficulty);
 }
 
-function updateLbTabs() {
+function setLeaderboardMode(mode: 'regular' | 'team') {
+    if (lbMode === mode) return;
+    lbMode = mode;
+    updateLbModeTabs();
+    updateLbDiffTabs();
+    refreshLeaderboard();
+}
+
+function updateLbModeTabs() {
+    document.querySelectorAll<HTMLElement>('.lb-mode-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.mode === lbMode);
+    });
+}
+
+function updateLbDiffTabs() {
     document.querySelectorAll<HTMLElement>('.lb-tab').forEach(tab => {
         tab.classList.toggle('active', tab.dataset.diff === lbDifficulty);
     });
@@ -1296,7 +1325,7 @@ function updateLbTabs() {
 async function loadLeaderboard(diff: DifficultyKey) {
     const seq = ++lbRequestSeq;
     lbDifficulty = diff;
-    updateLbTabs();
+    updateLbDiffTabs();
     lbList.innerHTML = '<div class="lb-empty">Загружаем рекорды…</div>';
     lbStatus.textContent = '';
     try {
@@ -1319,7 +1348,7 @@ async function loadLeaderboard(diff: DifficultyKey) {
 
 function renderLeaderboard(diff: DifficultyKey, scores: ScoreEntry[]) {
     lbDifficulty = diff;
-    updateLbTabs();
+    updateLbDiffTabs();
     const clean = (Array.isArray(scores) ? scores : [])
         .filter(validScoreEntry)
         .sort((a, b) => b.s - a.s || (a.d || 0) - (b.d || 0))
@@ -1368,14 +1397,14 @@ function validTeamLeaderboardEntry(entry: unknown): entry is TeamLeaderboardEntr
         && typeof e.w === 'number' && Number.isFinite(e.w) && e.w > 0;
 }
 
-async function loadTeamLeaderboard(): Promise<void> {
+async function loadTeamLeaderboard(difficulty: DifficultyKey): Promise<void> {
     const seq = ++lbRequestSeq;
-    lbDifficulty = 'team';
-    updateLbTabs();
+    lbDifficulty = difficulty;
+    updateLbDiffTabs();
     lbList.innerHTML = '<div class="lb-empty">Загружаем таблицу команд…</div>';
     lbStatus.textContent = '';
     const playerId = currentAccount ? currentAccount.id : '';
-    const url = `${MP_API_URL}/team-leaderboard?_=${Date.now()}${playerId ? `&player=${encodeURIComponent(playerId)}` : ''}`;
+    const url = `${MP_API_URL}/team-leaderboard?_=${Date.now()}&difficulty=${encodeURIComponent(difficulty)}${playerId ? `&player=${encodeURIComponent(playerId)}` : ''}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
@@ -1449,7 +1478,7 @@ function renderTeamLeaderboard(entries: TeamLeaderboardEntry[], me: TeamLeaderbo
     } else {
         lbStatus.textContent = 'Войдите в аккаунт, чтобы попасть в таблицу команд';
     }
-    if (lbJsonLink) lbJsonLink.href = `${MP_API_URL}/team-leaderboard`;
+    if (lbJsonLink) lbJsonLink.href = `${MP_API_URL}/team-leaderboard?difficulty=${encodeURIComponent(lbDifficulty)}`;
 }
 
 // ---------- Отправка результата после игры ----------
@@ -2487,6 +2516,47 @@ function copyMpCode(): void {
             .catch(() => showToast(`Код комнаты: ${code}`));
     } else {
         showToast(`Код комнаты: ${code}`);
+    }
+}
+
+function buildMpInviteLink(): string {
+    if (!mpRoom) return '';
+    try {
+        const url = new URL(location.href);
+        url.search = '';
+        url.hash = '';
+        url.searchParams.set('room', mpRoom.code);
+        return url.toString();
+    } catch (err) {
+        return `${location.origin}${location.pathname}?room=${encodeURIComponent(mpRoom.code)}`;
+    }
+}
+
+function copyMpLink(): void {
+    if (!mpRoom) return;
+    const link = buildMpInviteLink();
+    const done = () => showToast('Ссылка на комнату скопирована');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link)
+            .then(done)
+            .catch(() => showToast(`Ссылка: ${link}`));
+    } else {
+        showToast(`Ссылка: ${link}`);
+    }
+}
+
+function readRoomInviteFromUrl(): string {
+    try {
+        const params = new URLSearchParams(location.search);
+        const room = (params.get('room') || '').trim().toUpperCase();
+        if (!/^[A-Z0-9]{4,6}$/.test(room)) return '';
+        const team = params.get('team');
+        if (team === 'red' || team === 'blue' || team === 'auto') selectMpTeam(team);
+        const speed = params.get('speed');
+        if (speed) selectMpSpeed(speed);
+        return room;
+    } catch (err) {
+        return '';
     }
 }
 
@@ -6205,6 +6275,15 @@ async function initApp() {
     updateDifficultyButtons();
     await restoreSession();
     startGame(true);
+    const invitedRoom = readRoomInviteFromUrl();
+    if (invitedRoom) {
+        if (mpRoomCode) mpRoomCode.value = invitedRoom;
+        if (currentAccount) {
+            openMultiplayer();
+            if (mpRoomCode) mpRoomCode.value = invitedRoom;
+            setTimeout(() => joinMpRoom(), 0);
+        }
+    }
     if (!currentAccount) {
         openAuthModal('register');
         setAuthMessage('Сначала зарегистрируйтесь или войдите — без аккаунта играть нельзя.', '');

@@ -207,6 +207,7 @@ let authMode = 'login';
 let authBusy = false;
 let settingsBusy = false;
 let lbDifficulty = 'easy';
+let lbMode = 'regular';
 let lbRequestSeq = 0;
 let resetJoystickFn = null;
 const publicEntries = new Set();
@@ -221,12 +222,13 @@ const MP_MATCH_WINS = 5;
 const MP_SPEEDS = {
     slow: { key: 'slow', label: 'Медленно', tickMs: 190 },
     normal: { key: 'normal', label: 'Обычно', tickMs: 140 },
-    fast: { key: 'fast', label: 'Быстро', tickMs: 90 }
+    fast: { key: 'fast', label: 'Быстро', tickMs: 90 },
+    extreme: { key: 'extreme', label: 'Экстремально', tickMs: 60 }
 };
-const MP_SPEED_ORDER = ['slow', 'normal', 'fast'];
+const MP_SPEED_ORDER = ['slow', 'normal', 'fast', 'extreme'];
 function normalizeMpSpeed(raw) {
     const value = String(raw || '').toLowerCase();
-    return value === 'slow' || value === 'fast' || value === 'normal' ? value : 'normal';
+    return value === 'slow' || value === 'fast' || value === 'normal' || value === 'extreme' ? value : 'normal';
 }
 function mpSpeedLabel(speed, lowercase = false) {
     const label = MP_SPEEDS[normalizeMpSpeed(speed)].label;
@@ -1055,31 +1057,58 @@ async function savePassword() {
 }
 // ---------- Таблица лидеров ----------
 function openLeaderboard(diff) {
-    const key = diff === 'team'
-        ? 'team'
-        : ((typeof diff === 'string' && diff in DIFFICULTIES) ? diff : difficulty);
+    const key = (typeof diff === 'string' && diff in DIFFICULTIES) ? diff : lbDifficulty;
     showModal('leaderboardModal');
-    if (key === 'team')
-        loadTeamLeaderboard();
+    if (diff === 'team') {
+        lbMode = 'team';
+    }
+    else {
+        lbMode = 'regular';
+        lbDifficulty = key;
+    }
+    updateLbModeTabs();
+    updateLbDiffTabs();
+    if (lbMode === 'team')
+        loadTeamLeaderboard(lbDifficulty);
     else
-        loadLeaderboard(key);
+        loadLeaderboard(lbDifficulty);
 }
 function selectLeaderboard(diff) {
     if (diff === 'team') {
-        loadTeamLeaderboard();
+        lbMode = 'team';
+        updateLbModeTabs();
+        updateLbDiffTabs();
+        loadTeamLeaderboard(lbDifficulty);
         return;
     }
     if (!(diff in DIFFICULTIES))
         return;
-    loadLeaderboard(diff);
+    lbMode = 'regular';
+    lbDifficulty = diff;
+    updateLbModeTabs();
+    updateLbDiffTabs();
+    loadLeaderboard(lbDifficulty);
 }
 function refreshLeaderboard() {
-    if (lbDifficulty === 'team')
-        loadTeamLeaderboard();
+    if (lbMode === 'team')
+        loadTeamLeaderboard(lbDifficulty);
     else
         loadLeaderboard(lbDifficulty);
 }
-function updateLbTabs() {
+function setLeaderboardMode(mode) {
+    if (lbMode === mode)
+        return;
+    lbMode = mode;
+    updateLbModeTabs();
+    updateLbDiffTabs();
+    refreshLeaderboard();
+}
+function updateLbModeTabs() {
+    document.querySelectorAll('.lb-mode-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.mode === lbMode);
+    });
+}
+function updateLbDiffTabs() {
     document.querySelectorAll('.lb-tab').forEach(tab => {
         tab.classList.toggle('active', tab.dataset.diff === lbDifficulty);
     });
@@ -1087,7 +1116,7 @@ function updateLbTabs() {
 async function loadLeaderboard(diff) {
     const seq = ++lbRequestSeq;
     lbDifficulty = diff;
-    updateLbTabs();
+    updateLbDiffTabs();
     lbList.innerHTML = '<div class="lb-empty">Загружаем рекорды…</div>';
     lbStatus.textContent = '';
     try {
@@ -1113,7 +1142,7 @@ async function loadLeaderboard(diff) {
 }
 function renderLeaderboard(diff, scores) {
     lbDifficulty = diff;
-    updateLbTabs();
+    updateLbDiffTabs();
     const clean = (Array.isArray(scores) ? scores : [])
         .filter(validScoreEntry)
         .sort((a, b) => b.s - a.s || (a.d || 0) - (b.d || 0))
@@ -1163,14 +1192,14 @@ function validTeamLeaderboardEntry(entry) {
         && typeof e.n === 'string' && e.n.length > 0
         && typeof e.w === 'number' && Number.isFinite(e.w) && e.w > 0;
 }
-async function loadTeamLeaderboard() {
+async function loadTeamLeaderboard(difficulty) {
     const seq = ++lbRequestSeq;
-    lbDifficulty = 'team';
-    updateLbTabs();
+    lbDifficulty = difficulty;
+    updateLbDiffTabs();
     lbList.innerHTML = '<div class="lb-empty">Загружаем таблицу команд…</div>';
     lbStatus.textContent = '';
     const playerId = currentAccount ? currentAccount.id : '';
-    const url = `${MP_API_URL}/team-leaderboard?_=${Date.now()}${playerId ? `&player=${encodeURIComponent(playerId)}` : ''}`;
+    const url = `${MP_API_URL}/team-leaderboard?_=${Date.now()}&difficulty=${encodeURIComponent(difficulty)}${playerId ? `&player=${encodeURIComponent(playerId)}` : ''}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
@@ -1251,7 +1280,7 @@ function renderTeamLeaderboard(entries, me) {
         lbStatus.textContent = 'Войдите в аккаунт, чтобы попасть в таблицу команд';
     }
     if (lbJsonLink)
-        lbJsonLink.href = `${MP_API_URL}/team-leaderboard`;
+        lbJsonLink.href = `${MP_API_URL}/team-leaderboard?difficulty=${encodeURIComponent(lbDifficulty)}`;
 }
 // ---------- Отправка результата после игры ----------
 function setGameOverNote(text, options = {}) {
@@ -2311,6 +2340,52 @@ function copyMpCode() {
     }
     else {
         showToast(`Код комнаты: ${code}`);
+    }
+}
+function buildMpInviteLink() {
+    if (!mpRoom)
+        return '';
+    try {
+        const url = new URL(location.href);
+        url.search = '';
+        url.hash = '';
+        url.searchParams.set('room', mpRoom.code);
+        return url.toString();
+    }
+    catch (err) {
+        return `${location.origin}${location.pathname}?room=${encodeURIComponent(mpRoom.code)}`;
+    }
+}
+function copyMpLink() {
+    if (!mpRoom)
+        return;
+    const link = buildMpInviteLink();
+    const done = () => showToast('Ссылка на комнату скопирована');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link)
+            .then(done)
+            .catch(() => showToast(`Ссылка: ${link}`));
+    }
+    else {
+        showToast(`Ссылка: ${link}`);
+    }
+}
+function readRoomInviteFromUrl() {
+    try {
+        const params = new URLSearchParams(location.search);
+        const room = (params.get('room') || '').trim().toUpperCase();
+        if (!/^[A-Z0-9]{4,6}$/.test(room))
+            return '';
+        const team = params.get('team');
+        if (team === 'red' || team === 'blue' || team === 'auto')
+            selectMpTeam(team);
+        const speed = params.get('speed');
+        if (speed)
+            selectMpSpeed(speed);
+        return room;
+    }
+    catch (err) {
+        return '';
     }
 }
 function updateMpUi() {
@@ -5996,6 +6071,17 @@ async function initApp() {
     updateDifficultyButtons();
     await restoreSession();
     startGame(true);
+    const invitedRoom = readRoomInviteFromUrl();
+    if (invitedRoom) {
+        if (mpRoomCode)
+            mpRoomCode.value = invitedRoom;
+        if (currentAccount) {
+            openMultiplayer();
+            if (mpRoomCode)
+                mpRoomCode.value = invitedRoom;
+            setTimeout(() => joinMpRoom(), 0);
+        }
+    }
     if (!currentAccount) {
         openAuthModal('register');
         setAuthMessage('Сначала зарегистрируйтесь или войдите — без аккаунта играть нельзя.', '');
